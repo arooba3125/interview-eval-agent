@@ -76,3 +76,53 @@ def test_sample_portrait_reads_as_toward_screen() -> None:
     assert r.face_detected
     assert r.direction == "toward_screen"
     assert 0.5 <= r.confidence <= 1.0
+
+
+ETH_DIR = CKPT / "gaze-eth-xgaze-resnet18"
+HAVE_ETH = (ETH_DIR / "model.safetensors").is_file()
+
+
+def test_summarize_averages_vectors_before_classifying() -> None:
+    np = pytest.importorskip("numpy")
+    from ie_models.visual_analysis.gaze import gaze_angles_to_vector
+
+    # Two frames just left of centre and one far right: the averaged gaze is still near the centre.
+    frames = [GazeFrame(True, "toward_screen", -5, 0, 0.9), GazeFrame(True, "toward_screen", -5, 0, 0.9),
+              GazeFrame(True, "left", 25, 0, 0.8)]
+    vecs = [gaze_angles_to_vector(0.0, np.radians(5)), gaze_angles_to_vector(0.0, np.radians(5)),
+            gaze_angles_to_vector(0.0, np.radians(-25))]
+    r = summarize(frames, vecs)
+    assert r.direction == "toward_screen"
+    assert r.confidence == pytest.approx(2 / 3 * 0.9, abs=1e-3)
+
+
+@pytest.mark.skipif(not (HAVE_MODELS and HAVE_ETH), reason="gaze models not downloaded")
+def test_ensemble_with_flip_is_mirror_consistent() -> None:
+    cv2 = pytest.importorskip("cv2")
+    mpl = pytest.importorskip("matplotlib")
+    from ie_models.visual_analysis.gaze import GazeEstimator, vector_to_view_angles
+
+    img = cv2.imread(str(Path(mpl.get_data_path()) / "sample_data" / "grace_hopper.jpg"))
+    est = GazeEstimator([MODEL_DIR, ETH_DIR], LANDMARKER, flip_tta=True)
+    h, v = vector_to_view_angles(est.gaze_vector(img).gaze)
+    hm, vm = vector_to_view_angles(est.gaze_vector(cv2.flip(img, 1)).gaze)
+    assert abs(h + hm) < 3.0  # mirroring the image mirrors the horizontal angle
+    assert abs(v - vm) < 3.0
+    frame, _ = est.analyze_frame(img)
+    assert frame.direction == "toward_screen" and frame.model_spread_deg < 10
+
+
+@pytest.mark.skipif(not HAVE_MODELS, reason="gaze models not downloaded")
+def test_tiny_face_is_gated() -> None:
+    cv2 = pytest.importorskip("cv2")
+    np = pytest.importorskip("numpy")
+    mpl = pytest.importorskip("matplotlib")
+    from ie_models.visual_analysis.gaze import GazeEstimator
+
+    img = cv2.imread(str(Path(mpl.get_data_path()) / "sample_data" / "grace_hopper.jpg"))
+    small = cv2.resize(img, (img.shape[1] // 8, img.shape[0] // 8))
+    canvas = np.full((480, 640, 3), 128, np.uint8)
+    canvas[200 : 200 + small.shape[0], 300 : 300 + small.shape[1]] = small
+    est = GazeEstimator([MODEL_DIR], LANDMARKER)
+    r = est.gaze_vector(canvas)
+    assert r.gaze is None and r.reason in ("face too small in the frame", "no face found")

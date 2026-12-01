@@ -14,8 +14,14 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     enable_visual_analysis: bool = False
     # Folder saved by model-training/text/finetune_goemotions.ipynb (experimental text emotion analysis).
-    text_emotion_model_dir: Path = (
-        REPO_ROOT / "model-training" / "text" / "outputs" / "bert-goemotions-full" / "model"
+    # First that exists: the large-model ensemble (build_ensemble.py), the calibrated BERT
+    # (temperature + per-label thresholds, same weights), then the original BERT model.
+    text_emotion_model_dir: Path = next(
+        p for p in (
+            REPO_ROOT / "model-training" / "text" / "outputs" / "text-emotion-ensemble",
+            REPO_ROOT / "model-training" / "text" / "outputs" / "text-emotion-bert-calibrated",
+            REPO_ROOT / "model-training" / "text" / "outputs" / "bert-goemotions-full" / "model",
+        ) if p.is_dir() or p.name == "model"
     )
     # Pretrained Whisper weights for faster-whisper (speech-to-text runs locally on the CPU).
     speech_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "faster-whisper-base.en"
@@ -23,6 +29,8 @@ class Settings(BaseSettings):
     max_audio_upload_mb: int = 50
     # Gaze estimation (approximate visual observation; weights trained on MPIIFaceGaze, CC BY-NC-SA 4.0).
     gaze_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "gaze-mpiifacegaze-resnet-simple"
+    # Second gaze model (ETH-XGaze, CC BY-NC-SA 4.0 + terms), averaged with the first. Skipped if absent.
+    gaze_eth_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "gaze-eth-xgaze-resnet18"
     face_landmarker_path: Path = REPO_ROOT / "models" / "checkpoints" / "mediapipe" / "face_landmarker.task"
     # Kept under Starlette's 1 MB in-memory spool limit, so uploaded frames never touch the disk.
     max_frame_upload_kb: int = 1000

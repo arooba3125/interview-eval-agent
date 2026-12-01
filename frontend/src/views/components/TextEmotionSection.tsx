@@ -6,6 +6,7 @@ import {
   RELEVANT_EMOTIONS,
   selectDisplayedEmotions,
   suggestionsFor,
+  thresholdFor,
 } from "../../domain/emotionFeedback";
 import type { TextEmotionState } from "../../viewmodels/useTextEmotion";
 import StatusMessage from "./StatusMessage";
@@ -32,8 +33,8 @@ function TechnicalDetails({ result, transcript }: { result: TextEmotionResult; t
       <summary>Technical details</summary>
       <div className="stack-sm">
         <p className="muted small">
-          Full model output: all {rows.length} GoEmotions labels. A label counts as detected at{" "}
-          {formatProbability(result.threshold)} or above. The feedback above shows only these labels:{" "}
+          Full model output: all {rows.length} GoEmotions labels. Each label counts as detected at its own threshold,
+          tuned on validation data (shown in brackets). The feedback above shows only these labels:{" "}
           {Object.values(RELEVANT_EMOTIONS)
             .map((r) => r.display)
             .join(", ")}
@@ -49,7 +50,9 @@ function TechnicalDetails({ result, transcript }: { result: TextEmotionResult; t
               <span className="score__track" aria-hidden="true">
                 <span className="score__fill score__fill--emotion" style={{ width: `${Math.round(p * 100)}%` }} />
               </span>
-              <span className="emotion-score__value">{formatProbability(p)}</span>
+              <span className="emotion-score__value">
+                {formatProbability(p)} <span className="muted">({formatProbability(thresholdFor(result, name))})</span>
+              </span>
             </li>
           ))}
         </ul>

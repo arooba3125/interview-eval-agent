@@ -17,8 +17,9 @@ GAZE_NOTICE = (
 )
 
 GAZE_LICENSE = (
-    "Gaze model trained on MPIIFaceGaze (MPIIGaze family), CC BY-NC-SA 4.0: non-commercial "
-    "scientific use only. Zhang et al., CVPR 2015; Zhang et al., CVPRW 2017."
+    "Gaze models trained on MPIIFaceGaze (MPIIGaze family, CC BY-NC-SA 4.0) and ETH-XGaze "
+    "(CC BY-NC-SA 4.0 with additional terms): non-commercial research use only. "
+    "Zhang et al., CVPR 2015; Zhang et al., CVPRW 2017; Zhang et al., ECCV 2020."
 )
 
 
@@ -28,6 +29,8 @@ class GazeFrameResponse(BaseModel):
     horizontal_deg: float = Field(description="+ = toward the image's right, i.e. the candidate's own left")
     vertical_deg: float = Field(description="+ = up")
     confidence: float
+    reason: str = Field("", description="Why this frame has no estimate (no face, too small, head turned, blurry).")
+    model_spread_deg: float = Field(0.0, description="Disagreement between the ensemble's gaze models, in degrees.")
 
 
 class GazeResponse(BaseModel):
@@ -64,6 +67,8 @@ class GazeResponse(BaseModel):
                     horizontal_deg=f.horizontal_deg,
                     vertical_deg=f.vertical_deg,
                     confidence=f.confidence,
+                    reason=f.reason,
+                    model_spread_deg=f.model_spread_deg,
                 )
                 for f in result.frames
             ],

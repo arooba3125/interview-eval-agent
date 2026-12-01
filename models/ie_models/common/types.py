@@ -40,6 +40,8 @@ class GazeFrame:
     horizontal_deg: float = 0.0  # + = toward the image's right (the candidate's own left)
     vertical_deg: float = 0.0  # + = up
     confidence: float = 0.0  # heuristic 0..1, not a calibrated probability
+    reason: str = ""  # why there is no estimate (no face, too small, head turned, blurry)
+    model_spread_deg: float = 0.0  # disagreement between the ensemble's models
 
 
 @dataclass
@@ -75,9 +77,10 @@ class TextEmotionResult:
     scores: dict[str, float]   # probability for every label
     top_label: str
     top_score: float
-    threshold: float
+    threshold: float           # global (fallback) detection threshold
     chunks: int = 1            # number of text windows a long transcript was split into
     model: str = ""
+    thresholds: dict[str, float] = field(default_factory=dict)  # per-label detection thresholds
 
 
 @dataclass

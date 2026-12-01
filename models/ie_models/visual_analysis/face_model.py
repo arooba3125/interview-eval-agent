@@ -10,6 +10,8 @@ import numpy as np
 REYE_INDICES = np.array([33, 133])
 LEYE_INDICES = np.array([362, 263])
 MOUTH_INDICES = np.array([78, 308])
+# Used for the ETH-XGaze face centre (eye corners + these two nose points).
+NOSE_INDICES = np.array([240, 460])
 
 LANDMARKS_3D = np.array(
     [        [0.0, 0.02279539, 0.01496097],

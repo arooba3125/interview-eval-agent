@@ -43,7 +43,10 @@ export interface TextEmotionResult {
   /** Probability (0..1) for every label. */
   scores: Record<string, number>;
   top_label: LabelScore;
+  /** Global fallback threshold. */
   threshold: number;
+  /** Per-label detection thresholds tuned on validation data (older responses may omit it). */
+  thresholds?: Record<string, number>;
   chunks: number;
   model: string;
 }

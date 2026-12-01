@@ -35,7 +35,8 @@ class TextEmotionResponse(BaseModel):
     detected_labels: list[str]  # at or above the threshold, highest first; may be empty
     scores: dict[str, float]  # probability for each of the 28 labels
     top_label: LabelScore  # highest-scoring label, even if below the threshold
-    threshold: float
+    threshold: float  # global fallback
+    thresholds: dict[str, float] = {}  # per-label detection thresholds (tuned on validation)
     chunks: int  # text windows used (long transcripts are split)
     model: str
 
@@ -46,6 +47,7 @@ class TextEmotionResponse(BaseModel):
             scores=result.scores,
             top_label=LabelScore(label=result.top_label, score=result.top_score),
             threshold=result.threshold,
+            thresholds={k: float(v) for k, v in (result.thresholds or {}).items()} or {k: result.threshold for k in result.scores},
             chunks=result.chunks,
             model=result.model,
         )

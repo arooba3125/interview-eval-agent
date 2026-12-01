@@ -67,12 +67,25 @@ temperature fallback is off (it only re-decoded trailing noise and tripled the r
 
 ## Gaze direction (visual_analysis)
 
-`visual_analysis.estimate_gaze(frames, model_dir, landmarker_path)` takes 1 to 5 JPEG/PNG
+`visual_analysis.estimate_gaze(frames, model_dirs, landmarker_path)` takes 1 to 5 JPEG/PNG
 frames and returns an **approximate** gaze direction (`toward_screen`, `left`, `right`, `up`,
 `down`, or `None` when no face is found) with a confidence value. Pipeline: MediaPipe Face
-Landmarker → head pose with OpenCV `solvePnP` and a 3D face template → MPIIFaceGaze
-normalisation to a 224×224 face → pretrained ResNet gaze model (pitch, yaw) → direction band.
-The model is used as-is (no fine-tuning; the BERT text model already covers fine-tuning).
+Landmarker → head pose with OpenCV `solvePnP` and a 3D face template → frame-quality gates →
+per-model normalisation to a 224×224 face → two pretrained gaze models (pitch, yaw), each with
+flip test-time augmentation → unit gaze vectors averaged (equal weights) → direction band.
+Both models are used as-is (no fine-tuning; the text model covers fine-tuning).
+
+- **Ensemble**: MPIIFaceGaze ResNet (`resnet_simple`) + ETH-XGaze ResNet-18. They were trained on
+  different data (ETH-XGaze covers far larger head-pose and gaze ranges), so their errors are
+  partly independent. Equal weights are fixed in advance, not tuned on evaluation data.
+- **Flip TTA**: each normalised face is also predicted mirrored (yaw negated back) and averaged;
+  this removes left/right bias.
+- **Quality gates** (no estimate, with a reason, instead of a guess): outer-eye distance < 25 px,
+  head yaw > 45° or pitch > 35° relative to the camera ray, sharpness (variance of Laplacian of
+  the normalised face) < 8.
+- **Sequence smoothing**: the frames of one request are combined by averaging their gaze vectors
+  before classifying; model disagreement (≥ 12°) halves a frame's confidence.
+- Evaluation on MPIIFaceGaze: `model-training/vision/evaluate_gaze_mpiifacegaze.py`.
 
 - **Confidence** is a heuristic: the share of frames that agree on the direction × how far the
   estimates sit from the band edges. It is not a calibrated probability.
@@ -88,6 +101,7 @@ two model files into the git-ignored `checkpoints/` (about 15 MB in total):
 
 ```bash
 python -c "from huggingface_hub import snapshot_download; snapshot_download('hysts/ptgaze-mpiifacegaze-resnet-simple', local_dir='checkpoints/gaze-mpiifacegaze-resnet-simple')"
+python -c "from huggingface_hub import snapshot_download; snapshot_download('hysts/ptgaze-eth-xgaze-resnet18', local_dir='checkpoints/gaze-eth-xgaze-resnet18')"
 curl -L -o checkpoints/mediapipe/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
 ```
 
@@ -98,6 +112,7 @@ The MPIIGaze dataset itself (2.1 GB) is **not** downloaded: no training is done.
 | Component | Source | Licence |
 |---|---|---|
 | Gaze model weights `model.safetensors` (11 MB) | [hysts/ptgaze-mpiifacegaze-resnet-simple](https://huggingface.co/hysts/ptgaze-mpiifacegaze-resnet-simple) | MIT for the weights' author rights; **trained on MPIIFaceGaze, CC BY-NC-SA 4.0** |
+| Second gaze model `model.safetensors` (45 MB) | [hysts/ptgaze-eth-xgaze-resnet18](https://huggingface.co/hysts/ptgaze-eth-xgaze-resnet18) | MIT for the weights' author rights; **trained on ETH-XGaze, CC BY-NC-SA 4.0 with additional terms** |
 | Network definition, normalisation steps, 3D face template (`visual_analysis/gaze.py`, `face_model.py`) | Adapted from [ptgaze](https://github.com/hysts/pytorch_mpiigaze_demo) | MIT, © hysts |
 | Face landmarker `face_landmarker.task` (3.6 MB) | Google MediaPipe | Apache 2.0 |
 | Speech model (Whisper base.en) | OpenAI Whisper via Systran/faster-whisper | MIT |
@@ -114,6 +129,8 @@ use it in a commercial product without checking the licensing yourself.
   Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR), 2015, pp. 4511–4520.
 - X. Zhang, Y. Sugano, M. Fritz and A. Bulling. *It's Written All Over Your Face: Full-Face
   Appearance-Based Gaze Estimation.* Proc. IEEE CVPR Workshops (CVPRW), 2017. arXiv:1611.08860.
+- X. Zhang, S. Park, T. Beeler, D. Bradley, S. Tang and O. Hilliges. *ETH-XGaze: A Large Scale
+  Dataset for Gaze Estimation under Extreme Head Pose and Gaze Variation.* ECCV 2020.
 
 ## Design rule for delivery signals
 

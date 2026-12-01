@@ -77,6 +77,11 @@ export const MAX_DISPLAYED_EMOTIONS = 3;
 export const NO_SIGNAL_TEXT = "No clear emotion signal detected.";
 export const NO_SUGGESTION_TEXT = "No emotion-based suggestion is available for this answer.";
 
+/** The model's detection threshold for one label (per-label when available). */
+export function thresholdFor(result: TextEmotionResult, label: string): number {
+  return result.thresholds?.[label] ?? result.threshold;
+}
+
 export interface DisplayedEmotion {
   label: string;
   display: string;
@@ -89,7 +94,7 @@ export interface DisplayedEmotion {
  */
 export function selectDisplayedEmotions(result: TextEmotionResult): DisplayedEmotion[] {
   return Object.entries(result.scores)
-    .filter(([label, score]) => label in RELEVANT_EMOTIONS && score >= result.threshold)
+    .filter(([label, score]) => label in RELEVANT_EMOTIONS && score >= thresholdFor(result, label))
     .sort((a, b) => b[1] - a[1])
     .slice(0, MAX_DISPLAYED_EMOTIONS)
     .map(([label, score]) => ({ label, display: RELEVANT_EMOTIONS[label].display, score }));

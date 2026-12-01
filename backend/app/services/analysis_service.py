@@ -48,11 +48,13 @@ class AnalysisService:
         speech_model_dir: str | Path | None = None,
         gaze_model_dir: str | Path | None = None,
         face_landmarker_path: str | Path | None = None,
+        gaze_eth_model_dir: str | Path | None = None,
     ) -> None:
         self.text_emotion_model_dir = Path(text_emotion_model_dir or settings.text_emotion_model_dir)
         self.speech_model_dir = Path(speech_model_dir or settings.speech_model_dir)
         self.gaze_model_dir = Path(gaze_model_dir or settings.gaze_model_dir)
         self.face_landmarker_path = Path(face_landmarker_path or settings.face_landmarker_path)
+        self.gaze_eth_model_dir = Path(gaze_eth_model_dir or settings.gaze_eth_model_dir)
 
     def estimate_gaze(self, frames: list[bytes]) -> GazeResult:
         """Approximate gaze direction from 1-5 camera frames, processed in memory on this machine."""
@@ -61,7 +63,11 @@ class AnalysisService:
         except ImportError as exc:
             raise GazeUnavailableError(f'Gaze estimation dependencies are missing ({exc}): pip install -e "../models[visual]"') from exc
         try:
-            return visual_analysis.estimate_gaze(frames, self.gaze_model_dir, self.face_landmarker_path)
+            # The ETH-XGaze model joins the ensemble when its weights are present.
+            dirs = [self.gaze_model_dir]
+            if (self.gaze_eth_model_dir / "model.safetensors").is_file():
+                dirs.append(self.gaze_eth_model_dir)
+            return visual_analysis.estimate_gaze(frames, dirs, self.face_landmarker_path)
         except visual_analysis.InvalidFrameError as exc:
             raise InvalidFrameError(str(exc)) from exc
         except visual_analysis.ModelLoadError as exc:

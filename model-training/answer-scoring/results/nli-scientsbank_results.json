@@ -1,0 +1,785 @@
+{
+  "run_name": "nli-scientsbank",
+  "created_utc": "2026-12-02T20:53:37+00:00",
+  "config": {
+    "base_model": "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli",
+    "dataset": "nkazi/SciEntsBank",
+    "seeds": [
+      42,
+      1234,
+      2024
+    ],
+    "val_question_share": 0.15,
+    "mnli_replay": 4000,
+    "reverse_contradictions": true,
+    "max_length": 256,
+    "learning_rate": 1.5e-05,
+    "layerwise_lr_decay": 0.9,
+    "weight_decay": 0.01,
+    "warmup_share": 0.1,
+    "batch_size": 16,
+    "eval_batch_size": 64,
+    "num_epochs": 5,
+    "early_stopping_patience": 2,
+    "class_weighted_loss": true,
+    "entailment_min_precision": 0.75
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.23.0",
+    "datasets": "4.8.5",
+    "scikit-learn": "1.6.1",
+    "device": "Tesla T4"
+  },
+  "validation_questions": [
+    "2 groups used marbles to weigh the same apple. Jin's group found the apple weighed 35 marbles and Bee's group found the same apple weighed 60 marbles. Both groups used the correct procedure. What should the groups do to make their results more useful?",
+    "3 girls wanted to see who could throw a ball the farthest. Each girl brought her favorite ball to the park. Ling brought her basketball, Diana brought her football, and Rachael brought her baseball. They made a line on the playground. They all had to throw the ball from that line. Ling took 2 steps up to the line and threw her basketball. Diana stood at the line and threw her football. Rachael got a running start and threw her baseball when she reached the line. Rachael threw her ball the farthest. Describe what the girls need to do to make the contest a controlled experiment (fair test).",
+    "A solution of water and material A is clear. A solution of water and material B is also clear. When the 2 solutions are mixed, a white solid settles to the bottom, leaving a clear liquid. What does the white solid indicate?",
+    "Betty was puzzled. In the morning the shadow of the bus sign is in the street. In the afternoon the shadow of the bus sign points the opposite direction. Explain to Betty why this happens.",
+    "Describe the relationship between the length of the string and the number of swings a swinger makes in 15 seconds.",
+    "Diva's father told her she should not eat so many cookies because they were pure sugar. Diva decided to investigate the amount of sugar in Fruity Cream cookies. She performed the sugar test on 4 grams of pure sugar and on 4 grams of Fruity Cream cookies. The results are pictured at the right. Are Fruity Cream cookies pure sugar? What is your evidence?",
+    "Janet found the solubility of silver chloride to be 86 grams in 50 milliliters of water. Mike found the solubility of silver nitrate to be 108 grams in 50 milliliters of water. Janet and Mike thought they must have made a mistake. They thought the solubilities of all materials in water should be the same. Is it possible that both solubilities are correct? Explain your answer.",
+    "Jim used a solid and water to make Mixtures one (one spoon of solid in 100 milliliters water was clear with nothing on the bottom), 3 (3 spoons of solid in 100 milliliters water was clear with nothing on the bottom), 4 (4 spoons of solid in 100 milliliters water was clear with material on the bottom), and 5 (5 spoons of solid in 100 milliliters water was clear with material on the bottom) as shown below. He stirred each one and observed the results. If Jim made Mixture 2 with 2 spoons of solid in 100 milliliters of water, what would he observe? What evidence do you have to support this?",
+    "Kurt was investigating which objects stick to magnets. He made an entry in his science notebook and drew a picture to help explain what he did. Look what I did! I picked up a paperclip with a magnet. Then that paperclip picked up another one, and then another one. And they weren't hooked together either. All they had to do was touch each other. Explain to Kurt why he was able to pick up all those paperclips, even though the magnet was only touching the first one.",
+    "Lee has an object he wants to test to see if it is an insulator or a conductor. He is going to use the circuit you see in the picture. How will he know if the object is a conductor?",
+    "Look at the 2 solar water heaters shown here. The black triangular area is the solar collector in each container. If both heaters contain the same amount of water, would you expect the temperature change in heater X to be greater than, less than, or the same as the temperature change in heater Y after 30 minutes? (Same) Explain your answer.",
+    "Look at the diagram of a circuit at the right. Will the motor run? Why?",
+    "Look at the illustration of the pulley system at the right to answer the questions. What additional disadvantages might there be to this system compared to a single fixed pulley system?",
+    "Look at the picture of the bean seedling shortly after germination. Describe the function of each of the parts: cotyledon.",
+    "Ms. Teridann, a geologist, made a chart showing the scratch-test data for 3 minerals (Mineral X, Mineral Y, and Mineral Z). She wrote \"yes\" if the tool scratched the mineral and wrote \"no\" if it did not scratch it. Topaz is a mineral that cannot be scratched by a fingernail, a penny, or a paperclip. How hard is topaz compared to minerals X, Y, and Z? Explain how you know.",
+    "One function of the bess beetle's elytra (the hard, black wing set) is protection. What is another function of the elytra?",
+    "Pam and her family were planning a hike. Pam found 2 maps of the same area. Her friend recommended she use the topographic map when they went to the lake. Why would Pam's friend recommend using the topographic map for the hike?",
+    "The sand and flour in the gray material from mock rocks is separated by mixing with water and allowing the mixture to settle. Explain why the sand and flour separate.",
+    "When a seed germinates, why does the root grow first?",
+    "You used several methods to separate and identify the substances in mock rocks. How did you separate the salt from the water?"
+  ],
+  "split_sizes": {
+    "test_unseen_answers": 540,
+    "test_unseen_questions": 733,
+    "test_unseen_domains": 4562,
+    "train": 4257,
+    "validation": 712
+  },
+  "best_seed": 42,
+  "temperature": 1.7965786457061768,
+  "training": [
+    {
+      "seed": 42,
+      "minutes": 9.2,
+      "epochs_run": 4.0,
+      "best_val_macro_f1_argmax": 0.6882294683283255,
+      "history": [
+        {
+          "eval_loss": 0.8075926899909973,
+          "eval_macro_f1": 0.6288177607239418,
+          "eval_runtime": 1.515,
+          "eval_samples_per_second": 469.968,
+          "eval_steps_per_second": 7.921,
+          "epoch": 1.0,
+          "step": 545
+        },
+        {
+          "eval_loss": 0.7313967347145081,
+          "eval_macro_f1": 0.6882294683283255,
+          "eval_runtime": 1.3372,
+          "eval_samples_per_second": 532.438,
+          "eval_steps_per_second": 8.974,
+          "epoch": 2.0,
+          "step": 1090
+        },
+        {
+          "eval_loss": 0.9022510051727295,
+          "eval_macro_f1": 0.6592851803477989,
+          "eval_runtime": 1.3298,
+          "eval_samples_per_second": 535.425,
+          "eval_steps_per_second": 9.024,
+          "epoch": 3.0,
+          "step": 1635
+        },
+        {
+          "eval_loss": 1.1655255556106567,
+          "eval_macro_f1": 0.6486216555028278,
+          "eval_runtime": 1.3452,
+          "eval_samples_per_second": 529.3,
+          "eval_steps_per_second": 8.921,
+          "epoch": 4.0,
+          "step": 2180
+        }
+      ]
+    },
+    {
+      "seed": 1234,
+      "minutes": 10.9,
+      "epochs_run": 5.0,
+      "best_val_macro_f1_argmax": 0.662988255193444,
+      "history": [
+        {
+          "eval_loss": 0.7688312530517578,
+          "eval_macro_f1": 0.6308511384141636,
+          "eval_runtime": 1.601,
+          "eval_samples_per_second": 444.721,
+          "eval_steps_per_second": 7.495,
+          "epoch": 1.0,
+          "step": 545
+        },
+        {
+          "eval_loss": 0.8072272539138794,
+          "eval_macro_f1": 0.6503621415902118,
+          "eval_runtime": 1.3136,
+          "eval_samples_per_second": 542.032,
+          "eval_steps_per_second": 9.135,
+          "epoch": 2.0,
+          "step": 1090
+        },
+        {
+          "eval_loss": 0.9387726783752441,
+          "eval_macro_f1": 0.6366656253254191,
+          "eval_runtime": 1.3173,
+          "eval_samples_per_second": 540.518,
+          "eval_steps_per_second": 9.11,
+          "epoch": 3.0,
+          "step": 1635
+        },
+        {
+          "eval_loss": 1.0724612474441528,
+          "eval_macro_f1": 0.6561682237054215,
+          "eval_runtime": 1.3195,
+          "eval_samples_per_second": 539.615,
+          "eval_steps_per_second": 9.095,
+          "epoch": 4.0,
+          "step": 2180
+        },
+        {
+          "eval_loss": 1.195302128791809,
+          "eval_macro_f1": 0.662988255193444,
+          "eval_runtime": 1.5763,
+          "eval_samples_per_second": 451.683,
+          "eval_steps_per_second": 7.613,
+          "epoch": 5.0,
+          "step": 2725
+        }
+      ]
+    },
+    {
+      "seed": 2024,
+      "minutes": 8.9,
+      "epochs_run": 4.0,
+      "best_val_macro_f1_argmax": 0.689733826329397,
+      "history": [
+        {
+          "eval_loss": 0.7894910573959351,
+          "eval_macro_f1": 0.6146234505583216,
+          "eval_runtime": 1.3265,
+          "eval_samples_per_second": 536.771,
+          "eval_steps_per_second": 9.047,
+          "epoch": 1.0,
+          "step": 545
+        },
+        {
+          "eval_loss": 0.6796813011169434,
+          "eval_macro_f1": 0.689733826329397,
+          "eval_runtime": 1.3159,
+          "eval_samples_per_second": 541.071,
+          "eval_steps_per_second": 9.119,
+          "epoch": 2.0,
+          "step": 1090
+        },
+        {
+          "eval_loss": 0.8676342964172363,
+          "eval_macro_f1": 0.6680928054491274,
+          "eval_runtime": 1.3305,
+          "eval_samples_per_second": 535.133,
+          "eval_steps_per_second": 9.019,
+          "epoch": 3.0,
+          "step": 1635
+        },
+        {
+          "eval_loss": 1.1152386665344238,
+          "eval_macro_f1": 0.6476101440708976,
+          "eval_runtime": 1.3318,
+          "eval_samples_per_second": 534.629,
+          "eval_steps_per_second": 9.011,
+          "epoch": 4.0,
+          "step": 2180
+        }
+      ]
+    }
+  ],
+  "per_seed": {
+    "42": {
+      "thresholds": {
+        "entailment": 0.4,
+        "contradiction": 0.7,
+        "best_f1_entailment": 0.4,
+        "validation_macro_f1_best": 0.7139
+      },
+      "splits": {
+        "validation": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7556,
+            "macro_f1_3way": 0.7139,
+            "weighted_f1_3way": 0.7538,
+            "accuracy_2way": 0.7865,
+            "f1_correct_2way": 0.7286,
+            "correct_precision": 0.75,
+            "contradiction_precision": 0.7143,
+            "contradiction_recall": 0.5556
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7556,
+            "macro_f1_3way": 0.7139,
+            "weighted_f1_3way": 0.7538,
+            "accuracy_2way": 0.7865,
+            "f1_correct_2way": 0.7286,
+            "correct_precision": 0.75,
+            "contradiction_precision": 0.7143,
+            "contradiction_recall": 0.5556
+          }
+        },
+        "test_unseen_answers": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7611,
+            "macro_f1_3way": 0.7469,
+            "weighted_f1_3way": 0.7603,
+            "accuracy_2way": 0.8074,
+            "f1_correct_2way": 0.7689,
+            "correct_precision": 0.7972,
+            "contradiction_precision": 0.8537,
+            "contradiction_recall": 0.6034
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7611,
+            "macro_f1_3way": 0.7469,
+            "weighted_f1_3way": 0.7603,
+            "accuracy_2way": 0.8074,
+            "f1_correct_2way": 0.7689,
+            "correct_precision": 0.7972,
+            "contradiction_precision": 0.8537,
+            "contradiction_recall": 0.6034
+          }
+        },
+        "test_unseen_questions": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7258,
+            "macro_f1_3way": 0.6964,
+            "weighted_f1_3way": 0.7249,
+            "accuracy_2way": 0.7722,
+            "f1_correct_2way": 0.7285,
+            "correct_precision": 0.7134,
+            "contradiction_precision": 0.6923,
+            "contradiction_recall": 0.5625
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7258,
+            "macro_f1_3way": 0.6964,
+            "weighted_f1_3way": 0.7249,
+            "accuracy_2way": 0.7722,
+            "f1_correct_2way": 0.7285,
+            "correct_precision": 0.7134,
+            "contradiction_precision": 0.6923,
+            "contradiction_recall": 0.5625
+          }
+        },
+        "test_unseen_domains": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7159,
+            "macro_f1_3way": 0.6955,
+            "weighted_f1_3way": 0.7154,
+            "accuracy_2way": 0.7637,
+            "f1_correct_2way": 0.7196,
+            "correct_precision": 0.7177,
+            "contradiction_precision": 0.6858,
+            "contradiction_recall": 0.6019
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7159,
+            "macro_f1_3way": 0.6955,
+            "weighted_f1_3way": 0.7154,
+            "accuracy_2way": 0.7637,
+            "f1_correct_2way": 0.7196,
+            "correct_precision": 0.7177,
+            "contradiction_precision": 0.6858,
+            "contradiction_recall": 0.6019
+          }
+        }
+      }
+    },
+    "1234": {
+      "thresholds": {
+        "entailment": 0.55,
+        "contradiction": 0.95,
+        "best_f1_entailment": 0.35,
+        "validation_macro_f1_best": 0.6899
+      },
+      "splits": {
+        "validation": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7402,
+            "macro_f1_3way": 0.6893,
+            "weighted_f1_3way": 0.7372,
+            "accuracy_2way": 0.7767,
+            "f1_correct_2way": 0.7083,
+            "correct_precision": 0.751,
+            "contradiction_precision": 0.6765,
+            "contradiction_recall": 0.5111
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7388,
+            "macro_f1_3way": 0.6899,
+            "weighted_f1_3way": 0.7369,
+            "accuracy_2way": 0.7753,
+            "f1_correct_2way": 0.7173,
+            "correct_precision": 0.7302,
+            "contradiction_precision": 0.6765,
+            "contradiction_recall": 0.5111
+          }
+        },
+        "test_unseen_answers": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7556,
+            "macro_f1_3way": 0.7425,
+            "weighted_f1_3way": 0.7549,
+            "accuracy_2way": 0.8,
+            "f1_correct_2way": 0.7621,
+            "correct_precision": 0.7828,
+            "contradiction_precision": 0.8182,
+            "contradiction_recall": 0.6207
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7667,
+            "macro_f1_3way": 0.7508,
+            "weighted_f1_3way": 0.7659,
+            "accuracy_2way": 0.8111,
+            "f1_correct_2way": 0.7792,
+            "correct_precision": 0.786,
+            "contradiction_precision": 0.8182,
+            "contradiction_recall": 0.6207
+          }
+        },
+        "test_unseen_questions": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7449,
+            "macro_f1_3way": 0.7147,
+            "weighted_f1_3way": 0.7437,
+            "accuracy_2way": 0.794,
+            "f1_correct_2way": 0.7445,
+            "correct_precision": 0.7586,
+            "contradiction_precision": 0.7115,
+            "contradiction_recall": 0.5781
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7394,
+            "macro_f1_3way": 0.7112,
+            "weighted_f1_3way": 0.7385,
+            "accuracy_2way": 0.7872,
+            "f1_correct_2way": 0.7451,
+            "correct_precision": 0.7331,
+            "contradiction_precision": 0.7115,
+            "contradiction_recall": 0.5781
+          }
+        },
+        "test_unseen_domains": {
+          "app_thresholds": {
+            "accuracy_3way": 0.6982,
+            "macro_f1_3way": 0.6803,
+            "weighted_f1_3way": 0.6965,
+            "accuracy_2way": 0.7479,
+            "f1_correct_2way": 0.6775,
+            "correct_precision": 0.7326,
+            "contradiction_precision": 0.6711,
+            "contradiction_recall": 0.6115
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7021,
+            "macro_f1_3way": 0.6842,
+            "weighted_f1_3way": 0.7013,
+            "accuracy_2way": 0.751,
+            "f1_correct_2way": 0.6918,
+            "correct_precision": 0.7207,
+            "contradiction_precision": 0.6711,
+            "contradiction_recall": 0.6115
+          }
+        }
+      }
+    },
+    "2024": {
+      "thresholds": {
+        "entailment": 0.6,
+        "contradiction": 0.55,
+        "best_f1_entailment": 0.45,
+        "validation_macro_f1_best": 0.6962
+      },
+      "splits": {
+        "validation": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7402,
+            "macro_f1_3way": 0.6894,
+            "weighted_f1_3way": 0.7368,
+            "accuracy_2way": 0.7739,
+            "f1_correct_2way": 0.7002,
+            "correct_precision": 0.755,
+            "contradiction_precision": 0.6486,
+            "contradiction_recall": 0.5333
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7458,
+            "macro_f1_3way": 0.6962,
+            "weighted_f1_3way": 0.7445,
+            "accuracy_2way": 0.7795,
+            "f1_correct_2way": 0.725,
+            "correct_precision": 0.7314,
+            "contradiction_precision": 0.6486,
+            "contradiction_recall": 0.5333
+          }
+        },
+        "test_unseen_answers": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7556,
+            "macro_f1_3way": 0.7408,
+            "weighted_f1_3way": 0.7546,
+            "accuracy_2way": 0.8019,
+            "f1_correct_2way": 0.7606,
+            "correct_precision": 0.7944,
+            "contradiction_precision": 0.8333,
+            "contradiction_recall": 0.6034
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7556,
+            "macro_f1_3way": 0.741,
+            "weighted_f1_3way": 0.7547,
+            "accuracy_2way": 0.7981,
+            "f1_correct_2way": 0.7696,
+            "correct_precision": 0.7583,
+            "contradiction_precision": 0.8333,
+            "contradiction_recall": 0.6034
+          }
+        },
+        "test_unseen_questions": {
+          "app_thresholds": {
+            "accuracy_3way": 0.7531,
+            "macro_f1_3way": 0.7222,
+            "weighted_f1_3way": 0.7519,
+            "accuracy_2way": 0.8008,
+            "f1_correct_2way": 0.7542,
+            "correct_precision": 0.7645,
+            "contradiction_precision": 0.7255,
+            "contradiction_recall": 0.5781
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7381,
+            "macro_f1_3way": 0.7119,
+            "weighted_f1_3way": 0.7371,
+            "accuracy_2way": 0.7831,
+            "f1_correct_2way": 0.7472,
+            "correct_precision": 0.7165,
+            "contradiction_precision": 0.7255,
+            "contradiction_recall": 0.5781
+          }
+        },
+        "test_unseen_domains": {
+          "app_thresholds": {
+            "accuracy_3way": 0.6929,
+            "macro_f1_3way": 0.6727,
+            "weighted_f1_3way": 0.6911,
+            "accuracy_2way": 0.7435,
+            "f1_correct_2way": 0.6708,
+            "correct_precision": 0.7282,
+            "contradiction_precision": 0.6512,
+            "contradiction_recall": 0.6043
+          },
+          "best_f1_thresholds": {
+            "accuracy_3way": 0.7012,
+            "macro_f1_3way": 0.6806,
+            "weighted_f1_3way": 0.7008,
+            "accuracy_2way": 0.7484,
+            "f1_correct_2way": 0.6969,
+            "correct_precision": 0.7055,
+            "contradiction_precision": 0.6512,
+            "contradiction_recall": 0.6043
+          }
+        }
+      }
+    }
+  },
+  "seed_spread_macro_f1_app": {
+    "validation": {
+      "mean": 0.6975,
+      "std": 0.0116
+    },
+    "test_unseen_answers": {
+      "mean": 0.7434,
+      "std": 0.0026
+    },
+    "test_unseen_questions": {
+      "mean": 0.7111,
+      "std": 0.0108
+    },
+    "test_unseen_domains": {
+      "mean": 0.6828,
+      "std": 0.0095
+    }
+  },
+  "zero_shot": {
+    "thresholds": {
+      "entailment": 0.35,
+      "contradiction": 0.75,
+      "best_f1_entailment": 0.05,
+      "validation_macro_f1_best": 0.4491
+    },
+    "splits": {
+      "validation": {
+        "app_thresholds": {
+          "accuracy_3way": 0.6222,
+          "macro_f1_3way": 0.4314,
+          "weighted_f1_3way": 0.5841,
+          "accuracy_2way": 0.6966,
+          "f1_correct_2way": 0.4808,
+          "correct_precision": 0.7812,
+          "contradiction_precision": 0.15,
+          "contradiction_recall": 0.0667
+        },
+        "best_f1_thresholds": {
+          "accuracy_3way": 0.6166,
+          "macro_f1_3way": 0.4491,
+          "weighted_f1_3way": 0.6015,
+          "accuracy_2way": 0.6812,
+          "f1_correct_2way": 0.566,
+          "correct_precision": 0.6298,
+          "contradiction_precision": 0.15,
+          "contradiction_recall": 0.0667
+        }
+      },
+      "test_unseen_answers": {
+        "app_thresholds": {
+          "accuracy_3way": 0.5648,
+          "macro_f1_3way": 0.4831,
+          "weighted_f1_3way": 0.5185,
+          "accuracy_2way": 0.65,
+          "f1_correct_2way": 0.3962,
+          "correct_precision": 0.775,
+          "contradiction_precision": 0.6667,
+          "contradiction_recall": 0.2759
+        },
+        "best_f1_thresholds": {
+          "accuracy_3way": 0.537,
+          "macro_f1_3way": 0.4878,
+          "weighted_f1_3way": 0.5213,
+          "accuracy_2way": 0.6093,
+          "f1_correct_2way": 0.4658,
+          "correct_precision": 0.5679,
+          "contradiction_precision": 0.6957,
+          "contradiction_recall": 0.2759
+        }
+      },
+      "test_unseen_questions": {
+        "app_thresholds": {
+          "accuracy_3way": 0.6494,
+          "macro_f1_3way": 0.5677,
+          "weighted_f1_3way": 0.6341,
+          "accuracy_2way": 0.7258,
+          "f1_correct_2way": 0.5856,
+          "correct_precision": 0.7717,
+          "contradiction_precision": 0.525,
+          "contradiction_recall": 0.3281
+        },
+        "best_f1_thresholds": {
+          "accuracy_3way": 0.6617,
+          "macro_f1_3way": 0.5848,
+          "weighted_f1_3way": 0.6567,
+          "accuracy_2way": 0.7203,
+          "f1_correct_2way": 0.672,
+          "correct_precision": 0.6481,
+          "contradiction_precision": 0.5263,
+          "contradiction_recall": 0.3125
+        }
+      },
+      "test_unseen_domains": {
+        "app_thresholds": {
+          "accuracy_3way": 0.6293,
+          "macro_f1_3way": 0.5924,
+          "weighted_f1_3way": 0.613,
+          "accuracy_2way": 0.6927,
+          "f1_correct_2way": 0.5295,
+          "correct_precision": 0.7422,
+          "contradiction_precision": 0.5829,
+          "contradiction_recall": 0.5228
+        },
+        "best_f1_thresholds": {
+          "accuracy_3way": 0.6208,
+          "macro_f1_3way": 0.5991,
+          "weighted_f1_3way": 0.6186,
+          "accuracy_2way": 0.6771,
+          "f1_correct_2way": 0.5907,
+          "correct_precision": 0.632,
+          "contradiction_precision": 0.5865,
+          "contradiction_recall": 0.5204
+        }
+      }
+    },
+    "mnli_validation_accuracy_2000": 0.8995
+  },
+  "fine_tuned": {
+    "thresholds": {
+      "entailment": 0.45,
+      "contradiction": 0.55,
+      "best_f1_entailment": 0.4,
+      "validation_macro_f1_best": 0.7065
+    },
+    "splits": {
+      "validation": {
+        "app_thresholds": {
+          "accuracy_3way": 0.7514,
+          "macro_f1_3way": 0.7058,
+          "weighted_f1_3way": 0.749,
+          "accuracy_2way": 0.7851,
+          "f1_correct_2way": 0.7203,
+          "correct_precision": 0.7606,
+          "contradiction_precision": 0.6757,
+          "contradiction_recall": 0.5556
+        },
+        "best_f1_thresholds": {
+          "accuracy_3way": 0.75,
+          "macro_f1_3way": 0.7065,
+          "weighted_f1_3way": 0.7488,
+          "accuracy_2way": 0.7837,
+          "f1_correct_2way": 0.7298,
+          "correct_precision": 0.7376,
+          "contradiction_precision": 0.6757,
+          "contradiction_recall": 0.5556
+        }
+      },
+      "test_unseen_answers": {
+        "app_thresholds": {
+          "accuracy_3way": 0.7593,
+          "macro_f1_3way": 0.7454,
+          "weighted_f1_3way": 0.7584,
+          "accuracy_2way": 0.8074,
+          "f1_correct_2way": 0.7647,
+          "correct_precision": 0.8086,
+          "contradiction_precision": 0.8537,
+          "contradiction_recall": 0.6034
+        },
+        "best_f1_thresholds": {
+          "accuracy_3way": 0.763,
+          "macro_f1_3way": 0.7483,
+          "weighted_f1_3way": 0.7622,
+          "accuracy_2way": 0.8093,
+          "f1_correct_2way": 0.7736,
+          "correct_precision": 0.7928,
+          "contradiction_precision": 0.8537,
+          "contradiction_recall": 0.6034
+        }
+      },
+      "test_unseen_questions": {
+        "app_thresholds": {
+          "accuracy_3way": 0.7231,
+          "macro_f1_3way": 0.6944,
+          "weighted_f1_3way": 0.7221,
+          "accuracy_2way": 0.7749,
+          "f1_correct_2way": 0.7264,
+          "correct_precision": 0.7252,
+          "contradiction_precision": 0.6923,
+          "contradiction_recall": 0.5625
+        },
+        "best_f1_thresholds": {
+          "accuracy_3way": 0.7244,
+          "macro_f1_3way": 0.6957,
+          "weighted_f1_3way": 0.7235,
+          "accuracy_2way": 0.7722,
+          "f1_correct_2way": 0.7319,
+          "correct_precision": 0.7081,
+          "contradiction_precision": 0.6923,
+          "contradiction_recall": 0.5625
+        }
+      },
+      "test_unseen_domains": {
+        "app_thresholds": {
+          "accuracy_3way": 0.7159,
+          "macro_f1_3way": 0.6942,
+          "weighted_f1_3way": 0.7154,
+          "accuracy_2way": 0.7652,
+          "f1_correct_2way": 0.7163,
+          "correct_precision": 0.7277,
+          "contradiction_precision": 0.6765,
+          "contradiction_recall": 0.6019
+        },
+        "best_f1_thresholds": {
+          "accuracy_3way": 0.7144,
+          "macro_f1_3way": 0.6934,
+          "weighted_f1_3way": 0.714,
+          "accuracy_2way": 0.7633,
+          "f1_correct_2way": 0.7206,
+          "correct_precision": 0.7147,
+          "contradiction_precision": 0.6765,
+          "contradiction_recall": 0.6019
+        }
+      }
+    },
+    "mnli_validation_accuracy_2000": 0.894
+  },
+  "majority_baseline": {
+    "test_unseen_answers": {
+      "accuracy_3way": 0.4611,
+      "macro_f1_3way": 0.2104,
+      "weighted_f1_3way": 0.291,
+      "accuracy_2way": 0.5685,
+      "f1_correct_2way": 0.0,
+      "correct_precision": 0.0,
+      "contradiction_precision": 0.0,
+      "contradiction_recall": 0.0
+    },
+    "test_unseen_questions": {
+      "accuracy_3way": 0.502,
+      "macro_f1_3way": 0.2228,
+      "weighted_f1_3way": 0.3356,
+      "accuracy_2way": 0.5894,
+      "f1_correct_2way": 0.0,
+      "correct_precision": 0.0,
+      "contradiction_precision": 0.0,
+      "contradiction_recall": 0.0
+    },
+    "test_unseen_domains": {
+      "accuracy_3way": 0.4884,
+      "macro_f1_3way": 0.2188,
+      "weighted_f1_3way": 0.3205,
+      "accuracy_2way": 0.5798,
+      "f1_correct_2way": 0.0,
+      "correct_precision": 0.0,
+      "contradiction_precision": 0.0,
+      "contradiction_recall": 0.0
+    }
+  },
+  "comparison": [
+    {
+      "split": "test_unseen_answers",
+      "majority": 0.2104,
+      "zero-shot": 0.4831,
+      "fine-tuned": 0.7454,
+      "zero-shot 2-way acc": 0.65,
+      "fine-tuned 2-way acc": 0.8074,
+      "fine-tuned correct precision": 0.8086,
+      "fine-tuned contradiction precision": 0.8537
+    },
+    {
+      "split": "test_unseen_questions",
+      "majority": 0.2228,
+      "zero-shot": 0.5677,
+      "fine-tuned": 0.6944,
+      "zero-shot 2-way acc": 0.7258,
+      "fine-tuned 2-way acc": 0.7749,
+      "fine-tuned correct precision": 0.7252,
+      "fine-tuned contradiction precision": 0.6923
+    },
+    {
+      "split": "test_unseen_domains",
+      "majority": 0.2188,
+      "zero-shot": 0.5924,
+      "fine-tuned": 0.6942,
+      "zero-shot 2-way acc": 0.6927,
+      "fine-tuned 2-way acc": 0.7652,
+      "fine-tuned correct precision": 0.7277,
+      "fine-tuned contradiction precision": 0.6765
+    }
+  ]
+}

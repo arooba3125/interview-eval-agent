@@ -1,0 +1,122 @@
+{
+  "reproduction": {
+    "macro_f1_local_cpu": 0.7454,
+    "macro_f1_colab": 0.7454,
+    "max_entailment_diff": 0.0016,
+    "ok": true
+  },
+  "interview_samples": [
+    {
+      "question": "Explain database indexing and when an index can hurt performance.",
+      "answer": "An index is a structure, usually a B-tree, that lets the database find...",
+      "zero-shot": {
+        "on_topic": true,
+        "completeness": 0.75,
+        "depth": 0.25,
+        "conflicts": 0,
+        "knowledge_level": "intermediate",
+        "star": null,
+        "covered": [
+          "An index is a data structure that lets the database find rows without scanning the whole table.",
+          "Indexes are often implemented as B-trees.",
+          "Indexes speed up reads and queries that filter or sort on the indexed columns.",
+          "Indexes use extra storage space."
+        ]
+      },
+      "fine-tuned": {
+        "on_topic": true,
+        "completeness": 1.0,
+        "depth": 0.5,
+        "conflicts": 0,
+        "knowledge_level": "advanced",
+        "star": null,
+        "covered": [
+          "An index is a data structure that lets the database find rows without scanning the whole table.",
+          "Indexes are often implemented as B-trees.",
+          "Indexes speed up reads and queries that filter or sort on the indexed columns.",
+          "Indexes slow down writes because every insert, update and delete must update the index.",
+          "Indexes use extra storage space.",
+          "In a composite index the column order matters."
+        ]
+      }
+    },
+    {
+      "question": "Explain database indexing and when an index can hurt performance.",
+      "answer": "Indexes make every query faster and they never slow anything down, so ...",
+      "zero-shot": {
+        "on_topic": true,
+        "completeness": 0.0,
+        "depth": 0.0,
+        "conflicts": 1,
+        "knowledge_level": "limited",
+        "star": null,
+        "covered": []
+      },
+      "fine-tuned": {
+        "on_topic": true,
+        "completeness": 0.25,
+        "depth": 0.0,
+        "conflicts": 1,
+        "knowledge_level": "basic",
+        "star": null,
+        "covered": [
+          "Indexes speed up reads and queries that filter or sort on the indexed columns."
+        ]
+      }
+    },
+    {
+      "question": "Explain database indexing and when an index can hurt performance.",
+      "answer": "I enjoy hiking on weekends and I have a dog who loves the park....",
+      "zero-shot": {
+        "on_topic": false,
+        "completeness": 0.0,
+        "depth": 0.0,
+        "conflicts": 0,
+        "knowledge_level": "limited",
+        "star": null,
+        "covered": []
+      },
+      "fine-tuned": {
+        "on_topic": false,
+        "completeness": 0.0,
+        "depth": 0.0,
+        "conflicts": 0,
+        "knowledge_level": "limited",
+        "star": null,
+        "covered": []
+      }
+    },
+    {
+      "question": "Tell me about a time you disagreed with a teammate. How did you resolve it?",
+      "answer": "Last year a teammate wanted to rewrite our API in a new framework, and...",
+      "zero-shot": {
+        "on_topic": true,
+        "completeness": 1.0,
+        "depth": 0.5,
+        "conflicts": 0,
+        "knowledge_level": null,
+        "star": 4,
+        "covered": [
+          "The speaker disagreed with a teammate about something.",
+          "The speaker listened to the teammate's point of view.",
+          "The disagreement was resolved.",
+          "The disagreement was settled with evidence, data, a test or a compromise."
+        ]
+      },
+      "fine-tuned": {
+        "on_topic": true,
+        "completeness": 1.0,
+        "depth": 0.5,
+        "conflicts": 0,
+        "knowledge_level": null,
+        "star": 4,
+        "covered": [
+          "The speaker disagreed with a teammate about something.",
+          "The speaker listened to the teammate's point of view.",
+          "The disagreement was resolved.",
+          "The disagreement was settled with evidence, data, a test or a compromise."
+        ]
+      }
+    }
+  ]
+}

@@ -93,7 +93,14 @@ Test split (5,427 comments, used once):
 | BERT-base, single threshold (v1) | 0.603 | 0.437 | 0.897 |
 | BERT-base, calibrated, app thresholds (precision ≥ 0.5) | 0.608 | 0.442 | 0.897 |
 | RoBERTa-large alone, calibrated, best-F1 thresholds | 0.609 | 0.537 | 0.940 |
+| DeBERTa-v3-large alone, calibrated, best-F1 thresholds | 0.600 | 0.488 | 0.928 |
 | **Ensemble RoBERTa-large (0.75) + BERT (0.25), app thresholds** | **0.627** | **0.512** | **0.939** |
+| Ensemble RoBERTa-large (0.55) + DeBERTa-v3-large (0.25) + BERT (0.20), app thresholds | 0.628 | 0.515 | 0.939 |
+
+The 3-model ensemble (`outputs/text-emotion-ensemble-3`) is marginally better on test and has
+better-calibrated probabilities (validation BCE 0.0793 vs 0.0798), but slightly lower validation F1
+(macro 0.534 vs 0.537) and is more than twice as slow (about 7 s vs 3 s for a long answer on CPU).
+The differences are within noise, so the app keeps the 2-model ensemble.
 
 Results: `results/text-emotion-ensemble_metrics.json` (per label too) and
 `results/text-emotion-ensemble_config.json`. The model is trained on Reddit comments, so

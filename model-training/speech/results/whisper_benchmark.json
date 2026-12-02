@@ -1,0 +1,36 @@
+{
+  "dataset": "LibriSpeech test-clean, 5 utterances x 40 speakers",
+  "utterances": 200,
+  "audio_minutes": 26.5,
+  "decoding": "beam 5, VAD, word timestamps, temperature 0, int8 CPU",
+  "results": {
+    "faster-whisper-base.en": {
+      "wer_pct": 5.95,
+      "rtf": 0.269,
+      "seconds": 427.5,
+      "size_mb": 148,
+      "english_only": true
+    },
+    "faster-whisper-small.en": {
+      "wer_pct": 2.85,
+      "rtf": 0.625,
+      "seconds": 994.5,
+      "size_mb": 486,
+      "english_only": true
+    },
+    "faster-distil-whisper-large-v3": {
+      "wer_pct": 2.38,
+      "rtf": 2.283,
+      "seconds": 3631.0,
+      "size_mb": 1516,
+      "english_only": false
+    },
+    "faster-whisper-large-v3-turbo": {
+      "wer_pct": 2.14,
+      "rtf": 21.881,
+      "seconds": 34803.3,
+      "size_mb": 1622,
+      "english_only": false
+    }
+  }
+}

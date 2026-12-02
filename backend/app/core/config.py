@@ -24,7 +24,7 @@ class Settings(BaseSettings):
         ) if p.is_dir() or p.name == "model"
     )
     # Pretrained Whisper weights for faster-whisper (speech-to-text runs locally on the CPU).
-    speech_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "faster-whisper-base.en"
+    speech_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "faster-whisper-small.en"
     # Largest recording accepted by POST /analysis/transcribe.
     max_audio_upload_mb: int = 50
     # Gaze estimation (approximate visual observation; weights trained on MPIIFaceGaze, CC BY-NC-SA 4.0).

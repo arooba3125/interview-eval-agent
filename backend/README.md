@@ -37,10 +37,10 @@ API docs at http://localhost:8000/docs.
 `POST /api/v1/analysis/transcribe` takes the answer recording as multipart field `audio`
 (webm/opus from the browser; mp4, ogg and wav also work, and video files are read for their
 audio) and returns `transcript`, `speech_detected`, `duration_s`, word timestamps, `model`
-and `"processed_locally": true`. It runs Whisper base.en with faster-whisper on the CPU;
+and `"processed_locally": true`. It runs Whisper small.en with faster-whisper on the CPU;
 nothing is sent off the machine.
 
-- Weights default to `../models/checkpoints/faster-whisper-base.en` (see `models/README.md`
+- Weights default to `../models/checkpoints/faster-whisper-small.en` (see `models/README.md`
   to download them once); set `SPEECH_MODEL_DIR` to use another folder. Loaded on the first
   request.
 - Errors: empty or undecodable recording → `422`; larger than `MAX_AUDIO_UPLOAD_MB`

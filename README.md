@@ -4,12 +4,26 @@ AI Interview Agent is a deep learning project that helps candidates practise int
 It asks role-based questions on screen, records the spoken answer through the microphone
 (and, with consent, the camera), and after each question shows:
 
-1. **Knowledge level** of the topic
-2. **Correctness** of the answer (plus relevance and completeness)
-3. **Confidence-related delivery observations** (pace, pauses, gaze, gestures)
+1. **Knowledge level** of the topic *(planned)*
+2. **Correctness** of the answer, plus relevance and completeness *(planned)*
+3. **Delivery observations** measured from the recording: pace, pauses, filler words, volume
+   and, with camera consent, approximate gaze direction
 4. **Suggestions** to improve the answer
 
 At the end it gives an interview summary with strengths, areas to improve and patterns.
+
+## What runs today
+
+Everything runs locally; recordings are not sent anywhere and camera frames are never saved.
+
+| Part | Model | Accuracy (held-out test data) |
+|---|---|---|
+| Speech-to-text | Whisper small.en (faster-whisper, int8 on CPU) | 2.85% word error rate on LibriSpeech test-clean (base.en: 5.95%) |
+| Delivery observations | Signal measurements + Whisper word timestamps | Rule-based; "could not calculate" when unreliable |
+| Text emotion *(experimental)* | Ensemble of RoBERTa-large + BERT-base fine-tuned on GoEmotions, temperature-calibrated, per-label thresholds | Macro F1 0.512, micro F1 0.627 (single BERT: 0.437 / 0.603) |
+| Gaze direction *(approximate observation)* | Ensemble of MPIIFaceGaze ResNet + ETH-XGaze ResNet-18 with flip test-time augmentation | 8.2° mean error cross-dataset for ETH-XGaze; see `models/README.md` |
+
+Details and evaluation scripts: `models/README.md`, `model-training/`.
 
 ## Repository structure
 

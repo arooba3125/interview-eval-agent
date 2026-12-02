@@ -1,0 +1,201 @@
+{
+  "dataset": "MPIIFaceGaze (original frames), evenly spaced subset",
+  "per_subject_frames": 100,
+  "note": "MPIIFaceGaze-model numbers are optimistic (trained on this dataset); ETH-XGaze numbers are cross-dataset.",
+  "minutes": 95.8,
+  "summary": {
+    "MPIIFaceGaze": {
+      "frames": 1500,
+      "estimated": 1413,
+      "rejected_by_gates_pct": 5.8,
+      "mean_error_deg": 1.82,
+      "median_error_deg": 1.4,
+      "direction_label_agreement_pct": 93.6
+    },
+    "MPIIFaceGaze + flip": {
+      "frames": 1500,
+      "estimated": 1413,
+      "rejected_by_gates_pct": 5.8,
+      "mean_error_deg": 1.71,
+      "median_error_deg": 1.25,
+      "direction_label_agreement_pct": 93.5
+    },
+    "ETH-XGaze": {
+      "frames": 1500,
+      "estimated": 1416,
+      "rejected_by_gates_pct": 5.6,
+      "mean_error_deg": 8.33,
+      "median_error_deg": 7.68,
+      "direction_label_agreement_pct": 80.1
+    },
+    "ETH-XGaze + flip": {
+      "frames": 1500,
+      "estimated": 1416,
+      "rejected_by_gates_pct": 5.6,
+      "mean_error_deg": 8.15,
+      "median_error_deg": 7.5,
+      "direction_label_agreement_pct": 80.5
+    },
+    "ensemble": {
+      "frames": 1500,
+      "estimated": 1413,
+      "rejected_by_gates_pct": 5.8,
+      "mean_error_deg": 4.48,
+      "median_error_deg": 4.07,
+      "direction_label_agreement_pct": 90.3
+    },
+    "ensemble + flip (app)": {
+      "frames": 1500,
+      "estimated": 1413,
+      "rejected_by_gates_pct": 5.8,
+      "mean_error_deg": 4.39,
+      "median_error_deg": 3.93,
+      "direction_label_agreement_pct": 90.7
+    },
+    "ensemble + flip, default intrinsics": {
+      "frames": 1500,
+      "estimated": 1414,
+      "rejected_by_gates_pct": 5.7,
+      "mean_error_deg": 4.68,
+      "median_error_deg": 4.23,
+      "direction_label_agreement_pct": 89.9
+    }
+  },
+  "per_subject_mean_error_deg": {
+    "p00": {
+      "MPIIFaceGaze": 1.39,
+      "MPIIFaceGaze + flip": 1.25,
+      "ETH-XGaze": 4.05,
+      "ETH-XGaze + flip": 4.2,
+      "ensemble": 2.32,
+      "ensemble + flip (app)": 2.39,
+      "ensemble + flip, default intrinsics": 3.01
+    },
+    "p01": {
+      "MPIIFaceGaze": 1.15,
+      "MPIIFaceGaze + flip": 1.08,
+      "ETH-XGaze": 7.63,
+      "ETH-XGaze + flip": 6.97,
+      "ensemble": 3.89,
+      "ensemble + flip (app)": 3.59,
+      "ensemble + flip, default intrinsics": 4.13
+    },
+    "p02": {
+      "MPIIFaceGaze": 1.35,
+      "MPIIFaceGaze + flip": 1.21,
+      "ETH-XGaze": 13.45,
+      "ETH-XGaze + flip": 13.19,
+      "ensemble": 6.7,
+      "ensemble + flip (app)": 6.63,
+      "ensemble + flip, default intrinsics": 6.98
+    },
+    "p03": {
+      "MPIIFaceGaze": 2.66,
+      "MPIIFaceGaze + flip": 2.58,
+      "ETH-XGaze": 5.84,
+      "ETH-XGaze + flip": 5.66,
+      "ensemble": 3.82,
+      "ensemble + flip (app)": 3.7,
+      "ensemble + flip, default intrinsics": 3.87
+    },
+    "p04": {
+      "MPIIFaceGaze": 1.25,
+      "MPIIFaceGaze + flip": 1.11,
+      "ETH-XGaze": 7.42,
+      "ETH-XGaze + flip": 7.44,
+      "ensemble": 3.77,
+      "ensemble + flip (app)": 3.86,
+      "ensemble + flip, default intrinsics": 3.42
+    },
+    "p05": {
+      "MPIIFaceGaze": 1.59,
+      "MPIIFaceGaze + flip": 1.48,
+      "ETH-XGaze": 8.82,
+      "ETH-XGaze + flip": 8.9,
+      "ensemble": 4.45,
+      "ensemble + flip (app)": 4.49,
+      "ensemble + flip, default intrinsics": 3.9
+    },
+    "p06": {
+      "MPIIFaceGaze": 1.41,
+      "MPIIFaceGaze + flip": 1.31,
+      "ETH-XGaze": 6.93,
+      "ETH-XGaze + flip": 6.57,
+      "ensemble": 3.6,
+      "ensemble + flip (app)": 3.42,
+      "ensemble + flip, default intrinsics": 4.02
+    },
+    "p07": {
+      "MPIIFaceGaze": 3.33,
+      "MPIIFaceGaze + flip": 3.22,
+      "ETH-XGaze": 6.94,
+      "ETH-XGaze + flip": 6.45,
+      "ensemble": 4.38,
+      "ensemble + flip (app)": 4.08,
+      "ensemble + flip, default intrinsics": 4.36
+    },
+    "p08": {
+      "MPIIFaceGaze": 2.8,
+      "MPIIFaceGaze + flip": 2.67,
+      "ETH-XGaze": 10.48,
+      "ETH-XGaze + flip": 10.59,
+      "ensemble": 5.7,
+      "ensemble + flip (app)": 5.76,
+      "ensemble + flip, default intrinsics": 5.97
+    },
+    "p09": {
+      "MPIIFaceGaze": 1.31,
+      "MPIIFaceGaze + flip": 1.2,
+      "ETH-XGaze": 9.28,
+      "ETH-XGaze + flip": 9.09,
+      "ensemble": 4.87,
+      "ensemble + flip (app)": 4.74,
+      "ensemble + flip, default intrinsics": 5.97
+    },
+    "p10": {
+      "MPIIFaceGaze": 1.46,
+      "MPIIFaceGaze + flip": 1.35,
+      "ETH-XGaze": 5.66,
+      "ETH-XGaze + flip": 5.71,
+      "ensemble": 3.09,
+      "ensemble + flip (app)": 3.14,
+      "ensemble + flip, default intrinsics": 3.18
+    },
+    "p11": {
+      "MPIIFaceGaze": 2.14,
+      "MPIIFaceGaze + flip": 2.0,
+      "ETH-XGaze": 9.77,
+      "ETH-XGaze + flip": 9.48,
+      "ensemble": 5.58,
+      "ensemble + flip (app)": 5.36,
+      "ensemble + flip, default intrinsics": 6.38
+    },
+    "p12": {
+      "MPIIFaceGaze": 2.6,
+      "MPIIFaceGaze + flip": 2.48,
+      "ETH-XGaze": 8.87,
+      "ETH-XGaze + flip": 8.25,
+      "ensemble": 4.87,
+      "ensemble + flip (app)": 4.56,
+      "ensemble + flip, default intrinsics": 5.51
+    },
+    "p13": {
+      "MPIIFaceGaze": 1.82,
+      "MPIIFaceGaze + flip": 1.69,
+      "ETH-XGaze": 6.62,
+      "ETH-XGaze + flip": 6.58,
+      "ensemble": 3.59,
+      "ensemble + flip (app)": 3.54,
+      "ensemble + flip, default intrinsics": 3.54
+    },
+    "p14": {
+      "MPIIFaceGaze": 1.24,
+      "MPIIFaceGaze + flip": 1.15,
+      "ETH-XGaze": 13.19,
+      "ETH-XGaze + flip": 13.09,
+      "ensemble": 6.77,
+      "ensemble + flip (app)": 6.71,
+      "ensemble + flip, default intrinsics": 6.49
+    }
+  }
+}

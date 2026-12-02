@@ -1,0 +1,81 @@
+{
+  "run_name": "goemotions-roberta-large",
+  "created_utc": "2026-12-01T13:14:56+00:00",
+  "config": {
+    "model_key": "roberta-large",
+    "model_name": "FacebookAI/roberta-large",
+    "learning_rate": 1.5e-05,
+    "dataset_name": "google-research-datasets/go_emotions",
+    "dataset_config": "simplified",
+    "max_length": 128,
+    "layerwise_lr_decay": 0.9,
+    "weight_decay": 0.01,
+    "warmup_ratio": 0.1,
+    "per_device_train_batch_size": 16,
+    "gradient_accumulation_steps": 2,
+    "eval_batch_size": 64,
+    "num_epochs": 5,
+    "early_stopping_patience": 2,
+    "loss": "bce",
+    "asl_gamma_neg": 4.0,
+    "asl_gamma_pos": 0.0,
+    "asl_clip": 0.05,
+    "min_val_positives_for_own_threshold": 10,
+    "seed": 42
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.22.1",
+    "datasets": "4.8.5",
+    "scikit-learn": "1.6.1",
+    "device": "Tesla T4"
+  },
+  "training": {
+    "minutes": 1.5714401443799337,
+    "best_checkpoint": "/content/drive/MyDrive/interview-eval-agent/text-v2/goemotions-roberta-large/checkpoints/checkpoint-6785",
+    "epochs_run": 5.0
+  },
+  "calibration": {
+    "temperature": 1.634759545326233,
+    "global_threshold": 0.13
+  },
+  "test": {
+    "threshold 0.5": {
+      "micro_f1": 0.10624434389140272,
+      "macro_f1": 0.03273982819417922,
+      "weighted_f1": 0.1056524958069537,
+      "samples_f1": 0.1006387814016338,
+      "micro_precision": 0.124338063969498,
+      "micro_recall": 0.09274766945805024,
+      "macro_precision": 0.03982829351597802,
+      "macro_recall": 0.02898627700721743,
+      "subset_accuracy": 0.08660401695227565,
+      "macro_roc_auc": 0.49859761238296824
+    },
+    "global 0.13": {
+      "micro_f1": 0.1535182984303922,
+      "macro_f1": 0.05885569260714093,
+      "weighted_f1": 0.17176252173655504,
+      "samples_f1": 0.15995596545624183,
+      "micro_precision": 0.10364099158919876,
+      "micro_recall": 0.2959393269078843,
+      "macro_precision": 0.040564068994352255,
+      "macro_recall": 0.11675640463674199,
+      "subset_accuracy": 0.015109637000184264,
+      "macro_roc_auc": 0.49859761238296824
+    },
+    "per-label (tuned on validation)": {
+      "micro_f1": 0.11266689943293322,
+      "macro_f1": 0.0711441950826253,
+      "weighted_f1": 0.20058322598021983,
+      "samples_f1": 0.1149635217597585,
+      "micro_precision": 0.060980059950475694,
+      "micro_recall": 0.7392953073155317,
+      "macro_precision": 0.04123251273844546,
+      "macro_recall": 0.49194982459276604,
+      "subset_accuracy": 0.0,
+      "macro_roc_auc": 0.49859761238296824
+    }
+  }
+}

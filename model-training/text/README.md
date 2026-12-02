@@ -3,7 +3,7 @@
 The project's transfer-learning component. `finetune_goemotions.ipynb` fine-tunes
 `bert-base-uncased` for **multi-label** text emotion classification (27 emotions + neutral;
 a comment can have several) and saves the model, tokenizer and evaluation results.
-It is not connected to the interview interface yet.
+The app uses the v2 ensemble below.
 
 ## Setup (Windows PowerShell)
 
@@ -64,3 +64,41 @@ predict_emotions(texts: list[str]) -> list[{text, labels, scores, top}]
 
 `labels` are the emotions at or above the saved threshold, `scores` holds a probability per
 emotion. These are emotions expressed in the wording, not a judgement of how the candidate feels.
+
+## v2: larger models, calibration and an ensemble (used by the app)
+
+`finetune_goemotions_v2.ipynb` trains one large backbone per run on Colab (T4 GPU):
+`MODEL_KEY = 'roberta-large'` or `'deberta-v3-large'`. Techniques: layer-wise learning-rate
+decay (0.9), warmup + linear decay, fp16 mixed precision with float32 weights, gradient
+accumulation (effective batch 32), early stopping on validation macro ROC-AUC, checkpoints in
+Google Drive so a disconnected run resumes. It works with transformers 4.x and 5.x.
+
+Then, locally and without training:
+
+```powershell
+# older runs only (BERT): write validation/test logits
+python export_logits.py outputs\bert-goemotions-full
+# temperature per model, ensemble weights, per-label thresholds (all on validation), test once
+python build_ensemble.py outputs\goemotions-roberta-large outputs\bert-goemotions-full --out outputs\text-emotion-ensemble
+```
+
+The backend loads `outputs/text-emotion-ensemble` if it exists (then the calibrated BERT, then
+the original BERT). Per-label thresholds keep a validation precision of at least 0.5; labels
+that cannot reach it are disabled.
+
+Test split (5,427 comments, used once):
+
+| Model | Micro F1 | Macro F1 | Macro ROC-AUC |
+|---|---|---|---|
+| BERT-base, single threshold (v1) | 0.603 | 0.437 | 0.897 |
+| BERT-base, calibrated, app thresholds (precision ≥ 0.5) | 0.608 | 0.442 | 0.897 |
+| RoBERTa-large alone, calibrated, best-F1 thresholds | 0.609 | 0.537 | 0.940 |
+| **Ensemble RoBERTa-large (0.75) + BERT (0.25), app thresholds** | **0.627** | **0.512** | **0.939** |
+
+Results: `results/text-emotion-ensemble_metrics.json` (per label too) and
+`results/text-emotion-ensemble_config.json`. The model is trained on Reddit comments, so
+results on spoken interview answers may differ; the feature stays experimental.
+
+Note: with transformers 5.x, `group_by_length` also reorders evaluation/prediction outputs. The
+notebook now predicts in dataset order and checks it; the RoBERTa-large logits were regenerated
+locally with `export_logits.py` for that reason.

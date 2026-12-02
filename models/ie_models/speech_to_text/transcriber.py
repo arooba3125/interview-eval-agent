@@ -1,6 +1,6 @@
 """Speech-to-text with a pretrained Whisper model (faster-whisper, CTranslate2 int8 on CPU).
 
-Loads a model folder already on disk (default: models/checkpoints/faster-whisper-base.en) and
+Loads a model folder already on disk (default: models/checkpoints/faster-whisper-small.en) and
 never downloads anything at run time, so audio is processed entirely on this machine.
 
 Accepts the browser recording as-is (webm/opus, mp4/aac, ogg, wav...): PyAV, installed with
@@ -60,7 +60,7 @@ class SpeechTranscriber:
         if not (self.model_dir / "model.bin").is_file():
             raise ModelLoadError(
                 f"Speech model not found in {self.model_dir} (expected model.bin). "
-                "See models/README.md for how to download faster-whisper-base.en."
+                "See models/README.md for how to download faster-whisper-small.en."
             )
         try:
             from faster_whisper import WhisperModel

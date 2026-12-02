@@ -44,7 +44,7 @@ the FastAPI endpoints instead; their question bank is not filled in yet.
 ## Speech-to-text (live, local)
 
 When a take is recorded, `useTranscription` sends the same recording (no second recorder)
-to `POST /api/v1/analysis/transcribe`. The backend runs Whisper base.en through
+to `POST /api/v1/analysis/transcribe`. The backend runs Whisper small.en through
 faster-whisper on the CPU, so audio never leaves the machine. The text fills the
 **Answer transcript** box, where the candidate reviews and edits it before submitting;
 Submit is disabled while transcription runs. Loading, error (retry, or type it), and

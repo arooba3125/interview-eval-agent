@@ -141,7 +141,7 @@ export default function TextEmotionSection({ state, onRetry, stored, headingLeve
 
       {status === "loading" && (
         <StatusMessage variant="loading" compact title="Running the experimental text emotion model…">
-          The first request can take about 10 seconds while the model loads.
+          The first request can take about 30 seconds while the models load.
         </StatusMessage>
       )}
 

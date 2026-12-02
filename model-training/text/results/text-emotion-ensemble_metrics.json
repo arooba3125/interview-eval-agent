@@ -1,0 +1,293 @@
+{
+  "test": {
+    "goemotions-roberta-large (as before: raw, threshold 0.13)": {
+      "micro_f1": 0.5752,
+      "macro_f1": 0.5041,
+      "weighted_f1": 0.5874,
+      "samples_f1": 0.6145,
+      "micro_precision": 0.456,
+      "micro_recall": 0.7786,
+      "macro_precision": 0.4292,
+      "macro_recall": 0.6572,
+      "subset_accuracy": 0.283,
+      "macro_roc_auc": 0.9395,
+      "bce": 0.08
+    },
+    "goemotions-roberta-large (calibrated, per-label thresholds)": {
+      "micro_f1": 0.6094,
+      "macro_f1": 0.5368,
+      "weighted_f1": 0.6123,
+      "samples_f1": 0.624,
+      "micro_precision": 0.5629,
+      "micro_recall": 0.6642,
+      "macro_precision": 0.5331,
+      "macro_recall": 0.5771,
+      "subset_accuracy": 0.4146,
+      "macro_roc_auc": 0.9395,
+      "bce": 0.08
+    },
+    "bert-goemotions-full (as before: raw, threshold 0.3)": {
+      "micro_f1": 0.6028,
+      "macro_f1": 0.4366,
+      "weighted_f1": 0.5845,
+      "samples_f1": 0.5994,
+      "micro_precision": 0.5999,
+      "micro_recall": 0.6058,
+      "macro_precision": 0.4697,
+      "macro_recall": 0.438,
+      "subset_accuracy": 0.4531,
+      "macro_roc_auc": 0.8974,
+      "bce": 0.0874
+    },
+    "bert-goemotions-full (calibrated, per-label thresholds)": {
+      "micro_f1": 0.5921,
+      "macro_f1": 0.4613,
+      "weighted_f1": 0.5894,
+      "samples_f1": 0.6068,
+      "micro_precision": 0.5499,
+      "micro_recall": 0.6412,
+      "macro_precision": 0.4723,
+      "macro_recall": 0.4825,
+      "subset_accuracy": 0.4128,
+      "macro_roc_auc": 0.8974,
+      "bce": 0.0869
+    },
+    "ensemble (global threshold 0.31)": {
+      "micro_f1": 0.6263,
+      "macro_f1": 0.5224,
+      "weighted_f1": 0.6156,
+      "samples_f1": 0.6283,
+      "micro_precision": 0.6113,
+      "micro_recall": 0.642,
+      "macro_precision": 0.5524,
+      "macro_recall": 0.524,
+      "subset_accuracy": 0.469,
+      "macro_roc_auc": 0.939,
+      "bce": 0.079
+    },
+    "ensemble (per-label, best F1)": {
+      "micro_f1": 0.6119,
+      "macro_f1": 0.5385,
+      "weighted_f1": 0.615,
+      "samples_f1": 0.6273,
+      "micro_precision": 0.5641,
+      "micro_recall": 0.6685,
+      "macro_precision": 0.5365,
+      "macro_recall": 0.5783,
+      "subset_accuracy": 0.4159,
+      "macro_roc_auc": 0.939,
+      "bce": 0.079
+    },
+    "ensemble (per-label, precision >= 0.5) [app]": {
+      "micro_f1": 0.6267,
+      "macro_f1": 0.5117,
+      "weighted_f1": 0.609,
+      "samples_f1": 0.6266,
+      "micro_precision": 0.6264,
+      "micro_recall": 0.627,
+      "macro_precision": 0.5574,
+      "macro_recall": 0.4982,
+      "subset_accuracy": 0.4791,
+      "macro_roc_auc": 0.939,
+      "bce": 0.079
+    }
+  },
+  "per_label": {
+    "admiration": {
+      "threshold": 0.39,
+      "test_support": 504,
+      "test_f1": 0.7056,
+      "test_precision": 0.6615,
+      "test_recall": 0.756
+    },
+    "amusement": {
+      "threshold": 0.51,
+      "test_support": 264,
+      "test_f1": 0.8312,
+      "test_precision": 0.7979,
+      "test_recall": 0.8674
+    },
+    "anger": {
+      "threshold": 0.42,
+      "test_support": 198,
+      "test_f1": 0.5152,
+      "test_precision": 0.5706,
+      "test_recall": 0.4697
+    },
+    "annoyance": {
+      "threshold": 0.42,
+      "test_support": 320,
+      "test_f1": 0.2958,
+      "test_precision": 0.4437,
+      "test_recall": 0.2219
+    },
+    "approval": {
+      "threshold": 0.38,
+      "test_support": 351,
+      "test_f1": 0.4361,
+      "test_precision": 0.5424,
+      "test_recall": 0.3647
+    },
+    "caring": {
+      "threshold": 0.27,
+      "test_support": 135,
+      "test_f1": 0.48,
+      "test_precision": 0.4714,
+      "test_recall": 0.4889
+    },
+    "confusion": {
+      "threshold": 0.41,
+      "test_support": 153,
+      "test_f1": 0.4706,
+      "test_precision": 0.5882,
+      "test_recall": 0.3922
+    },
+    "curiosity": {
+      "threshold": 0.39,
+      "test_support": 284,
+      "test_f1": 0.5908,
+      "test_precision": 0.5246,
+      "test_recall": 0.6761
+    },
+    "desire": {
+      "threshold": 0.27,
+      "test_support": 83,
+      "test_f1": 0.5526,
+      "test_precision": 0.6087,
+      "test_recall": 0.506
+    },
+    "disappointment": {
+      "threshold": 0.32,
+      "test_support": 151,
+      "test_f1": 0.3485,
+      "test_precision": 0.4667,
+      "test_recall": 0.2781
+    },
+    "disapproval": {
+      "threshold": 0.35,
+      "test_support": 267,
+      "test_f1": 0.444,
+      "test_precision": 0.4669,
+      "test_recall": 0.4232
+    },
+    "disgust": {
+      "threshold": 0.45,
+      "test_support": 123,
+      "test_f1": 0.4767,
+      "test_precision": 0.6571,
+      "test_recall": 0.374
+    },
+    "embarrassment": {
+      "threshold": 0.29,
+      "test_support": 37,
+      "test_f1": 0.4815,
+      "test_precision": 0.7647,
+      "test_recall": 0.3514
+    },
+    "excitement": {
+      "threshold": 0.46,
+      "test_support": 103,
+      "test_f1": 0.4025,
+      "test_precision": 0.5714,
+      "test_recall": 0.3107
+    },
+    "fear": {
+      "threshold": 0.18,
+      "test_support": 78,
+      "test_f1": 0.6842,
+      "test_precision": 0.5804,
+      "test_recall": 0.8333
+    },
+    "gratitude": {
+      "threshold": 0.71,
+      "test_support": 352,
+      "test_f1": 0.9134,
+      "test_precision": 0.9623,
+      "test_recall": 0.8693
+    },
+    "grief": {
+      "threshold": 0.95,
+      "test_support": 6,
+      "test_f1": 0.0,
+      "test_precision": 0.0,
+      "test_recall": 0.0
+    },
+    "joy": {
+      "threshold": 0.29,
+      "test_support": 161,
+      "test_f1": 0.6361,
+      "test_precision": 0.5904,
+      "test_recall": 0.6894
+    },
+    "love": {
+      "threshold": 0.41,
+      "test_support": 238,
+      "test_f1": 0.8134,
+      "test_precision": 0.7638,
+      "test_recall": 0.8697
+    },
+    "nervousness": {
+      "threshold": 0.23,
+      "test_support": 23,
+      "test_f1": 0.439,
+      "test_precision": 0.5,
+      "test_recall": 0.3913
+    },
+    "optimism": {
+      "threshold": 0.2,
+      "test_support": 186,
+      "test_f1": 0.5882,
+      "test_precision": 0.561,
+      "test_recall": 0.6183
+    },
+    "pride": {
+      "threshold": 0.06,
+      "test_support": 16,
+      "test_f1": 0.4444,
+      "test_precision": 0.5455,
+      "test_recall": 0.375
+    },
+    "realization": {
+      "threshold": 0.35,
+      "test_support": 145,
+      "test_f1": 0.2383,
+      "test_precision": 0.4792,
+      "test_recall": 0.1586
+    },
+    "relief": {
+      "threshold": 0.27,
+      "test_support": 11,
+      "test_f1": 0.0,
+      "test_precision": 0.0,
+      "test_recall": 0.0
+    },
+    "remorse": {
+      "threshold": 0.35,
+      "test_support": 56,
+      "test_f1": 0.6917,
+      "test_precision": 0.5974,
+      "test_recall": 0.8214
+    },
+    "sadness": {
+      "threshold": 0.43,
+      "test_support": 156,
+      "test_f1": 0.5795,
+      "test_precision": 0.6457,
+      "test_recall": 0.5256
+    },
+    "surprise": {
+      "threshold": 0.45,
+      "test_support": 141,
+      "test_f1": 0.5692,
+      "test_precision": 0.6218,
+      "test_recall": 0.5248
+    },
+    "neutral": {
+      "threshold": 0.24,
+      "test_support": 1787,
+      "test_f1": 0.6987,
+      "test_precision": 0.6249,
+      "test_recall": 0.7924
+    }
+  }
+}

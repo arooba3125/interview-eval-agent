@@ -21,6 +21,7 @@ function clean(record: SessionRecord & { is_sample?: boolean }): SessionRecord |
       answered_at: r.answered_at,
       ...(r.measured_delivery !== undefined && { measured_delivery: r.measured_delivery }),
       ...(r.text_emotion !== undefined && { text_emotion: r.text_emotion }),
+      ...(r.answer_score !== undefined && { answer_score: r.answer_score }),
     })),
   };
 }

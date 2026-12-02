@@ -1,0 +1,140 @@
+{
+  "dataset": "SciEntsBank (SemEval-2013 Task 7), CC BY 4.0",
+  "models": [
+    "BAAI/bge-base-en-v1.5",
+    "MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli"
+  ],
+  "zero_shot": true,
+  "thresholds": {
+    "entailment": 0.45,
+    "contradiction": 0.55,
+    "relevance_threshold": 0.55,
+    "relevance_low": 0.43,
+    "relevance_high": 0.68
+  },
+  "test": {
+    "test_unseen_answers": {
+      "answers": 540,
+      "content_app_thresholds": {
+        "accuracy_3way": 0.5667,
+        "macro_f1_3way": 0.5012,
+        "weighted_f1_3way": 0.5172,
+        "accuracy_2way": 0.65,
+        "f1_correct_2way": 0.3721,
+        "contradiction_precision": 0.6562,
+        "contradiction_recall": 0.3621
+      },
+      "content_best_f1_thresholds": {
+        "accuracy_3way": 0.5593,
+        "macro_f1_3way": 0.5167,
+        "weighted_f1_3way": 0.5347,
+        "accuracy_2way": 0.6333,
+        "f1_correct_2way": 0.4407,
+        "contradiction_precision": 0.6774,
+        "contradiction_recall": 0.3621
+      },
+      "majority_baseline": {
+        "accuracy_3way": 0.4611,
+        "macro_f1_3way": 0.2104,
+        "weighted_f1_3way": 0.291,
+        "accuracy_2way": 0.5685,
+        "f1_correct_2way": 0.0,
+        "contradiction_precision": 0.0,
+        "contradiction_recall": 0.0
+      },
+      "relevance": {
+        "auc_irrelevant_vs_rest": 0.5422,
+        "balanced_accuracy": 0.551,
+        "irrelevant_answers": 136
+      }
+    },
+    "test_unseen_questions": {
+      "answers": 733,
+      "content_app_thresholds": {
+        "accuracy_3way": 0.6317,
+        "macro_f1_3way": 0.5477,
+        "weighted_f1_3way": 0.6172,
+        "accuracy_2way": 0.7231,
+        "f1_correct_2way": 0.5672,
+        "contradiction_precision": 0.4151,
+        "contradiction_recall": 0.3438
+      },
+      "content_best_f1_thresholds": {
+        "accuracy_3way": 0.6562,
+        "macro_f1_3way": 0.5715,
+        "weighted_f1_3way": 0.6506,
+        "accuracy_2way": 0.7367,
+        "f1_correct_2way": 0.6433,
+        "contradiction_precision": 0.4118,
+        "contradiction_recall": 0.3281
+      },
+      "majority_baseline": {
+        "accuracy_3way": 0.502,
+        "macro_f1_3way": 0.2228,
+        "weighted_f1_3way": 0.3356,
+        "accuracy_2way": 0.5894,
+        "f1_correct_2way": 0.0,
+        "contradiction_precision": 0.0,
+        "contradiction_recall": 0.0
+      },
+      "relevance": {
+        "auc_irrelevant_vs_rest": 0.6086,
+        "balanced_accuracy": 0.5969,
+        "irrelevant_answers": 193
+      }
+    },
+    "test_unseen_domains": {
+      "answers": 4562,
+      "content_app_thresholds": {
+        "accuracy_3way": 0.6219,
+        "macro_f1_3way": 0.583,
+        "weighted_f1_3way": 0.603,
+        "accuracy_2way": 0.6885,
+        "f1_correct_2way": 0.5102,
+        "contradiction_precision": 0.5485,
+        "contradiction_recall": 0.542
+      },
+      "content_best_f1_thresholds": {
+        "accuracy_3way": 0.6333,
+        "macro_f1_3way": 0.6015,
+        "weighted_f1_3way": 0.6261,
+        "accuracy_2way": 0.6975,
+        "f1_correct_2way": 0.5756,
+        "contradiction_precision": 0.5504,
+        "contradiction_recall": 0.5372
+      },
+      "majority_baseline": {
+        "accuracy_3way": 0.4884,
+        "macro_f1_3way": 0.2188,
+        "weighted_f1_3way": 0.3205,
+        "accuracy_2way": 0.5798,
+        "f1_correct_2way": 0.0,
+        "contradiction_precision": 0.0,
+        "contradiction_recall": 0.0
+      },
+      "relevance": {
+        "auc_irrelevant_vs_rest": 0.6034,
+        "balanced_accuracy": 0.5616,
+        "irrelevant_answers": 1242
+      }
+    }
+  },
+  "nli_float32_vs_int8": {
+    "float32": {
+      "ms_per_pair": 246.5,
+      "macro_f1_3way_first_200": 0.5212
+    },
+    "int8": {
+      "ms_per_pair": 191.2,
+      "macro_f1_3way_first_200": 0.2266
+    }
+  },
+  "interview_rubric_relevance": {
+    "questions": 28,
+    "mean_cos_own_reference": 0.6847,
+    "mean_cos_other_reference": 0.4254,
+    "own_reference_ranked_first_pct": 96.4,
+    "own_reference_on_topic_pct": 100.0,
+    "other_reference_off_topic_pct": 97.5
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "thresholds": {
+    "entailment": 0.45,
+    "contradiction": 0.55,
+    "relevance_threshold": 0.55,
+    "relevance_low": 0.43,
+    "relevance_high": 0.68
+  },
+  "fitted_on": "SciEntsBank train split (4,969 graded answers); see model-training/answer-scoring",
+  "train_macro_f1_3way_best": 0.4993,
+  "best_f1_entailment": 0.15,
+  "notes": "entailment: lowest threshold with train precision >= 0.75 for 'correct'; contradiction: best train macro F1; relevance: from the interview rubrics (own vs other questions).",
+  "created_utc": "2026-12-02T14:47:25+00:00"
+}

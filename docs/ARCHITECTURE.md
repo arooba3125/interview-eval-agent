@@ -1,0 +1,77 @@
+# Architecture
+
+```
+interview-eval-agent/
+├── frontend/         React + TypeScript (MVVM)
+├── backend/          FastAPI (layered MVC)
+├── models/           Analysis pipelines, packaged as ie_models
+├── model-training/   Training notebooks, benchmarks and evaluation scripts (not imported by the app):
+│                     text/, speech/, vision/, answer-scoring/
+└── docs/             Architecture, models, training
+```
+
+## Data flow
+
+```
+Browser (frontend)                      Backend (FastAPI)                       ie_models
+──────────────────                      ─────────────────                       ─────────
+record answer (webm)   ── POST /analysis/transcribe ──►  speech_to_text   → transcript, word timings
+                                                          vocal_analysis   → pace, pauses, fillers, volume
+camera frames (opt-in) ── POST /analysis/gaze       ──►  visual_analysis  → approximate gaze direction
+submitted transcript   ── POST /analysis/answer-score ─► answer_scoring   → relevance, key points, conflicts, suggestions
+submitted transcript   ── POST /analysis/text-emotion ─► text_emotion     → emotions in the wording (experimental)
+```
+
+Sessions, questions and history run in the browser by default (`frontend/src/services/local/`, stored in `localStorage`). Recordings and camera frames are processed in memory and never stored.
+
+## Design principles
+
+- Results describe what was said and measured in the recording. Delivery and camera analysis are observable signals, not proof of confidence, anxiety or passion, and are never presented as such.
+- When a measurement is unreliable, the app shows that it could not be calculated instead of a value.
+- Camera analysis runs only when the candidate opts in.
+- Text emotion is experimental; gaze is an approximate visual observation.
+
+## Frontend (MVVM)
+
+| Layer | Folder | Contents |
+|---|---|---|
+| Model | `src/domain/` | Types mirroring the backend schemas, display rules (`emotionFeedback.ts`) |
+| Services | `src/services/` | API clients, media access, local session store. No React |
+| ViewModel | `src/viewmodels/` | Hooks that own state and actions (`useInterviewSession`, `useMediaRecorder`, `useTranscription`, …) |
+| View | `src/views/` | Pages, components and layout. No fetch or media code |
+
+Routes: `/` → `/setup` → `/setup/devices` → `/interview/:id` → `/interview/:id/summary`; history at `/history`.
+
+`VITE_USE_MOCK_API=false` switches sessions and questions to the backend endpoints (historical name; the default keeps them in the browser).
+
+## Backend (layered MVC)
+
+| Layer | Folder | Role |
+|---|---|---|
+| Routes | `app/api/v1/routes/` | Parse requests, call a service, return a schema |
+| Schemas | `app/schemas/` | Pydantic request and response shapes |
+| Services | `app/services/` | Interview flow; `analysis_service.py` is the only adapter to `ie_models` |
+| Repositories | `app/repositories/` | Data access |
+| DB / Core | `app/db/`, `app/core/` | ORM, settings |
+
+### Analysis endpoints
+
+| Endpoint | Input | Output | Errors |
+|---|---|---|---|
+| `POST /api/v1/analysis/transcribe` | multipart `audio` (webm, mp4, ogg, wav) | `transcript`, word timings, `delivery` metrics (each `measured` or `not_available` with a reason) | 422 empty or undecodable, 413 too large, 503 model missing |
+| `POST /api/v1/analysis/gaze` | 1–5 multipart `frames` (JPEG/PNG) | `direction` (`toward_screen`, `left`, `right`, `up`, `down` or `null`), heuristic `confidence`, per-frame results | 422 invalid, 413 too large, 503 model missing |
+| `POST /api/v1/analysis/answer-score` | `{"question": "...", "transcript": "..."}` | `relevance`, `on_topic`, `completeness`, `depth`, `correctness`, `knowledge_level`, per-key-point results with evidence, STAR parts (behavioural), `suggestions` | 422 empty, 503 models missing |
+| `POST /api/v1/analysis/text-emotion` | `{"transcript": "..."}` | `detected_labels`, `scores` for 28 labels, per-label `thresholds` | 422 empty, 503 model missing |
+
+Every analysis response states that it was processed locally. Gaze responses also confirm that frames were not stored and include the dataset licence notice.
+
+### Settings (`backend/.env`)
+
+| Variable | Default |
+|---|---|
+| `SPEECH_MODEL_DIR` | `models/checkpoints/faster-whisper-small.en` |
+| `TEXT_EMOTION_MODEL_DIR` | first of `model-training/text/outputs/text-emotion-ensemble`, `…/text-emotion-bert-calibrated`, `…/bert-goemotions-full/model` |
+| `GAZE_MODEL_DIR`, `GAZE_ETH_MODEL_DIR` | `models/checkpoints/gaze-mpiifacegaze-resnet-simple`, `…/gaze-eth-xgaze-resnet18` (skipped if absent) |
+| `ANSWER_ENCODER_DIR`, `ANSWER_NLI_DIR` | `models/checkpoints/bge-base-en-v1.5`, `…/nli-deberta-v3-base` |
+| `FACE_LANDMARKER_PATH` | `models/checkpoints/mediapipe/face_landmarker.task` |
+| `MAX_AUDIO_UPLOAD_MB`, `MAX_FRAME_UPLOAD_KB` | 50, 1000 |

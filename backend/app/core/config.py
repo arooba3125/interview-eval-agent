@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     gaze_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "gaze-mpiifacegaze-resnet-simple"
     # Second gaze model (ETH-XGaze, CC BY-NC-SA 4.0 + terms), averaged with the first. Skipped if absent.
     gaze_eth_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "gaze-eth-xgaze-resnet18"
+    # Answer scoring: sentence encoder (relevance, retrieval) and NLI cross-encoder (key points, conflicts).
+    answer_encoder_dir: Path = REPO_ROOT / "models" / "checkpoints" / "bge-base-en-v1.5"
+    answer_nli_dir: Path = REPO_ROOT / "models" / "checkpoints" / "nli-deberta-v3-base"
     face_landmarker_path: Path = REPO_ROOT / "models" / "checkpoints" / "mediapipe" / "face_landmarker.task"
     # Kept under Starlette's 1 MB in-memory spool limit, so uploaded frames never touch the disk.
     max_frame_upload_kb: int = 1000

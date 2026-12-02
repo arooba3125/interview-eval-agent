@@ -7,7 +7,7 @@ import { useEffect, useRef } from "react";
 export function usePageTitle(title: string) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    document.title = `${title} · Interview Practice Agent`;
+    document.title = `${title} · Interview Practice`;
   }, [title]);
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: false });

@@ -111,12 +111,12 @@ export default function InterviewPage() {
         <div className="room-head__end">
           {confirmEnd ? (
             <div className="confirm" role="group" aria-label="Confirm ending the interview">
-              <span className="small">End now? Answered questions are kept.</span>
+              <span className="small">End the interview?</span>
               <button type="button" className="btn btn--danger btn--sm" onClick={endInterview}>
-                End interview
+                End
               </button>
               <button type="button" className="btn btn--ghost btn--sm" onClick={() => setConfirmEnd(false)} autoFocus>
-                Keep going
+                Cancel
               </button>
             </div>
           ) : (
@@ -202,7 +202,7 @@ export default function InterviewPage() {
                       )
                     }
                   >
-                    {vm.submitError} Your recording is still here, so you can retry or record again.
+                    {vm.submitError}
                   </StatusMessage>
                 )}
               </>
@@ -221,6 +221,7 @@ export default function InterviewPage() {
                     vm.transcription.status === "success" ? (vm.transcription.result?.delivery ?? null) : null
                   }
                   textEmotion={{ state: vm.textEmotion, onRetry: vm.textEmotion.retry }}
+                  answerScore={{ state: vm.answerScore, onRetry: vm.answerScore.retry }}
                 />
                 <div className="btn-row">
                   {vm.isLastQuestion ? (
@@ -249,9 +250,9 @@ export default function InterviewPage() {
               </>
             ) : (
               <div className="card mic-only">
-                <span className="mic-only__icon" aria-hidden="true">
-                  🎙
-                </span>
+                <svg className="mic-only__icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" />
+                </svg>
                 <p>Microphone only</p>
                 {media.status === "recording" && (
                   <span className="pill pill--rec">
@@ -260,14 +261,6 @@ export default function InterviewPage() {
                 )}
               </div>
             )}
-            <div className="card tips">
-              <p className="tips__title">Answer tips</p>
-              <ul>
-                <li>Start with a direct answer, then explain.</li>
-                <li>Use one concrete example.</li>
-                <li>It is fine to pause and think.</li>
-              </ul>
-            </div>
           </aside>
         </div>
       )}

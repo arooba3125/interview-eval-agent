@@ -58,31 +58,16 @@ export default function RecordingControls(p: Props) {
       </div>
 
       {p.recording?.silent && (
-        <StatusMessage variant="warning" title="No sound was picked up in this recording">
-          <p>
-            The recording ran, but your microphone sent silence. This usually means the browser cannot hear the
-            microphone, even if other apps can. Check these, then reload this page and record again:
-          </p>
-          <ul>
-            <li>
-              Windows: Settings › Privacy &amp; security › Microphone. Turn on <strong>Microphone access</strong> and{" "}
-              <strong>Let desktop apps access your microphone</strong>. Store apps such as WhatsApp have a separate
-              switch, so they can work while browsers are blocked.
-            </li>
-            <li>
-              In the browser, click the icon at the left of the address bar, open the microphone setting and choose
-              the microphone you use in other apps.
-            </li>
-            <li>Make sure the microphone is not muted (headset switch or a mute key).</li>
-          </ul>
-          <p>You can still submit this take, but there will be nothing to hear on replay.</p>
+        <StatusMessage variant="warning" title="No sound was picked up">
+          Check that the microphone is not muted and that the browser can use it (site settings, and on Windows
+          Settings › Privacy &amp; security › Microphone), then reload and record again.
         </StatusMessage>
       )}
 
       {p.recording ? (
         <div className="replay">
           <p className="replay__label">
-            Your answer ({formatDuration(p.recording.durationS)}). Replay it before submitting if you like.
+            Your answer · {formatDuration(p.recording.durationS)}
           </p>
           {p.hasVideo ? (
             <video className="replay__media" src={p.recording.url} controls playsInline aria-label="Replay of your recorded answer" />

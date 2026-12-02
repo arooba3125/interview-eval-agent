@@ -14,7 +14,7 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from ie_models.common.types import DeliveryReport, GazeResult, TextEmotionResult, Transcript
+    from ie_models.common.types import AnswerScore, DeliveryReport, GazeResult, TextEmotionResult, Transcript
 
 
 class EmptyTranscriptError(ValueError):
@@ -23,6 +23,10 @@ class EmptyTranscriptError(ValueError):
 
 class TextEmotionUnavailableError(RuntimeError):
     """The text emotion model could not be loaded."""
+
+
+class AnswerScoringUnavailableError(RuntimeError):
+    """The answer-scoring models could not be loaded."""
 
 
 class InvalidAudioError(ValueError):
@@ -49,12 +53,16 @@ class AnalysisService:
         gaze_model_dir: str | Path | None = None,
         face_landmarker_path: str | Path | None = None,
         gaze_eth_model_dir: str | Path | None = None,
+        answer_encoder_dir: str | Path | None = None,
+        answer_nli_dir: str | Path | None = None,
     ) -> None:
         self.text_emotion_model_dir = Path(text_emotion_model_dir or settings.text_emotion_model_dir)
         self.speech_model_dir = Path(speech_model_dir or settings.speech_model_dir)
         self.gaze_model_dir = Path(gaze_model_dir or settings.gaze_model_dir)
         self.face_landmarker_path = Path(face_landmarker_path or settings.face_landmarker_path)
         self.gaze_eth_model_dir = Path(gaze_eth_model_dir or settings.gaze_eth_model_dir)
+        self.answer_encoder_dir = Path(answer_encoder_dir or settings.answer_encoder_dir)
+        self.answer_nli_dir = Path(answer_nli_dir or settings.answer_nli_dir)
 
     def estimate_gaze(self, frames: list[bytes]) -> GazeResult:
         """Approximate gaze direction from 1-5 camera frames, processed in memory on this machine."""
@@ -100,9 +108,18 @@ class AnalysisService:
             )
         return transcript, delivery
 
-    def score_content(self, question: str, transcript: str) -> dict:
-        # TODO: from ie_models.answer_scoring import score_answer
-        return {}
+    def score_answer(self, question: str, transcript: str) -> AnswerScore:
+        """Relevance, key-point coverage, possible conflicts and suggestions for one answer."""
+        try:
+            from ie_models import answer_scoring
+        except ImportError as exc:
+            raise AnswerScoringUnavailableError(f'ie_models is not installed ({exc}): pip install -e "../models[text]"') from exc
+        try:
+            return answer_scoring.score_answer(question, transcript, self.answer_encoder_dir, self.answer_nli_dir)
+        except answer_scoring.EmptyAnswerError as exc:
+            raise EmptyTranscriptError(str(exc)) from exc
+        except answer_scoring.ScoringModelError as exc:
+            raise AnswerScoringUnavailableError(str(exc)) from exc
 
     def analyze_voice(self, audio_bytes: bytes) -> dict:
         # TODO: from ie_models.vocal_analysis import analyze

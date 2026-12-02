@@ -1,43 +1,27 @@
-# Models (deep learning)
+# Models
 
-The analysis pipelines, packaged as `ie_models` so the backend can import them
-(`pip install -e ../models`). Training code and experiments live beside the package
-and are never imported by the backend.
-
-## Why a pipeline-per-folder layout
-
-ML code doesn't fit MVC well. Instead each analysis path is a self-contained module
-with the same shape (`preprocess -> model -> postprocess`, exposed through one function),
-so each can be trained, tested and replaced on its own.
+The analysis pipelines live in `models/ie_models/` and are installed into the backend with
+`pip install -e "../models[speech,text,visual]"`. Each folder exposes one entry function, so a
+model can be tested or replaced on its own. Download commands are in the main README.
 
 ```
-ie_models/
-  speech_to_text/    audio -> transcript (+ word timestamps)          Whisper small.en via faster-whisper (local, CPU)
-  answer_scoring/    question + transcript -> relevance, correctness,
-                     completeness, knowledge level, missing concepts   e.g. sentence embeddings + LLM/rubric
-  vocal_analysis/    audio -> pace (wpm), pauses, volume, pitch variation   e.g. librosa / pyannote
-  visual_analysis/   video frames -> gaze direction, facial movement,
-                     hand movement                                     e.g. MediaPipe Face Mesh / Hands
-  text_emotion/      transcript -> emotions expressed in the wording (EXPERIMENTAL)  BERT fine-tuned on GoEmotions
-  feedback/          combines the above into suggestions and observations
-  common/            shared types, audio/video loading, config
-training/            scripts to train or fine-tune each model
-notebooks/           exploration and evaluation (not imported anywhere)
-configs/             YAML configs per pipeline
-data/                datasets (git-ignored)
-checkpoints/         trained weights (git-ignored)
-tests/
+models/ie_models/
+  speech_to_text/    audio -> transcript and word timings        Whisper small.en (faster-whisper, int8, CPU)
+  vocal_analysis/    audio + transcript -> pace, pauses, fillers, volume
+  visual_analysis/   camera frames -> approximate gaze direction  MPIIFaceGaze ResNet + ETH-XGaze ResNet-18
+  text_emotion/      transcript -> emotions in the wording         RoBERTa-large + BERT ensemble (experimental)
+  answer_scoring/    question + transcript -> relevance, key points, conflicts  BGE bi-encoder + DeBERTa-v3 NLI cross-encoder
+  feedback/          suggestions from the results above
+  common/            shared types
+models/checkpoints/  downloaded weights (git-ignored)
+models/data/         evaluation datasets (git-ignored)
 ```
 
-## Speech-to-text setup
+## Speech-to-text
 
 `pip install -e "../models[speech]"` installs faster-whisper (with CTranslate2, PyAV for decoding
 webm/opus/mp4 without a system ffmpeg, and onnxruntime for the bundled voice-activity filter).
-The pretrained weights (about 490 MB) are downloaded once into the git-ignored `checkpoints/`:
-
-```bash
-python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small.en', local_dir='checkpoints/faster-whisper-small.en')"
-```
+The pretrained weights (about 490 MB) are downloaded once into `checkpoints/`.
 
 After that, transcription runs entirely on this machine (int8 on CPU) and makes no network calls.
 
@@ -126,17 +110,78 @@ Both models are used as-is (no fine-tuning; the text model covers fine-tuning).
 - **What it is not**: an approximate visual observation only. It never measures or implies
   confidence, anxiety, passion, honesty, knowledge or job suitability.
 
-Setup (`pip install -e "../models[visual]"`, about 100 MB of packages incl. opencv-contrib), then the
-two model files into the git-ignored `checkpoints/` (about 60 MB in total):
-
-```bash
-python -c "from huggingface_hub import snapshot_download; snapshot_download('hysts/ptgaze-mpiifacegaze-resnet-simple', local_dir='checkpoints/gaze-mpiifacegaze-resnet-simple')"
-python -c "from huggingface_hub import snapshot_download; snapshot_download('hysts/ptgaze-eth-xgaze-resnet18', local_dir='checkpoints/gaze-eth-xgaze-resnet18')"
-curl -L -o checkpoints/mediapipe/face_landmarker.task https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
-```
-
-No training is done. The MPIIFaceGaze dataset is only needed to re-run the evaluation above
+The two gaze models take about 60 MB (download commands in the main README). No training is done. The MPIIFaceGaze dataset is only needed to re-run the evaluation above
 (download it from the MPI page into `models/data/mpiifacegaze/`, git-ignored).
+
+## Answer scoring (answer_scoring)
+
+Compares what was said with reference key points for the question, using two pretrained
+Transformers on the CPU (no training):
+
+| Model | Role |
+|---|---|
+| `BAAI/bge-base-en-v1.5` (bi-encoder, 110M parameters) | Question-answer relevance (cosine similarity of [CLS] embeddings) and retrieval of the answer passages most related to each key point |
+| `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (NLI cross-encoder, 184M) | For each key point and its three best passages: P(entailment), P(neutral), P(contradiction) |
+
+Pipeline: the transcript is split into sentences and two-sentence passages; each key point
+(`answer_scoring/rubrics.json`, 28 questions, core and deeper points, plus STAR parts for
+behavioural questions) is matched to its most similar passages, then checked with NLI.
+
+- **Covered**: P(entailment) >= 0.45. **Possible conflict**: not covered and P(contradiction) >= 0.55
+  in both directions (passage -> point and point -> passage).
+- **Relevance**: cosine(question, answer) >= 0.55, or at least half of the core points covered.
+- **Completeness** = core points covered; **depth** = deeper points covered; **knowledge level**
+  (technical questions): advanced = completeness >= 0.75 and depth >= 0.5, intermediate =
+  completeness >= 0.5, basic = completeness >= 0.25, otherwise limited.
+- **STAR structure** (behavioural questions): zero-shot classification with the same NLI model.
+  Every sentence is tested against four descriptions (situation, task, action, outcome); parts and
+  sentences are matched one-to-one (the assignment covering the most parts with the highest total
+  P(entailment), each pair >= 0.5), so one sentence
+  cannot count for several parts. On 8 hand-labelled short answers used to choose the wording,
+  30 of 32 part decisions were right with no part credited that was absent (a design check, not
+  a measured accuracy).
+- **Suggestions**: possible conflicts quoted from the answer, missing STAR parts, up to two missing
+  core points, and one deeper point when the core is covered.
+- About 6–9 s per answer on a 4-thread laptop CPU once loaded (models load in about 20–70 s).
+
+### Evaluation on SciEntsBank
+
+`model-training/answer-scoring/evaluate_scientsbank.py` uses SciEntsBank (SemEval-2013 Task 7,
+CC BY 4.0): student answers graded against a reference answer. Thresholds are fitted on the train
+split (4,969 answers); each test split is used once. Task: correct / contradictory / incorrect.
+
+| Test split | Answers | Macro F1 (app thresholds) | Macro F1 (best-F1 thresholds) | Accuracy, correct vs not | Majority-class macro F1 |
+|---|---|---|---|---|---|
+| Unseen answers | 540 | 0.501 | 0.517 | 65.0% | 0.210 |
+| Unseen questions | 733 | 0.548 | 0.572 | 72.3% | 0.223 |
+| Unseen domains | 4,562 | 0.583 | 0.602 | 68.9% | 0.219 |
+
+- The app uses a stricter entailment threshold (0.45 instead of 0.15) so that a point marked as
+  covered is usually right: precision for "correct" is 0.75–0.84 instead of 0.64–0.72, for about
+  0.02 lower macro F1.
+- These are **zero-shot** results: neither model was trained on this task. A fine-tuned version
+  of the NLI cross-encoder can be trained on Colab with
+  `model-training/answer-scoring/finetune_nli_scientsbank.ipynb` (see docs/TRAINING.md). It has
+  not been trained yet; the app uses the zero-shot model.
+- Dynamic int8 quantisation of the NLI model was tested and rejected: macro F1 fell from 0.52 to
+  0.23 for only about 20% less time.
+- Relevance: SciEntsBank's "irrelevant" answers are on the question's topic but miss the point
+  (AUC only 0.54–0.61), so the off-topic threshold is set from the interview rubrics instead: at
+  0.55 every reference answer is on topic for its own question and 97.5% are off topic for the
+  other 27 questions.
+
+Limits: key points are one reference view of a good answer, so correct points phrased very
+differently, or a valid different approach, can be missed. Conflict detection is the least
+reliable part (contradiction precision 0.42–0.66 on SciEntsBank), so the app says "double-check"
+rather than "wrong".
+
+## Text emotion (text_emotion, experimental)
+
+An ensemble of RoBERTa-large (weight 0.75) and BERT-base (0.25), both fine-tuned on GoEmotions,
+with temperature calibration and per-label thresholds (validation precision of at least 0.5).
+Test split: micro F1 0.627, macro F1 0.512, macro ROC-AUC 0.939. Training, ensembling and all
+results are in [TRAINING.md](TRAINING.md). Trained on Reddit comments, so results on spoken
+interview answers may differ.
 
 ## Third-party models, data and licences
 
@@ -146,6 +191,9 @@ No training is done. The MPIIFaceGaze dataset is only needed to re-run the evalu
 | Second gaze model `model.safetensors` (45 MB) | [hysts/ptgaze-eth-xgaze-resnet18](https://huggingface.co/hysts/ptgaze-eth-xgaze-resnet18) | MIT for the weights' author rights; **trained on ETH-XGaze, CC BY-NC-SA 4.0 with additional terms** |
 | Network definition, normalisation steps, 3D face template (`visual_analysis/gaze.py`, `face_model.py`) | Adapted from [ptgaze](https://github.com/hysts/pytorch_mpiigaze_demo) | MIT, © hysts |
 | Face landmarker `face_landmarker.task` (3.6 MB) | Google MediaPipe | Apache 2.0 |
+| Sentence encoder `bge-base-en-v1.5` (439 MB) | [BAAI](https://huggingface.co/BAAI/bge-base-en-v1.5) | MIT |
+| NLI cross-encoder (380 MB) | [MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli) | MIT |
+| SciEntsBank (evaluation only) | [nkazi/SciEntsBank](https://huggingface.co/datasets/nkazi/SciEntsBank), SemEval-2013 Task 7 | CC BY 4.0 |
 | Speech model (Whisper small.en) | OpenAI Whisper via Systran/faster-whisper | MIT |
 
 **Non-commercial restriction.** MPIIGaze and MPIIFaceGaze are distributed by the Max Planck
@@ -171,4 +219,4 @@ use it in a commercial product without checking the licensing yourself.
 confidence, anxiety or passion, and they vary across people and cultures. `feedback/`
 turns measurements into neutral observations and practical suggestions.
 
-Knowledge and correctness come from `answer_scoring`, which assesses what the candidate said.
+Knowledge level and possible conflicts come from `answer_scoring`, which compares what the candidate said with reference key points.

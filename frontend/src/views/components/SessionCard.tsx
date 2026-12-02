@@ -35,7 +35,7 @@ export default function SessionCard({ item, onRemove }: Props) {
         </div>
         <div>
           <span className="stat__label">Average pace</span>
-          <span className="stat__value">{averagePace === null ? "Not measured" : `${averagePace} words/min`}</span>
+          <span className="stat__value">{averagePace === null ? "Not measured" : `${averagePace} wpm`}</span>
         </div>
       </div>
       <div className="btn-row btn-row--start">

@@ -13,16 +13,13 @@ const LABELS: Record<GazeDirection | "no_face", string> = {
 
 const ORDER: (GazeDirection | "no_face")[] = ["toward_screen", "left", "right", "up", "down", "no_face"];
 
-export const GAZE_NOTICE =
-  "Gaze direction is an approximate visual observation of where your eyes appear to point, estimated from a few " +
-  "camera frames. It is not a psychological or candidate assessment: it does not measure confidence, anxiety, " +
-  "passion, honesty, knowledge or job suitability, and looking away to think is normal.";
+export const GAZE_NOTICE = "Approximate visual observation, not a psychological or candidate assessment.";
 
 function Tally({ tally, samples }: { tally: GazeTally; samples: number }) {
   const rows = ORDER.filter((k) => tally[k] > 0);
   return (
     <div>
-      <p className="concepts__title">This answer so far ({samples} {samples === 1 ? "reading" : "readings"})</p>
+      <p className="concepts__title">This answer ({samples} {samples === 1 ? "reading" : "readings"})</p>
       <ul className="gaze-tally">
         {rows.map((k) => (
           <li key={k}>
@@ -56,34 +53,29 @@ export default function GazeObservation({ state, onRetry, cameraError }: Props) 
         <h2 id="gaze-title" className="h3">
           Gaze direction
         </h2>
-        <span className="badge badge--experimental" title="Live output from a local model">
-          Approximate · live model
-        </span>
+        <span className="badge badge--experimental">Approximate</span>
       </div>
 
       {status === "no-consent" && (
         <p className="muted small">
-          Off: you chose not to generate camera cues for this interview. Your camera is only shown to you.
+          Off for this interview.
         </p>
       )}
 
       {status === "unavailable" && (
         <StatusMessage variant="warning" compact title="Camera not available">
-          {cameraError ?? "No camera picture is available, so gaze cannot be estimated."} Allow camera access in your
-          browser's site settings, or check that no other app is using the camera, then reload this page.
+          {cameraError ?? "No camera picture is available, so gaze cannot be estimated."}
         </StatusMessage>
       )}
 
       {status === "waiting" && (
         <p className="muted small">
-          Starts when you record. A few small frames are analysed on this computer about every 3 seconds.
+          Starts when you record.
         </p>
       )}
 
       {status === "loading" && !latest && (
-        <StatusMessage variant="loading" compact title="Estimating gaze…">
-          The first estimate can take up to 20 seconds while the model loads.
-        </StatusMessage>
+        <StatusMessage variant="loading" compact title="Estimating gaze…" />
       )}
 
       {status === "error" && (
@@ -97,7 +89,7 @@ export default function GazeObservation({ state, onRetry, cameraError }: Props) 
             </button>
           }
         >
-          {state.error && /[.!?]$/.test(state.error) ? state.error : `${state.error}.`} Your recording is not affected.
+          {state.error && /[.!?]$/.test(state.error) ? state.error : `${state.error}.`}
         </StatusMessage>
       )}
 
@@ -107,24 +99,14 @@ export default function GazeObservation({ state, onRetry, cameraError }: Props) 
             <span className="muted small">Latest estimate</span>
             <strong>{LABELS[latest.direction ?? "no_face"]}</strong>
             {latest.direction && (
-              <span className="muted small">
-                Confidence {Math.round(latest.confidence * 100)}% (agreement across {latest.frames_received} frames)
-              </span>
+              <span className="muted small">Confidence {Math.round(latest.confidence * 100)}%</span>
             )}
           </p>
           <Tally tally={state.tally} samples={state.samples} />
         </div>
       )}
 
-      {status !== "no-consent" && (
-        <>
-          <p className="cue-notice">{GAZE_NOTICE}</p>
-          <p className="muted small">
-            Frames are sent only to the backend on this computer, analysed in memory and discarded; no images are
-            saved. Model trained on MPIIFaceGaze (MPIIGaze family, CC BY-NC-SA 4.0, non-commercial research use).
-          </p>
-        </>
-      )}
+      {status !== "no-consent" && <p className="cue-notice">{GAZE_NOTICE}</p>}
     </section>
   );
 }

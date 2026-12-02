@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { interviewApi } from "../services/interviewApi";
 import { historyStore } from "../services/historyStore";
 import type { Question, SessionRecord } from "../domain/types";
+import { useAnswerScore } from "./useAnswerScore";
 import { useTextEmotion } from "./useTextEmotion";
 import { useTranscription } from "./useTranscription";
 
@@ -26,6 +27,7 @@ export function useInterviewSession(sessionId: string) {
   // is never stored.
   const [transcriptDraft, setTranscriptDraft] = useState("");
   const textEmotion = useTextEmotion();
+  const answerScore = useAnswerScore();
   const transcription = useTranscription(setTranscriptDraft);
   const { transcribe, reset: resetTranscription } = transcription;
 
@@ -52,6 +54,7 @@ export function useInterviewSession(sessionId: string) {
   }, []);
 
   const { analyze: analyzeTextEmotion, reset: resetTextEmotion } = textEmotion;
+  const { analyze: analyzeAnswer, reset: resetAnswerScore } = answerScore;
 
   const loadNext = useCallback(async () => {
     setSavedQuestionId(null);
@@ -59,6 +62,7 @@ export function useInterviewSession(sessionId: string) {
     setLoadError(null);
     setTranscriptDraft("");
     resetTextEmotion();
+    resetAnswerScore();
     resetTranscription();
     setPhase("loading");
     try {
@@ -72,7 +76,7 @@ export function useInterviewSession(sessionId: string) {
       setLoadError(e instanceof Error ? e.message : "Could not load the next question.");
       setPhase("error");
     }
-  }, [sessionId, resetTextEmotion, resetTranscription]);
+  }, [sessionId, resetTextEmotion, resetAnswerScore, resetTranscription]);
 
   useEffect(() => {
     void loadNext();
@@ -88,6 +92,16 @@ export function useInterviewSession(sessionId: string) {
     }
   }, [sessionId, savedQuestionId, textEmotion.status, textEmotion.result]);
 
+  // Same for the answer score.
+  useEffect(() => {
+    if (!savedQuestionId) return;
+    if (answerScore.status === "success" && answerScore.result) {
+      historyStore.updateResult(sessionId, savedQuestionId, { answer_score: answerScore.result });
+    } else if (answerScore.status === "error" || answerScore.status === "skipped") {
+      historyStore.updateResult(sessionId, savedQuestionId, { answer_score: null });
+    }
+  }, [sessionId, savedQuestionId, answerScore.status, answerScore.result]);
+
   const submit = useCallback(
     async (recording: Blob, durationS: number) => {
       if (!question) return;
@@ -95,6 +109,7 @@ export function useInterviewSession(sessionId: string) {
       setPhase("saving");
       // Live model on the reviewed transcript; shown in the feedback with its own loading state.
       void analyzeTextEmotion(transcriptDraft);
+      void analyzeAnswer(question.text, transcriptDraft);
       // Measured from the actual recording during transcription; null when it was unavailable.
       const measured = transcription.status === "success" ? (transcription.result?.delivery ?? null) : null;
       try {
@@ -112,11 +127,12 @@ export function useInterviewSession(sessionId: string) {
       } catch (e) {
         if (!alive.current) return;
         resetTextEmotion();
+        resetAnswerScore();
         setSubmitError(e instanceof Error ? e.message : "The answer could not be saved.");
         setPhase("answering");
       }
     },
-    [sessionId, question, transcriptDraft, analyzeTextEmotion, resetTextEmotion, transcription.status, transcription.result],
+    [sessionId, question, transcriptDraft, analyzeTextEmotion, resetTextEmotion, analyzeAnswer, resetAnswerScore, transcription.status, transcription.result],
   );
 
   const finishEarly = useCallback(() => historyStore.complete(sessionId), [sessionId]);
@@ -125,7 +141,7 @@ export function useInterviewSession(sessionId: string) {
 
   return {
     record, phase, question, loadError, submitError, answeredCount, isLastQuestion,
-    transcriptDraft, setTranscriptDraft, textEmotion, transcription, transcribeTake, clearTake,
+    transcriptDraft, setTranscriptDraft, textEmotion, answerScore, transcription, transcribeTake, clearTake,
     submit, loadNext, finishEarly,
   };
 }

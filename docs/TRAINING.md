@@ -1,4 +1,4 @@
-# Text emotion model: BERT fine-tuned on GoEmotions
+# Text emotion model training
 
 The project's transfer-learning component. `finetune_goemotions.ipynb` fine-tunes
 `bert-base-uncased` for **multi-label** text emotion classification (27 emotions + neutral;
@@ -7,7 +7,7 @@ The app uses the v2 ensemble below.
 
 ## Setup (Windows PowerShell)
 
-Install Python 3.11 or 3.12 from python.org first, then from the repository root:
+Training runs on Google Colab (GPU). For a local environment (inference and evaluation scripts), from the repository root:
 
 ```powershell
 cd model-training\text
@@ -109,3 +109,37 @@ results on spoken interview answers may differ; the feature stays experimental.
 Note: with transformers 5.x, `group_by_length` also reorders evaluation/prediction outputs. The
 notebook now predicts in dataset order and checks it; the RoBERTa-large logits were regenerated
 locally with `export_logits.py` for that reason.
+
+# Answer-scoring NLI model (fine-tuning)
+
+`model-training/answer-scoring/finetune_nli_scientsbank.ipynb` fine-tunes the NLI cross-encoder the
+app uses for key points (`MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`) on SciEntsBank's graded
+student answers. The fine-tuned model is a drop-in replacement: the same architecture and labels,
+and the same speed in the app.
+
+- Labels map onto the existing NLI head: correct → entailment, contradictory → contradiction,
+  other grades → neutral. Premise = student answer, hypothesis = reference answer, as in the app.
+- Contradictory pairs are added in reverse as well (contradiction is symmetric).
+- 4,000 MNLI pairs are mixed in (rehearsal) to limit forgetting.
+- Training uses class-weighted cross-entropy, layer-wise learning-rate decay, warmup with linear
+  decay, fp16 and early stopping.
+- Validation is all answers to 15% of the training questions, held out. It is used for model
+  selection, temperature scaling (folded into the classifier layer) and the thresholds.
+- Three seeds are trained and the best on validation is kept; the spread is reported.
+- The zero-shot model is evaluated in the same run with thresholds from the same validation split,
+  so the before/after comparison on the three test splits is fair. MNLI accuracy before and after
+  shows how much general NLI was kept.
+
+Run it on Colab with a T4 GPU (about 10–15 minutes per seed); it downloads `nli-scientsbank.zip`.
+Then, on your computer:
+
+```powershell
+mkdir model-trainingnswer-scoring\downloads   # put nli-scientsbank.zip here
+model-training	ext\.venv\Scripts\python model-trainingnswer-scoring\check_finetuned.py
+```
+
+`check_finetuned.py` installs the model to `models/checkpoints/nli-deberta-v3-base-scientsbank`.
+It checks that a CPU run reproduces the Colab results on the unseen-answers split, and prints the
+zero-shot and fine-tuned scores side by side for sample interview answers. To use the model, set
+`ANSWER_NLI_DIR=../models/checkpoints/nli-deberta-v3-base-scientsbank` in `backend/.env`. Its
+thresholds come from `answer_calibration.json` in the model folder.

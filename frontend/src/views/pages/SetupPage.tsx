@@ -32,7 +32,7 @@ export default function SetupPage() {
         <h1 ref={headingRef} tabIndex={-1}>
           Set up your interview
         </h1>
-        <p className="lead">Questions and feedback are tailored to these choices.</p>
+        <p className="lead">Choose the role and type of interview to practise.</p>
       </div>
 
       {vm.submitted && vm.errorCount > 0 && (

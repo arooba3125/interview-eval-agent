@@ -1,9 +1,7 @@
 import type { TextEmotionResult } from "../../domain/types";
 import {
-  MAX_DISPLAYED_EMOTIONS,
   NO_SIGNAL_TEXT,
   NO_SUGGESTION_TEXT,
-  RELEVANT_EMOTIONS,
   selectDisplayedEmotions,
   suggestionsFor,
   thresholdFor,
@@ -12,9 +10,8 @@ import type { TextEmotionState } from "../../viewmodels/useTextEmotion";
 import StatusMessage from "./StatusMessage";
 
 const STANDING_NOTICE =
-  "Experimental. The model detects emotional wording in your transcript. It was trained on Reddit comments " +
-  "(GoEmotions), so its results may not generalise to spoken interview answers. It does not measure your knowledge, " +
-  "correctness, confidence, anxiety, passion or job suitability.";
+  "Experimental. Detects emotional wording; trained on Reddit comments. " +
+  "Not a measure of knowledge, correctness, confidence, anxiety, passion or job suitability.";
 
 function labelName(label: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
@@ -32,14 +29,7 @@ function TechnicalDetails({ result, transcript }: { result: TextEmotionResult; t
     <details className="transcript">
       <summary>Technical details</summary>
       <div className="stack-sm">
-        <p className="muted small">
-          Full model output: all {rows.length} GoEmotions labels. Each label counts as detected at its own threshold,
-          tuned on validation data (shown in brackets). The feedback above shows only these labels:{" "}
-          {Object.values(RELEVANT_EMOTIONS)
-            .map((r) => r.display)
-            .join(", ")}
-          ; at most {MAX_DISPLAYED_EMOTIONS}, and only when detected.
-        </p>
+        <p className="muted small">All {rows.length} labels, with each label's detection threshold in brackets.</p>
         <ul className="emotion-scores" aria-label="All label scores">
           {rows.map(([name, p]) => (
             <li key={name} className={`emotion-score${detected.has(name) ? " is-detected" : ""}`}>
@@ -77,7 +67,7 @@ export function EmotionSummary({ result, transcript }: { result: TextEmotionResu
   return (
     <div className="emotion">
       <div>
-        <p className="concepts__title">Emotional wording detected</p>
+        <p className="concepts__title">Detected</p>
         {shown.length ? (
           <ul className="chips">
             {shown.map((e) => (
@@ -91,7 +81,7 @@ export function EmotionSummary({ result, transcript }: { result: TextEmotionResu
         )}
       </div>
       <div>
-        <p className="concepts__title">Suggestions from the wording</p>
+        <p className="concepts__title">Suggestions</p>
         {suggestions.length ? (
           <ul className="suggestions suggestions--plain">
             {suggestions.map((s) => (
@@ -126,23 +116,17 @@ export default function TextEmotionSection({ state, onRetry, stored, headingLeve
     <section className="feedback__section" aria-label="Experimental text emotion analysis" aria-busy={status === "loading"}>
       <div className="feedback__head">
         <H className="feedback__title">Text emotion analysis</H>
-        <span className="badge badge--experimental" title="Live output from an experimental model">
-          Experimental · live model
-        </span>
+        <span className="badge badge--experimental">Experimental</span>
       </div>
 
       {(status === "idle" || status === "skipped") && (
-        <p className="muted">
-          This answer was submitted with an empty transcript, so the text emotion analysis did not run.
-        </p>
+        <p className="muted">No transcript to analyse.</p>
       )}
 
       {status === "unavailable" && <p className="muted">Not available for this answer.</p>}
 
       {status === "loading" && (
-        <StatusMessage variant="loading" compact title="Running the experimental text emotion model…">
-          The first request can take about 30 seconds while the models load.
-        </StatusMessage>
+        <StatusMessage variant="loading" compact title="Analysing…" />
       )}
 
       {status === "error" && state && (
@@ -158,8 +142,7 @@ export default function TextEmotionSection({ state, onRetry, stored, headingLeve
             )
           }
         >
-          {state.error && /[.!?]$/.test(state.error) ? state.error : `${state.error}.`} The rest of your feedback is
-          not affected.
+          {state.error && /[.!?]$/.test(state.error) ? state.error : `${state.error}.`}
         </StatusMessage>
       )}
 

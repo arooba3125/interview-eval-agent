@@ -58,13 +58,39 @@ class GazeResult:
 
 
 @dataclass
-class ContentScore:
+class KeyPointResult:
+    """One reference key point checked against the answer with the NLI model."""
+
+    text: str
+    level: str  # "core" | "advanced" | "star"
+    covered: bool
+    entailment: float  # highest P(entailment) over the answer passages checked
+    contradiction: float  # highest P(contradiction) over the same passages
+    conflict: bool = False  # the answer appears to contradict this point
+    evidence: str = ""  # answer passage with the highest entailment (or contradiction, for a conflict)
+    display: str = ""  # the point as shown to the candidate (second person for behavioural points)
+
+
+@dataclass
+class AnswerScore:
+    """Content of one answer compared with the question and its reference key points.
+
+    relevance: 0-1, from the cosine similarity of question and answer embeddings, scaled with the
+    calibration. completeness: share of core key points the answer states (None without a rubric).
+    knowledge_level: "limited" | "basic" | "intermediate" | "advanced" (technical questions only).
+    """
+
+    kind: str  # "technical" | "behavioural" | "unknown" (no rubric for this question)
     relevance: float
-    correctness: float
-    completeness: float
-    knowledge_level: str
-    covered_concepts: list[str] = field(default_factory=list)
-    missing_concepts: list[str] = field(default_factory=list)
+    on_topic: bool
+    completeness: float | None = None
+    depth: float | None = None  # share of advanced key points stated
+    correctness: float | None = None  # 1 - share of key points the answer appears to contradict
+    knowledge_level: str | None = None
+    key_points: list[KeyPointResult] = field(default_factory=list)
+    star: list[KeyPointResult] = field(default_factory=list)
+    suggestions: list[str] = field(default_factory=list)
+    model: str = ""
 
 
 @dataclass

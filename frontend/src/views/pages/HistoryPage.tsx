@@ -5,7 +5,7 @@ import SessionCard from "../components/SessionCard";
 import StatusMessage from "../components/StatusMessage";
 
 export default function HistoryPage() {
-  const headingRef = usePageTitle("Previous sessions");
+  const headingRef = usePageTitle("History");
   const vm = useSessionHistory();
 
   return (
@@ -13,9 +13,9 @@ export default function HistoryPage() {
       <div className="page-head">
         <div>
           <h1 ref={headingRef} tabIndex={-1}>
-            Previous sessions
+            History
           </h1>
-          <p className="lead">Your practice sessions saved in this browser.</p>
+          <p className="lead">Practice sessions saved in this browser.</p>
         </div>
         {vm.totalCount > 0 && (
           <div className="field field--inline">

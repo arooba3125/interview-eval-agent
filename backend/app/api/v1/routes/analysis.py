@@ -1,12 +1,14 @@
-"""Controller: speech-to-text of a recorded answer, and experimental text emotion analysis."""
+"""Controller: speech-to-text, delivery, answer scoring, gaze and experimental text emotion analysis."""
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
 from app.core.config import settings
+from app.schemas.answer_score import AnswerScoreRequest, AnswerScoreResponse
 from app.schemas.text_emotion import TextEmotionRequest, TextEmotionResponse
 from app.schemas.gaze import GazeResponse
 from app.schemas.transcription import TranscriptionResponse
 from app.services.analysis_service import (
     AnalysisService,
+    AnswerScoringUnavailableError,
     EmptyTranscriptError,
     GazeUnavailableError,
     InvalidAudioError,
@@ -93,3 +95,22 @@ def analyze_text_emotion(payload: TextEmotionRequest) -> TextEmotionResponse:
     except TextEmotionUnavailableError as exc:
         raise HTTPException(status_code=503, detail=f"Text emotion model unavailable: {exc}") from exc
     return TextEmotionResponse.from_result(result)
+
+
+@router.post(
+    "/answer-score",
+    response_model=AnswerScoreResponse,
+    summary="Score an answer against the question's reference key points",
+    responses={
+        422: {"description": "Empty or invalid transcript"},
+        503: {"description": "Answer-scoring models could not be loaded"},
+    },
+)
+def score_answer(payload: AnswerScoreRequest) -> AnswerScoreResponse:
+    try:
+        result = service.score_answer(payload.question, payload.transcript)
+    except EmptyTranscriptError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except AnswerScoringUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=f"Answer scoring unavailable: {exc}") from exc
+    return AnswerScoreResponse.from_result(result)

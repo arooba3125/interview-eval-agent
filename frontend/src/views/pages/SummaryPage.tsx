@@ -36,7 +36,7 @@ export default function SummaryPage() {
           title="There is no report for this session on this device"
           actions={
             <Link to="/history" className="btn btn--primary">
-              Previous sessions
+              History
             </Link>
           }
         />
@@ -48,6 +48,10 @@ export default function SummaryPage() {
   const s = record.session;
   const totalTime = results.reduce((t, r) => t + r.answer_duration_s, 0);
   const unmeasured = results.length - delivery.measuredAnswers;
+  const coverages = results
+    .map((r) => r.answer_score?.completeness)
+    .filter((c): c is number => typeof c === "number");
+  const avgCoverage = coverages.length ? coverages.reduce((a, b) => a + b, 0) / coverages.length : null;
 
   return (
     <div className="stack-xl">
@@ -65,7 +69,7 @@ export default function SummaryPage() {
         </div>
         <div className="btn-row no-print">
           <button type="button" className="btn btn--secondary" onClick={() => window.print()}>
-            Print or save as PDF
+            Save as PDF
           </button>
           <Link to="/setup" className="btn btn--primary">
             Practise again
@@ -83,7 +87,7 @@ export default function SummaryPage() {
             </Link>
           }
         >
-          The interview ended before any answer was submitted, so there is nothing to report yet.
+          The interview ended before any answer was submitted.
         </StatusMessage>
       ) : (
         <>
@@ -92,15 +96,18 @@ export default function SummaryPage() {
               <h2 id="overview-title">Overview</h2>
             </div>
             <div className="stat-grid">
-              <Stat label="Questions answered" value={`${results.length} of ${vm.totalQuestions}`} />
-              <Stat label="Total answer time" value={formatDuration(totalTime)} />
+              <Stat label="Answered" value={`${results.length} of ${vm.totalQuestions}`} />
               <Stat
-                label="Average speaking pace"
-                value={delivery.averagePace === null ? "Could not calculate" : `${delivery.averagePace} words/min`}
-                note={delivery.averagePace === null ? undefined : "Measured from your recordings"}
+                label="Key points covered"
+                value={avgCoverage === null ? "Not scored" : `${Math.round(avgCoverage * 100)}%`}
+              />
+              <Stat label="Answer time" value={formatDuration(totalTime)} />
+              <Stat
+                label="Average pace"
+                value={delivery.averagePace === null ? "Could not calculate" : `${delivery.averagePace} wpm`}
               />
               <Stat
-                label="Long pauses (3 s or more)"
+                label="Long pauses"
                 value={delivery.longPauses === null ? "Could not calculate" : String(delivery.longPauses)}
               />
               <Stat
@@ -108,16 +115,15 @@ export default function SummaryPage() {
                 value={delivery.fillerWords === null ? "Could not calculate" : String(delivery.fillerWords)}
               />
             </div>
-            <p className="muted small">
-              Delivery figures combine the answers that could be measured
-              {unmeasured > 0 ? ` (${unmeasured} of ${results.length} could not be)` : ""}. They describe how answers
-              were delivered, not you. An overall answer-quality score and written strengths or areas to improve are{" "}
-              <strong>not available yet</strong>.
-            </p>
+            {unmeasured > 0 && (
+              <p className="muted small">
+                {unmeasured} of {results.length} answers could not be measured.
+              </p>
+            )}
           </section>
 
           <section aria-labelledby="review-title" className="stack-md">
-            <h2 id="review-title">Question-by-question review</h2>
+            <h2 id="review-title">Answers</h2>
             <ol className="review-list">
               {results.map((r) => (
                 <li key={r.question.id}>
@@ -128,13 +134,22 @@ export default function SummaryPage() {
                         <span className="review__topic">{r.question.topic}</span>
                         <span className="review__q">{r.question.text}</span>
                       </span>
-                      <span className="review__score">{formatDuration(r.answer_duration_s)}</span>
+                      <span className="review__score">
+                        {r.answer_score?.key_points.length ? (
+                          <span className="review__points">
+                            {r.answer_score.key_points.filter((k) => k.level === "core" && k.covered).length}/
+                            {r.answer_score.key_points.filter((k) => k.level === "core").length} points
+                          </span>
+                        ) : null}
+                        {formatDuration(r.answer_duration_s)}
+                      </span>
                     </summary>
                     <div className="review__body">
                       <FeedbackPanel
                         headingLevel={4}
                         measuredDelivery={r.measured_delivery}
                         storedTextEmotion={r.text_emotion ?? null}
+                        storedAnswerScore={r.answer_score ?? null}
                       />
                     </div>
                   </details>
@@ -147,7 +162,7 @@ export default function SummaryPage() {
 
       <div className="btn-row btn-row--start no-print">
         <Link to="/history" className="btn btn--ghost">
-          Back to previous sessions
+          Back to history
         </Link>
       </div>
     </div>

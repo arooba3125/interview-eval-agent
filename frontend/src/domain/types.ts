@@ -56,6 +56,37 @@ export interface TextEmotionResult {
  * made by a local Whisper model. It records what was said; it assesses nothing.
  */
 /** One delivery measurement from the actual recording, or "not_available" with the reason. */
+/** One reference key point checked against the answer (POST /analysis/answer-score). */
+export interface KeyPointScore {
+  text: string;
+  /** The point as shown to the candidate. */
+  display: string;
+  level: "core" | "advanced" | "star";
+  covered: boolean;
+  conflict: boolean;
+  entailment: number;
+  contradiction: number;
+  /** The part of the answer that states (or appears to contradict) the point. */
+  evidence: string;
+}
+
+/** Answer content compared with the question's reference key points. */
+export interface AnswerScoreResult {
+  analysis_type: "answer_score";
+  notice: string;
+  kind: "technical" | "behavioural" | "unknown";
+  relevance: number;
+  on_topic: boolean;
+  completeness: number | null;
+  depth: number | null;
+  correctness: number | null;
+  knowledge_level: "limited" | "basic" | "intermediate" | "advanced" | null;
+  key_points: KeyPointScore[];
+  star: KeyPointScore[];
+  suggestions: string[];
+  model: string;
+}
+
 export interface DeliveryMetric {
   signal: "speaking_pace" | "long_pauses" | "filler_words" | "volume";
   status: "measured" | "not_available";
@@ -143,6 +174,8 @@ export interface QuestionResult {
   measured_delivery?: DeliveryMeasurements | null;
   /** Experimental text emotion output for the reviewed transcript; null = did not run or failed. */
   text_emotion?: TextEmotionResult | null;
+  /** Answer-content score for the reviewed transcript; null = did not run or failed. */
+  answer_score?: AnswerScoreResult | null;
 }
 
 /**

@@ -56,7 +56,7 @@ export default function DeviceCheckPage() {
           <h1 ref={headingRef} tabIndex={-1}>
             Check your devices
           </h1>
-          <p className="lead">Make sure we can hear you, and choose what is analysed.</p>
+          <p className="lead">Test your microphone and choose what is analysed.</p>
         </div>
         <div className="card config-summary">
           <p className="config-summary__role">{config.job_role}</p>
@@ -77,7 +77,6 @@ export default function DeviceCheckPage() {
             </h2>
             <DeviceStatusBadge status={vm.mic.status} />
           </div>
-          <p className="muted">Your spoken answers are recorded with your microphone.</p>
 
           {vm.mic.status === "ready" ? (
             <div className="stack-md">
@@ -99,13 +98,12 @@ export default function DeviceCheckPage() {
                       </option>
                     ))}
                   </select>
-                  <p className="field__hint">If the level does not move when you speak, try another one. Your choice is used for the interview.</p>
                 </div>
               )}
               <div className="mic-check">
                 <MicLevelMeter level={vm.level} active />
                 <p className="small" aria-live="polite">
-                  {vm.heardSound ? "We can hear you." : "Say something to see the level move."}
+                  {vm.heardSound ? "Microphone is working." : "Speak to test the level."}
                 </p>
               </div>
               <div className="stack-sm">
@@ -119,7 +117,7 @@ export default function DeviceCheckPage() {
                     ? `Recording test… ${vm.testClip.secondsLeft}s`
                     : vm.testClip.url
                       ? "Record test clip again"
-                      : "Record a 4-second test clip"}
+                      : "Record a test clip"}
                 </button>
                 {vm.testClip.url && vm.testClip.status === "ready" && (
                   <audio src={vm.testClip.url} controls aria-label="Play back your microphone test clip" />
@@ -168,7 +166,7 @@ export default function DeviceCheckPage() {
               {(vm.camera.status === "blocked" || vm.camera.status === "error") && (
                 <>
                   <StatusMessage variant="error" compact title={vm.camera.status === "blocked" ? "Camera access was blocked" : "Camera not available"}>
-                    {vm.camera.message} You can also turn the camera off and continue with audio only.
+                    {vm.camera.message}
                   </StatusMessage>
                   {vm.camera.status === "blocked" && <PermissionHelp device="camera" />}
                 </>
@@ -180,7 +178,7 @@ export default function DeviceCheckPage() {
               )}
             </div>
           ) : (
-            <p className="muted">Camera is off. The interview will be audio only.</p>
+            <p className="muted">Audio only.</p>
           )}
         </section>
       </div>
@@ -193,9 +191,9 @@ export default function DeviceCheckPage() {
           <label className="check">
             <input type="checkbox" checked={vm.consentAudio} onChange={(e) => vm.setConsentAudio(e.target.checked)} aria-describedby="consent-audio-desc" />
             <span>
-              <strong>Record and analyse my spoken answers</strong> <span className="required-tag">Required</span>
+              <strong>Record and analyse my answers</strong> <span className="required-tag">Required</span>
               <span className="check__desc" id="consent-audio-desc">
-                Used to transcribe the answer, measure speaking pace, pauses, filler words and volume, and run the experimental text emotion analysis on the transcript.
+                Transcript, delivery and text emotion feedback.
               </span>
             </span>
           </label>
@@ -208,11 +206,11 @@ export default function DeviceCheckPage() {
               aria-describedby="consent-video-desc"
             />
             <span>
-              <strong>Also generate camera cues</strong> <span className="optional-tag">Optional</span>
+              <strong>Estimate gaze direction</strong> <span className="optional-tag">Optional</span>
               <span className="check__desc" id="consent-video-desc">
                 {vm.useCamera
-                  ? "While you record, a few camera frames are analysed on this computer to estimate your approximate gaze direction, then discarded. It is a visual observation only; it does not judge confidence, emotion, honesty or suitability. Without this, the camera is only shown to you and recorded for your replay."
-                  : "Turn the camera on to choose this."}
+                  ? "An approximate observation from a few camera frames. Frames are not saved."
+                  : "Requires the camera."}
               </span>
             </span>
           </label>
@@ -247,13 +245,10 @@ export default function DeviceCheckPage() {
         <Link to="/setup" className="btn btn--ghost">
           Back
         </Link>
-        <button type="button" className="btn btn--primary btn--lg" onClick={onStart} disabled={vm.starting} aria-describedby="start-hint">
+        <button type="button" className="btn btn--primary btn--lg" onClick={onStart} disabled={vm.starting}>
           {vm.starting ? "Starting…" : "Start interview"}
         </button>
       </div>
-      <p id="start-hint" className="muted small text-right">
-        You can replay and re-record each answer before submitting it.
-      </p>
     </div>
   );
 }

@@ -253,7 +253,7 @@ class GazeEstimator:
     def __init__(self, model_dirs: list[str | Path], landmarker_path: str | Path, flip_tta: bool = True) -> None:
         self.landmarker_path = Path(landmarker_path)
         if not self.landmarker_path.is_file():
-            raise ModelLoadError(f"Face landmarker not found: {self.landmarker_path}. See models/README.md to download it.")
+            raise ModelLoadError(f"Face landmarker not found: {self.landmarker_path}. See README.md (Models) to download it.")
         if not model_dirs:
             raise ModelLoadError("No gaze model configured.")
         try:
@@ -272,7 +272,7 @@ class GazeEstimator:
         for d in model_dirs:
             weights = Path(d) / "model.safetensors"
             if not weights.is_file():
-                raise ModelLoadError(f"Gaze model not found: {weights}. See models/README.md to download it.")
+                raise ModelLoadError(f"Gaze model not found: {weights}. See README.md (Models) to download it.")
             try:
                 with safe_open(str(weights), "pt") as f:
                     mode = (f.metadata() or {}).get("mode", "")

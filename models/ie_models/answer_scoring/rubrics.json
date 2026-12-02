@@ -1,0 +1,407 @@
+{
+  "format": "answer-rubrics-v1",
+  "note": "Key points are short declarative statements, checked against the answer with an NLI model. 'core' points decide coverage; 'advanced' points mark deeper knowledge. Behavioural answers are also checked for the four STAR parts: each part is matched one-to-one to the answer sentence that entails it most.",
+  "questions": {
+    "When would you choose a hash map over a balanced binary search tree?": {
+      "kind": "technical",
+      "core": [
+        "A hash map gives average constant-time lookups, inserts and deletes.",
+        "A balanced binary search tree gives logarithmic-time operations.",
+        "A balanced binary search tree keeps keys in sorted order.",
+        "A hash map is the better choice when you only need fast lookups by exact key."
+      ],
+      "advanced": [
+        "A balanced tree supports range queries and finding the nearest key.",
+        "A hash map can degrade to linear time with many collisions or a poor hash function.",
+        "A balanced tree gives guaranteed worst-case performance."
+      ]
+    },
+    "How would you design a URL shortener that handles millions of requests a day?": {
+      "kind": "technical",
+      "core": [
+        "Each long URL is mapped to a short unique key or code.",
+        "The short code can be generated with base62 encoding of a unique ID or with a hash.",
+        "The mapping from short code to long URL is stored in a database.",
+        "Visiting a short URL redirects the user to the original long URL."
+      ],
+      "advanced": [
+        "A cache such as Redis serves popular short links quickly.",
+        "The system is read-heavy, so reads are scaled separately from writes.",
+        "Hash collisions or duplicate codes must be handled.",
+        "The database can be sharded or partitioned to scale.",
+        "Rate limiting protects the service from abuse."
+      ]
+    },
+    "How do you decide what to cover with unit tests versus integration tests?": {
+      "kind": "technical",
+      "core": [
+        "Unit tests check a single function or component in isolation.",
+        "Integration tests check that several components work together.",
+        "Unit tests are fast and cheap, so there are many of them.",
+        "Integration tests cover interactions with real dependencies such as databases or APIs."
+      ],
+      "advanced": [
+        "The testing pyramid suggests many unit tests and fewer integration and end-to-end tests.",
+        "Dependencies are replaced with mocks or fakes in unit tests.",
+        "Critical paths and risky areas deserve the most test coverage."
+      ]
+    },
+    "Walk me through how you would track down an intermittent bug in production.": {
+      "kind": "technical",
+      "core": [
+        "The first step is to gather logs, error reports and metrics around the failures.",
+        "The bug should be reproduced, ideally in a non-production environment.",
+        "Patterns are looked for, such as specific inputs, times or servers.",
+        "The fix is verified and monitored after it is deployed."
+      ],
+      "advanced": [
+        "Extra logging or tracing can be added to capture more detail.",
+        "Intermittent bugs are often caused by race conditions, timing or concurrency issues.",
+        "The investigation narrows the problem down by forming and testing hypotheses.",
+        "A regression test is added so the bug does not return."
+      ]
+    },
+    "What causes unnecessary re-renders in React, and how do you prevent them?": {
+      "kind": "technical",
+      "core": [
+        "A component re-renders when its state or props change or when its parent re-renders.",
+        "Creating new objects or functions on every render changes props and triggers re-renders.",
+        "React.memo prevents re-rendering a component when its props have not changed.",
+        "useMemo and useCallback keep values and functions stable between renders."
+      ],
+      "advanced": [
+        "A context value change re-renders every component that consumes the context.",
+        "Moving state down or splitting components limits what re-renders.",
+        "The React profiler is used to find components that re-render too often."
+      ]
+    },
+    "How do you make a custom dropdown accessible to keyboard and screen-reader users?": {
+      "kind": "technical",
+      "core": [
+        "The dropdown can be opened, navigated and closed with the keyboard.",
+        "Arrow keys move between options, Enter selects and Escape closes.",
+        "ARIA roles and attributes such as listbox, option and aria-expanded describe the dropdown to screen readers.",
+        "Keyboard focus is managed and stays visible."
+      ],
+      "advanced": [
+        "A native select element should be used when possible.",
+        "aria-activedescendant or roving focus indicates the highlighted option.",
+        "The component is tested with a real screen reader."
+      ]
+    },
+    "A page loads slowly on mobile. How do you find and fix the cause?": {
+      "kind": "technical",
+      "core": [
+        "The page is measured with tools such as Lighthouse or browser developer tools.",
+        "Large images are compressed, resized or lazy-loaded.",
+        "The amount of JavaScript is reduced, for example with code splitting.",
+        "The network waterfall shows slow or blocking requests."
+      ],
+      "advanced": [
+        "Core Web Vitals such as Largest Contentful Paint are used as targets.",
+        "Testing uses throttled networks and real mobile devices.",
+        "Render-blocking resources are deferred and caching or a CDN is used.",
+        "Server response time is checked as part of the investigation."
+      ]
+    },
+    "When would you reach for a global state library instead of component state?": {
+      "kind": "technical",
+      "core": [
+        "Component state is enough when data is only used by one component or a small subtree.",
+        "A global state library helps when many distant components share the same data.",
+        "Passing props through many layers, called prop drilling, is a sign that shared state is needed.",
+        "Global state adds complexity, so it should not be the default."
+      ],
+      "advanced": [
+        "Server data is often better handled by a data-fetching cache such as React Query.",
+        "React context can share state without an external library.",
+        "Global stores make complex state changes predictable and easier to debug."
+      ]
+    },
+    "How do you design a REST API so it can change without breaking clients?": {
+      "kind": "technical",
+      "core": [
+        "The API is versioned, for example with a version number in the URL or a header.",
+        "New fields are added in a backward-compatible way.",
+        "Existing fields are not removed or renamed without a new version.",
+        "Old versions are deprecated with notice before they are removed."
+      ],
+      "advanced": [
+        "Clients should ignore fields they do not recognise.",
+        "The API contract is documented, for example with OpenAPI.",
+        "Contract tests check that changes do not break clients."
+      ]
+    },
+    "Explain database indexing and when an index can hurt performance.": {
+      "kind": "technical",
+      "core": [
+        "An index is a data structure that lets the database find rows without scanning the whole table.",
+        "Indexes are often implemented as B-trees.",
+        "Indexes speed up reads and queries that filter or sort on the indexed columns.",
+        "Indexes slow down writes because every insert, update and delete must update the index."
+      ],
+      "advanced": [
+        "Indexes use extra storage space.",
+        "An index on a column with few distinct values gives little benefit.",
+        "In a composite index the column order matters.",
+        "The query plan shows whether an index is actually used."
+      ]
+    },
+    "How would you prevent two requests from double-charging the same order?": {
+      "kind": "technical",
+      "core": [
+        "An idempotency key identifies each payment request.",
+        "A repeated request with the same idempotency key returns the original result instead of charging again.",
+        "A unique constraint or lock in the database prevents duplicate charges.",
+        "The check and the charge happen atomically, for example inside a transaction."
+      ],
+      "advanced": [
+        "Optimistic locking or a version number detects concurrent updates.",
+        "Retries from the client or network are expected and handled safely.",
+        "The order state is tracked so a paid order cannot be charged again."
+      ]
+    },
+    "How do you make a service resilient when a dependency is slow?": {
+      "kind": "technical",
+      "core": [
+        "Calls to the dependency have timeouts.",
+        "Failed calls are retried with exponential backoff.",
+        "A circuit breaker stops calling a dependency that keeps failing.",
+        "The service falls back to a default, cached or degraded response."
+      ],
+      "advanced": [
+        "Bulkheads isolate resources so one slow dependency cannot exhaust all threads or connections.",
+        "Work can be moved to an asynchronous queue.",
+        "Latency and error rates of the dependency are monitored with alerts."
+      ]
+    },
+    "How would you explain a p-value to a non-technical stakeholder?": {
+      "kind": "technical",
+      "core": [
+        "A p-value is the probability of seeing results at least this extreme if there were really no effect.",
+        "A small p-value suggests the result is unlikely to be due to chance alone.",
+        "A common threshold for significance is 0.05.",
+        "The explanation uses plain language or an everyday example."
+      ],
+      "advanced": [
+        "A p-value is not the probability that the hypothesis is true.",
+        "Statistical significance is not the same as practical importance or effect size.",
+        "Running many tests increases the chance of false positives."
+      ]
+    },
+    "How do you handle a heavily imbalanced classification dataset?": {
+      "kind": "technical",
+      "core": [
+        "Accuracy is misleading on imbalanced data.",
+        "Metrics such as precision, recall, F1 or the precision-recall curve are used instead.",
+        "The minority class can be oversampled or the majority class undersampled.",
+        "Class weights make errors on the minority class cost more."
+      ],
+      "advanced": [
+        "SMOTE creates synthetic examples of the minority class.",
+        "The decision threshold is tuned for the business need.",
+        "Stratified splits keep the class balance the same in training and test data.",
+        "Resampling is applied only to the training data, not the test data."
+      ]
+    },
+    "How would you design an A/B test for a new checkout flow?": {
+      "kind": "technical",
+      "core": [
+        "Users are randomly assigned to the old flow or the new flow.",
+        "A primary metric such as conversion rate is defined before the test.",
+        "The sample size is calculated in advance to detect a meaningful difference.",
+        "The result is checked for statistical significance."
+      ],
+      "advanced": [
+        "Guardrail metrics such as revenue or errors are monitored.",
+        "Results should not be peeked at and stopped early without a correct method.",
+        "The test runs long enough to cover weekly patterns.",
+        "Each user consistently sees the same version."
+      ]
+    },
+    "Tell me how you would detect and handle data leakage.": {
+      "kind": "technical",
+      "core": [
+        "Data leakage happens when information that would not be available at prediction time is used in training.",
+        "Suspiciously high validation performance is a sign of leakage.",
+        "Features are checked for information that comes from the target or from the future.",
+        "Preprocessing is fitted only on the training data."
+      ],
+      "advanced": [
+        "Time-based splits prevent future data from leaking into training.",
+        "Duplicate or related records must not appear in both training and test sets.",
+        "Pipelines apply the same preprocessing inside each cross-validation fold."
+      ]
+    },
+    "Explain the vanishing gradient problem and how modern networks address it.": {
+      "kind": "technical",
+      "core": [
+        "Gradients become very small as they are propagated back through many layers.",
+        "Early layers then learn very slowly or stop learning.",
+        "Sigmoid and tanh activations make vanishing gradients worse.",
+        "ReLU activations help gradients flow."
+      ],
+      "advanced": [
+        "Residual or skip connections let gradients pass directly through layers.",
+        "Normalisation layers such as batch normalisation or layer normalisation stabilise training.",
+        "Careful weight initialisation such as He or Xavier initialisation helps.",
+        "LSTMs and GRUs use gates to reduce vanishing gradients in recurrent networks."
+      ]
+    },
+    "How do you tell whether a model is overfitting, and what do you do about it?": {
+      "kind": "technical",
+      "core": [
+        "Overfitting shows as low training error but much higher validation error.",
+        "Learning curves compare training and validation performance over time.",
+        "Regularisation such as L2 weight decay or dropout reduces overfitting.",
+        "More training data or data augmentation reduces overfitting."
+      ],
+      "advanced": [
+        "Early stopping ends training when validation performance stops improving.",
+        "A simpler model with fewer parameters can generalise better.",
+        "Cross-validation gives a more reliable estimate of generalisation."
+      ]
+    },
+    "What changes when you move a model from a notebook to production?": {
+      "kind": "technical",
+      "core": [
+        "Notebook code is turned into tested, reproducible code or a pipeline.",
+        "The model is served behind an API or as a batch job.",
+        "Model performance and data drift are monitored in production.",
+        "Dependencies, data and model versions are tracked."
+      ],
+      "advanced": [
+        "Latency, throughput and cost constraints matter in production.",
+        "Training and serving must use the same feature processing to avoid training-serving skew.",
+        "Models are retrained and redeployed through an automated pipeline.",
+        "A new model can be rolled out gradually, for example with a canary or A/B test."
+      ]
+    },
+    "What problem does self-attention solve compared to RNNs?": {
+      "kind": "technical",
+      "core": [
+        "RNNs process tokens one at a time, so they cannot be parallelised across the sequence.",
+        "RNNs struggle to keep information over long distances.",
+        "Self-attention lets every token attend directly to every other token.",
+        "Self-attention can be computed in parallel for the whole sequence."
+      ],
+      "advanced": [
+        "Attention uses queries, keys and values.",
+        "Self-attention has quadratic cost in the sequence length.",
+        "Positional encodings are needed because attention has no built-in order.",
+        "Multi-head attention captures different kinds of relationships."
+      ]
+    },
+    "How do you decide what goes into the next release when everything feels urgent?": {
+      "kind": "technical",
+      "core": [
+        "Items are prioritised by impact on users or the business compared with effort.",
+        "A framework such as RICE, MoSCoW or value versus effort is used.",
+        "Priorities are tied to the product goals or strategy.",
+        "Stakeholders are told clearly what is in and out of the release and why."
+      ],
+      "advanced": [
+        "Dependencies and risks influence the order of work.",
+        "Data and customer evidence are used instead of opinions.",
+        "Saying no or deferring items is part of prioritisation."
+      ]
+    },
+    "How would you measure the success of a new onboarding flow?": {
+      "kind": "technical",
+      "core": [
+        "Success is measured by activation, meaning users reach a key first action.",
+        "The completion rate of the onboarding steps is tracked.",
+        "Retention after a period such as a week or a month is measured.",
+        "The new flow is compared with a baseline or tested with an A/B test."
+      ],
+      "advanced": [
+        "A funnel shows where users drop off.",
+        "Time to value measures how quickly users get a benefit.",
+        "Qualitative feedback from users complements the metrics.",
+        "Guardrail metrics such as support tickets are watched."
+      ]
+    },
+    "How do you validate a feature idea before building it?": {
+      "kind": "technical",
+      "core": [
+        "The problem is validated by talking to users or customers.",
+        "A prototype or mockup is tested with users.",
+        "Existing data is analysed to size the opportunity.",
+        "Success criteria are defined before building."
+      ],
+      "advanced": [
+        "A minimum viable product or fake-door test measures real demand.",
+        "Assumptions are listed and the riskiest ones are tested first.",
+        "Competitors and alternatives are reviewed."
+      ]
+    },
+    "A launch date is at risk. What do you do?": {
+      "kind": "technical",
+      "core": [
+        "The cause and size of the delay are identified first.",
+        "Stakeholders are informed early and honestly.",
+        "Options such as reducing scope, adding resources or moving the date are considered.",
+        "A decision is made and a revised plan is communicated."
+      ],
+      "advanced": [
+        "Must-have features are separated from nice-to-have features.",
+        "The impact of each option on customers and the business is assessed.",
+        "Lessons are captured to improve future planning."
+      ]
+    },
+    "Tell me about a time you disagreed with a teammate. How did you resolve it?": {
+      "kind": "behavioural",
+      "core": [
+        "The speaker disagreed with a teammate about something.",
+        "The speaker listened to the teammate's point of view.",
+        "The disagreement was resolved."
+      ],
+      "advanced": [
+        "The disagreement was settled with evidence, data, a test or a compromise.",
+        "The speaker kept a good working relationship with the teammate."
+      ]
+    },
+    "Describe a project where something went wrong. What did you do?": {
+      "kind": "behavioural",
+      "core": [
+        "Something went wrong in a project.",
+        "The speaker took responsibility for their part.",
+        "The speaker took steps to fix the problem."
+      ],
+      "advanced": [
+        "The speaker told others about the problem.",
+        "The speaker changed something to prevent the problem from happening again."
+      ]
+    },
+    "Tell me about a time you had to learn something new quickly.": {
+      "kind": "behavioural",
+      "core": [
+        "The speaker had to learn something new.",
+        "The speaker learned it in a short time.",
+        "The speaker used what they learned in their work."
+      ],
+      "advanced": [
+        "The speaker learned from documentation, courses, tutorials or colleagues.",
+        "The speaker reflects on how they learn best."
+      ]
+    },
+    "What is the piece of work you are most proud of, and why?": {
+      "kind": "behavioural",
+      "core": [
+        "The speaker describes a piece of work they did.",
+        "The speaker made a personal contribution to the work.",
+        "The speaker explains why the work matters to them."
+      ],
+      "advanced": [
+        "The work had a concrete, measurable result.",
+        "The speaker overcame a challenge during the work."
+      ]
+    }
+  },
+  "star": {
+    "situation": "The speaker is recalling a particular past situation.",
+    "task": "The speaker needed to accomplish something.",
+    "action": "The speaker did something about it.",
+    "result": "The outcome is described."
+  }
+}

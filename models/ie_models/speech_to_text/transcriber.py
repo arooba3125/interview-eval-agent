@@ -60,7 +60,7 @@ class SpeechTranscriber:
         if not (self.model_dir / "model.bin").is_file():
             raise ModelLoadError(
                 f"Speech model not found in {self.model_dir} (expected model.bin). "
-                "See models/README.md for how to download faster-whisper-small.en."
+                "See README.md (Models) for how to download faster-whisper-small.en."
             )
         try:
             from faster_whisper import WhisperModel

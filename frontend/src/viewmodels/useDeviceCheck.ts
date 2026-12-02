@@ -169,9 +169,9 @@ export function useDeviceCheck(config: InterviewConfig | null) {
   }, []);
 
   const blockers: string[] = [];
-  if (mic.status !== "ready") blockers.push("Test your microphone. Answers are recorded with it.");
+  if (mic.status !== "ready") blockers.push("Test your microphone.");
   if (useCamera && camera.status !== "ready") blockers.push("Test your camera, or turn the camera off.");
-  if (!consentAudio) blockers.push("Agree to the recording and analysis of your spoken answers.");
+  if (!consentAudio) blockers.push("Agree to the recording and analysis of your answers.");
 
   const start = useCallback(async (): Promise<string | null> => {
     setAttemptedStart(true);

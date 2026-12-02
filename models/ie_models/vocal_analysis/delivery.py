@@ -7,7 +7,7 @@ delivered. None of them indicates confidence, anxiety, honesty, passion or job s
 When the input is too short or the recogniser was unsure, a measurement is returned with
 status "not_available" and a reason, never an estimated or made-up value.
 
-Thresholds (also documented in models/README.md):
+Thresholds (also documented in docs/MODELS.md):
   - Speaking time = first word start to last word end (leading/trailing silence excluded).
   - Pace needs >= MIN_WORDS words over >= MIN_SPEAKING_S seconds; reference band 120-160 wpm,
     a range commonly cited as comfortable for listeners (not a rule: styles vary).

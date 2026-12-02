@@ -1,4 +1,6 @@
-import type { DeliveryMeasurements, DeliveryMetric, TextEmotionResult } from "../../domain/types";
+import type { AnswerScoreResult, DeliveryMeasurements, DeliveryMetric, TextEmotionResult } from "../../domain/types";
+import AnswerQualitySection from "./AnswerQualitySection";
+import type { AnswerScoreState } from "../../viewmodels/useAnswerScore";
 import TextEmotionSection from "./TextEmotionSection";
 import type { TextEmotionState } from "../../viewmodels/useTextEmotion";
 
@@ -14,7 +16,7 @@ const MEASURED_LABEL: Record<DeliveryMetric["signal"], string> = {
   volume: "Relative volume",
 };
 
-const NOT_MEASURED = "Could not calculate: the recording could not be transcribed, so there were no word timings to measure.";
+const NOT_MEASURED = "Could not calculate: the recording could not be transcribed.";
 
 function measuredValue(m: DeliveryMetric): string {
   if (m.status !== "measured" || m.value === null) return "Could not calculate";
@@ -41,9 +43,7 @@ function MeasuredDeliverySection({ report, H }: { report: DeliveryMeasurements |
     <section className="feedback__section" aria-label="Delivery observations">
       <div className="feedback__head">
         <H className="feedback__title">Delivery observations</H>
-        <span className="badge badge--measured" title="Measured from your recording">
-          Measured from your recording
-        </span>
+        <span className="badge badge--measured">Measured</span>
       </div>
       <dl className="observations">
         {metrics.map((m) => (
@@ -58,37 +58,24 @@ function MeasuredDeliverySection({ report, H }: { report: DeliveryMeasurements |
           </div>
         ))}
       </dl>
-      <p className="cue-notice">
-        Observable delivery measurements from your recording. They describe how the answer was delivered, not you: they
-        do not indicate confidence, anxiety, honesty, passion or suitability for a job, and people speak well in many
-        different styles.
-      </p>
       <details className="transcript">
         <summary>How these are measured</summary>
         <ul className="small">
           <li>
-            <strong>Speaking pace:</strong> recognised words (excluding filler words) divided by speaking time, from the
-            first recognised word to the last. Needs at least 10 words over 5 seconds. 120 to 160 words per minute is a
-            range many listeners find comfortable; it is a reference, not a rule.
+            <strong>Speaking pace:</strong> words per minute, excluding filler words. 120–160 is a common
+            comfortable range.
           </li>
           <li>
-            <strong>Long pauses:</strong> gaps of 3 seconds or more between two recognised words. Word timings are
-            accurate to roughly a quarter of a second.
+            <strong>Long pauses:</strong> gaps of 3 seconds or more between words.
           </li>
           <li>
-            <strong>Filler words:</strong> counts only um, umm, uh, uhh, uhm, er, erm, ah, hmm, hm, mm, mhm, plus “you
-            know” and “I mean”. Words such as “like” or “so” are not counted, as they often carry meaning. Speech
-            recognition sometimes leaves hesitations out, so this can undercount.
+            <strong>Filler words:</strong> um, uh, er, ah, hmm and similar, plus “you know” and “I mean”.
           </li>
           <li>
-            <strong>Relative volume:</strong> loudness of your voice during recognised words in the last third of
-            speaking time, compared with the first third. A change of 6 dB or more (about half or double the amplitude)
-            is reported as lower or higher. It compares you with yourself, not with a standard.
+            <strong>Relative volume:</strong> the last third of the answer compared with the first; a change of 6 dB
+            or more is reported.
           </li>
-          <li>
-            Pace, pauses and fillers are not calculated when the speech recogniser was unsure of the words (average
-            word confidence under 50%).
-          </li>
+          <li>Not calculated when the answer is too short or the transcript is uncertain.</li>
         </ul>
       </details>
     </section>
@@ -109,13 +96,25 @@ interface Props {
   textEmotion?: { state: TextEmotionState; onRetry: () => void };
   /** Stored text emotion result (report page). */
   storedTextEmotion?: TextEmotionResult | null;
+  /** Live answer scoring (interview screen). */
+  answerScore?: { state: AnswerScoreState; onRetry: () => void };
+  /** Stored answer score (report page). */
+  storedAnswerScore?: AnswerScoreResult | null;
 }
 
 /**
- * Feedback for one answer: transcript, answer quality (not available yet), measured delivery
+ * Feedback for one answer: transcript, answer quality, measured delivery
  * and the experimental text emotion analysis with suggestions from its detected labels.
  */
-export default function FeedbackPanel({ headingLevel = 3, measuredDelivery, transcript, textEmotion, storedTextEmotion }: Props) {
+export default function FeedbackPanel({
+  headingLevel = 3,
+  measuredDelivery,
+  transcript,
+  textEmotion,
+  storedTextEmotion,
+  answerScore,
+  storedAnswerScore,
+}: Props) {
   const H = `h${headingLevel}` as "h3" | "h4";
 
   return (
@@ -123,22 +122,17 @@ export default function FeedbackPanel({ headingLevel = 3, measuredDelivery, tran
       {transcript !== undefined && (
         <section className="feedback__section" aria-label="Transcript">
           <details className="transcript">
-            <summary>Your reviewed transcript</summary>
+            <summary>Transcript</summary>
             {transcript ? <p>{transcript}</p> : <p className="muted">No transcript was submitted for this answer.</p>}
           </details>
         </section>
       )}
 
-      <section className="feedback__section" aria-label="Answer quality">
-        <div className="feedback__head">
-          <H className="feedback__title">Answer quality</H>
-          <span className="badge badge--unavailable">Not available yet</span>
-        </div>
-        <p className="muted">
-          Scoring relevance, accuracy and completeness is not implemented yet, so no answer-quality score or
-          content suggestions are shown.
-        </p>
-      </section>
+      {answerScore ? (
+        <AnswerQualitySection state={answerScore.state} onRetry={answerScore.onRetry} headingLevel={headingLevel} />
+      ) : (
+        <AnswerQualitySection stored={storedAnswerScore ?? null} headingLevel={headingLevel} />
+      )}
 
       {measuredDelivery === undefined ? (
         <section className="feedback__section" aria-label="Delivery observations">
@@ -146,7 +140,7 @@ export default function FeedbackPanel({ headingLevel = 3, measuredDelivery, tran
             <H className="feedback__title">Delivery observations</H>
             <span className="badge badge--unavailable">Not available</span>
           </div>
-          <p className="muted">This answer was saved before delivery was measured, so there are no measurements for it.</p>
+          <p className="muted">Not measured for this answer.</p>
         </section>
       ) : (
         <MeasuredDeliverySection report={measuredDelivery} H={H} />

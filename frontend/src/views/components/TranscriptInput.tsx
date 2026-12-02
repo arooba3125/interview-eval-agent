@@ -15,17 +15,17 @@ interface Props {
 
 function hint(p: Props): string {
   if (!p.hasRecording) {
-    return "When you stop recording, your answer is transcribed here on this computer. You can also type it yourself.";
+    return "Your answer is transcribed here when you stop recording. You can also type it.";
   }
   switch (p.transcription.status) {
     case "loading":
       return "Transcribing your recording…";
     case "success":
       return p.transcription.result?.speech_detected
-        ? "Automatic transcript. It can mishear words, so check it and correct anything wrong before you submit."
-        : "No speech was detected in this recording. Type what you said, or record again.";
+        ? "Check the transcript and correct any mistakes before submitting."
+        : "No speech detected. Type what you said, or record again.";
     case "error":
-      return "Automatic transcription did not work. Type what you said, or try again.";
+      return "Transcription failed. Type what you said, or try again.";
     default:
       return "Type or correct what you said.";
   }
@@ -41,18 +41,13 @@ export default function TranscriptInput(p: Props) {
   return (
     <section className="card transcript-input" aria-labelledby="answer-transcript-label" aria-busy={busy}>
       <label id="answer-transcript-label" className="field__label" htmlFor="answer-transcript">
-        Answer transcript <span className="muted small">(review before submitting)</span>
+        Transcript
       </label>
       <p className="field__hint" id="answer-transcript-hint" aria-live="polite">
         {hint(p)}
       </p>
 
-      {busy && (
-        <StatusMessage variant="loading" compact title="Transcribing your recording…">
-          Speech-to-text runs on this computer; your audio is not sent anywhere else. The first answer can take
-          around 10 seconds while the model loads.
-        </StatusMessage>
-      )}
+      {busy && <StatusMessage variant="loading" compact title="Transcribing…" />}
 
       {t.status === "error" && (
         <StatusMessage
@@ -65,7 +60,7 @@ export default function TranscriptInput(p: Props) {
             </button>
           }
         >
-          {t.error && /[.!?]$/.test(t.error) ? t.error : `${t.error}.`} You can still type the transcript yourself.
+          {t.error && /[.!?]$/.test(t.error) ? t.error : `${t.error}.`}
         </StatusMessage>
       )}
 
@@ -88,11 +83,6 @@ export default function TranscriptInput(p: Props) {
       />
       <p className="field__hint transcript-input__count" id="answer-transcript-count">
         {p.value.length.toLocaleString()} / {MAX_TRANSCRIPT_CHARS.toLocaleString()} characters
-        {t.status === "success" && t.result?.speech_detected && ` · ${t.result.model}, processed locally`}
-      </p>
-      <p className="muted small">
-        The transcript records what you said. It is used only for the experimental text emotion analysis; it does not
-        assess your knowledge, correctness, confidence, anxiety, passion or job suitability.
       </p>
     </section>
   );

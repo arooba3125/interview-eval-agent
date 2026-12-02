@@ -24,3 +24,7 @@ model-training/**/downloads/
 
 # Recordings
 *.webm
+
+# Build info
+*.tsbuildinfo
+model-training/**/results/cache/

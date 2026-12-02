@@ -7,7 +7,7 @@ export default function QuestionCard({ question }: { question: Question }) {
       <h2 id="question-text" className="question-card__text">
         {question.text}
       </h2>
-      <p className="question-card__hint">Take a moment to plan, then record when you are ready. Aim for 1 to 2 minutes.</p>
+      <p className="question-card__hint">Aim for 1–2 minutes.</p>
     </section>
   );
 }

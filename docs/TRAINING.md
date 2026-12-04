@@ -149,3 +149,27 @@ The script also sets the model's entailment threshold for interview answers. It 
 value at which the model gives no more false credit on the interview rubrics than the zero-shot
 model. In this run that was 0.6. Results: docs/MODELS.md, `results/nli-scientsbank_results.json`
 and `results/nli-scientsbank_check.json`.
+
+# Filler model (hesitation sounds from audio)
+
+`model-training/fillers/finetune_fillers_wavlm.ipynb` trains the audio model that detects "uh" and
+"um" with their times (method and data in docs/MODELS.md, "Filler model").
+
+Run it on Colab with a T4 GPU. It downloads into Colab, not onto your computer:
+- the PodcastFillers audio (8.4 GB);
+- the annotations (22 MB);
+- WavLM-base-plus (380 MB) and Whisper small.en (460 MB).
+
+Decoding takes about 10–20 minutes, and training about 40–60 minutes per model (WavLM, then the
+CRNN baseline). Checkpoints are saved to Google Drive after every epoch, and a finished model is
+skipped when you run it again. The last cell downloads `fillers-wavlm.zip` (about 200 MB).
+
+```powershell
+mkdir model-trainingillers\downloads   # put fillers-wavlm.zip here
+backend\.venv\Scripts\python model-trainingillers\install_filler_model.py
+```
+
+The script installs the model to `models/checkpoints/filler-wavlm`. It checks that the app's
+detector reproduces the Colab frame probabilities on a 60-second test excerpt, measures CPU speed,
+and prints the test results. The backend uses the model as soon as that folder exists. Without it,
+fillers are counted from the transcript as before.

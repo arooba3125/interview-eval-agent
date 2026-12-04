@@ -32,6 +32,24 @@ function measuredValue(m: DeliveryMetric): string {
   }
 }
 
+interface FillerEventDetail {
+  kind: string;
+  start_s: number;
+}
+
+function clock(s: number): string {
+  const t = Math.floor(s);
+  return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+}
+
+/** Where the detected "uh" / "um" sounds are (filler model only). */
+function fillerTimes(m: DeliveryMetric): string | null {
+  const events = (m.details as { events?: FillerEventDetail[] } | undefined)?.events;
+  if (m.signal !== "filler_words" || m.status !== "measured" || !events?.length) return null;
+  const shown = events.slice(0, 8).map((e) => `${clock(e.start_s)} (${e.kind})`);
+  return `Heard at ${shown.join(", ")}${events.length > 8 ? ` and ${events.length - 8} more` : ""}.`;
+}
+
 /** Delivery measured from the candidate's actual recording; "could not calculate" when unreliable. */
 function MeasuredDeliverySection({ report, H }: { report: DeliveryMeasurements | null; H: "h3" | "h4" }) {
   const metrics = MEASURED_SIGNALS.map(
@@ -54,6 +72,7 @@ function MeasuredDeliverySection({ report, H }: { report: DeliveryMeasurements |
               <span className="observation__note">
                 {m.status === "measured" ? m.note : m.note.replace(/^Could not calculate:\s*/i, "Reason: ")}
               </span>
+              {fillerTimes(m) && <span className="observation__note">{fillerTimes(m)}</span>}
             </dd>
           </div>
         ))}
@@ -69,7 +88,8 @@ function MeasuredDeliverySection({ report, H }: { report: DeliveryMeasurements |
             <strong>Long pauses:</strong> gaps of 3 seconds or more between words.
           </li>
           <li>
-            <strong>Filler words:</strong> um, uh, er, ah, hmm and similar, plus “you know” and “I mean”.
+            <strong>Filler words:</strong> “uh” and “um” detected from the audio by a speech model (from the
+            transcript if the model is not installed), plus “you know” and “I mean” from the transcript.
           </li>
           <li>
             <strong>Relative volume:</strong> the last third of the answer compared with the first; a change of 6 dB

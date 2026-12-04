@@ -12,7 +12,8 @@ Thresholds (also documented in docs/MODELS.md):
   - Pace needs >= MIN_WORDS words over >= MIN_SPEAKING_S seconds; reference band 120-160 wpm,
     a range commonly cited as comfortable for listeners (not a rule: styles vary).
   - A long pause is a gap of >= LONG_PAUSE_S seconds between two recognised words.
-  - Fillers are counted from FILLER_WORDS / FILLER_PHRASES only (see below).
+  - Fillers: "uh" / "um" from the audio filler model (fillers.py) when installed, else from the
+    transcript (FILLER_WORDS); "you know" / "I mean" always from the transcript (FILLER_PHRASES).
   - Volume: loudness (RMS, dBFS) of 250 ms windows inside recognised words; the median of the
     last third of speaking time is compared with the first third. A change of >= VOLUME_CHANGE_DB
     (about half / double the amplitude) is reported as "lower" / "higher", otherwise "steady".
@@ -118,9 +119,13 @@ def count_fillers(text: str) -> dict[str, int]:
     return counts
 
 
-def measure_fillers(transcript: Transcript, speaking_s: float) -> DeliveryMetric:
+def measure_fillers(transcript: Transcript, speaking_s: float, events: list | None = None) -> DeliveryMetric:
+    """events: hesitation sounds detected in the audio (ie_models.vocal_analysis.fillers), or None
+    to count them from the transcript only (Whisper often leaves them out, so that count is a lower bound)."""
     if len(transcript.words) < MIN_WORDS:
         return _not_available("filler_words", f"needs at least {MIN_WORDS} recognised words.")
+    if events is not None:
+        return _fillers_from_audio(transcript, speaking_s, events)
     counts = count_fillers(transcript.text)
     total = sum(counts.values())
     per_min = round(total / (speaking_s / 60), 1) if speaking_s > 0 else None
@@ -137,7 +142,38 @@ def measure_fillers(transcript: Transcript, speaking_s: float) -> DeliveryMetric
         value=total,
         unit="count",
         note=note + " Counts only um, uh, er, ah, hmm, mm and similar, plus \"you know\" and \"I mean\".",
-        details={"by_word": counts, "per_minute": per_min},
+        details={"by_word": counts, "per_minute": per_min, "source": "transcript"},
+    )
+
+
+def _fillers_from_audio(transcript: Transcript, speaking_s: float, events: list) -> DeliveryMetric:
+    """'uh' / 'um' from the audio model (with times); 'you know' / 'I mean' from the transcript."""
+    counts: dict[str, int] = {}
+    for ev in events:
+        counts[ev.kind] = counts.get(ev.kind, 0) + 1
+    phrases = {k: v for k, v in count_fillers(transcript.text).items() if " " in k}
+    counts.update(phrases)
+    total = sum(counts.values())
+    per_min = round(total / (speaking_s / 60), 1) if speaking_s > 0 else None
+    listed = ", ".join(f'"{k}" x{v}' for k, v in sorted(counts.items(), key=lambda kv: -kv[1]))
+    note = (
+        "No hesitation sounds or listed filler phrases detected."
+        if total == 0
+        else f"{total} filler{'s' if total > 1 else ''} detected ({listed})"
+        + (f", about {per_min} per minute." if per_min is not None else ".")
+    )
+    return DeliveryMetric(
+        signal="filler_words",
+        status="measured",
+        value=total,
+        unit="count",
+        note=note + " \"Uh\" and \"um\" are detected from the audio; \"you know\" and \"I mean\" from the transcript.",
+        details={
+            "by_word": counts,
+            "per_minute": per_min,
+            "source": "audio_model",
+            "events": [{"kind": e.kind, "start_s": e.start_s, "end_s": e.end_s} for e in events],
+        },
     )
 
 
@@ -190,8 +226,9 @@ def measure_volume(audio: np.ndarray, words: list[tuple[str, float, float]], spe
     )
 
 
-def measure_delivery(audio: np.ndarray, transcript: Transcript) -> DeliveryReport:
-    """All four measurements; each is either measured or "not_available" with a reason."""
+def measure_delivery(audio: np.ndarray, transcript: Transcript, filler_events: list | None = None) -> DeliveryReport:
+    """All four measurements; each is either measured or "not_available" with a reason.
+    filler_events: from the audio filler model when it is installed (else fillers come from the transcript)."""
     words = [w for w in transcript.words if w[0].strip()]
     if not words:
         reason = "no speech was recognised in the recording."
@@ -209,7 +246,7 @@ def measure_delivery(audio: np.ndarray, transcript: Transcript) -> DeliveryRepor
         text_metrics = [
             measure_pace(words, speaking_s),
             measure_pauses(words, speaking_s),
-            measure_fillers(transcript, speaking_s),
+            measure_fillers(transcript, speaking_s, filler_events),
         ]
     return DeliveryReport(
         metrics=[*text_metrics, measure_volume(audio, words, speaking_s)],

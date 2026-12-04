@@ -51,13 +51,38 @@ the decoded recording (16 kHz mono) and the Whisper word timestamps. Each metric
 |---|---|---|
 | Speaking pace | non-filler words ÷ speaking time (first word start → last word end) | needs ≥ 10 words over ≥ 5 s; 120–160 wpm shown as a common comfortable range, not a rule |
 | Long pauses | gaps between consecutive recognised words | gap ≥ 3.0 s; word timings are accurate to roughly ±0.25 s |
-| Filler words | token match on the transcript | `um umm uh uhh uhm er erm ah hmm hm mm mhm` + "you know", "I mean". "like", "so", "basically", "actually", "well", "right" are **not** counted (often meaningful). Whisper sometimes drops hesitations, so this can undercount |
+| Filler words | "uh"/"um" from the audio filler model when installed (see below); otherwise token match on the transcript. "You know" and "I mean" always from the transcript | Transcript fallback: `um umm uh uhh uhm er erm ah hmm hm mm mhm`. "like", "so", "basically", "actually", "well", "right" are **not** counted (often meaningful). Whisper often drops hesitations, so the transcript count undercounts |
 | Relative volume | RMS dBFS of 250 ms windows inside recognised words; median of last third vs first third of speaking time | ≥ 6 dB change (≈ half/double amplitude) → "lower"/"higher", else "steady"; needs ≥ 6 s of speech; not calculated if speech median < −60 dBFS |
 
 Pace, pauses and fillers are withheld when the mean word confidence is below 50%. Volume is
 relative to the speaker's own start (the browser records with automatic gain control off so
 real changes are kept). None of these indicates confidence, anxiety, honesty, passion or job
 suitability.
+
+### Filler model (vocal_analysis/fillers.py)
+
+WavLM-base-plus (self-supervised speech Transformer, 95M parameters) with a frame classifier
+(none / uh / um every 20 ms, learned weighted sum of all layers). It is fine-tuned on PodcastFillers in
+`model-training/fillers/finetune_fillers_wavlm.ipynb` (Colab). Long answers are processed in 20 s
+chunks with 2 s of context on each side. Frame probabilities become events through median
+smoothing, a threshold on P(uh) + P(um), merging of gaps under 0.1 s and a minimum duration.
+These settings are tuned on the validation episodes and stored in the model's `filler_config.json`.
+The delivery panel shows the count, the rate per minute and when each one was heard.
+
+- **Training data**: PodcastFillers. Audio comes from the `ylacombe/podcast_fillers` copy (CC
+  licences); annotations come from the official `PodcastFillers.csv`. The official episode split is
+  173 train / 6 validation / 20 test.
+- **Training methods**: crops sampled around events, loss masking for the incomplete labels
+  (unlabelled audio weight 0.3, ambiguous labels 0), class-weighted cross-entropy, SpecAugment-style
+  masking, gain and noise augmentation, a frozen CNN encoder and differential learning rates.
+- **Baselines**: a CRNN trained from scratch on log-mel spectrograms, and the app's Whisper
+  transcript on the same test audio.
+- **Labels are incomplete**: only candidate regions were labelled (sound with no ASR word). Recall
+  is measured against those labels. Precision is reported over all predictions (pessimistic) and
+  inside labelled regions.
+- **Results**: written by the notebook to `model-training/fillers/results/fillers_results.json`;
+  `install_filler_model.py` checks the model reproduces the Colab output and measures CPU speed.
+  (The model has not been trained yet.)
 
 Transcription settings that matter here: segments with average log-probability < −1.0 and
 no-speech probability > 0.3 (or mostly zero-length words) are dropped as hallucinations, and
@@ -220,6 +245,9 @@ interview answers may differ.
 | Face landmarker `face_landmarker.task` (3.6 MB) | Google MediaPipe | Apache 2.0 |
 | Sentence encoder `bge-base-en-v1.5` (439 MB) | [BAAI](https://huggingface.co/BAAI/bge-base-en-v1.5) | MIT |
 | NLI cross-encoder (380 MB) | [MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli) | MIT |
+| PodcastFillers annotations (`PodcastFillers.csv`) | [Zenodo 7121457](https://zenodo.org/records/7121457), Zhu, Caceres and Salamon, Interspeech 2022 | Adobe Research licence: **non-commercial research only** |
+| PodcastFillers audio | [ylacombe/podcast_fillers](https://huggingface.co/datasets/ylacombe/podcast_fillers) (from SoundCloud) | CC BY 3.0 / CC BY-SA 3.0 / CC BY-ND 3.0 per episode |
+| WavLM-base-plus | [microsoft/wavlm-base-plus](https://huggingface.co/microsoft/wavlm-base-plus) | MIT |
 | SciEntsBank (fine-tuning and evaluation) | [nkazi/SciEntsBank](https://huggingface.co/datasets/nkazi/SciEntsBank), SemEval-2013 Task 7 | CC BY 4.0 (attribution) |
 | MNLI (4,000 training pairs mixed into fine-tuning) | [nyu-mll/multi_nli](https://huggingface.co/datasets/nyu-mll/multi_nli) | Mostly OANC / CC BY-SA 3.0; see the dataset card |
 | Speech model (Whisper small.en) | OpenAI Whisper via Systran/faster-whisper | MIT |

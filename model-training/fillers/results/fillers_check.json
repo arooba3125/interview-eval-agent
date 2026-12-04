@@ -1,0 +1,15 @@
+{
+  "reproduction": {
+    "max_probability_diff": NaN,
+    "events_local": 0,
+    "events_colab": 0,
+    "ok": false
+  },
+  "cpu_seconds_per_audio_minute": 11.89,
+  "postprocess": {
+    "threshold": 0.7,
+    "median_frames": 1,
+    "min_duration_s": 0.15,
+    "merge_gap_s": 0.1
+  }
+}

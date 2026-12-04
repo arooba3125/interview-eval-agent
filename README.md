@@ -39,6 +39,8 @@ The text emotion model is trained by this project rather than downloaded. To ena
 
 The answer-scoring NLI model fine-tuned on SciEntsBank is also trained by this project (Colab notebook in `model-training/answer-scoring/`, see [docs/TRAINING.md](docs/TRAINING.md)). `check_finetuned.py` installs it to `models/checkpoints/nli-deberta-v3-base-scientsbank`, and the backend uses it when that folder exists. Without it, the backend uses the zero-shot NLI model downloaded above.
 
+The filler model (detects "uh" and "um" in the audio) is also trained by this project: Colab notebook in `model-training/fillers/`, then `install_filler_model.py` (see [docs/TRAINING.md](docs/TRAINING.md)). It is optional; without it, fillers are counted from the transcript.
+
 ## 3. Frontend
 
 ```powershell

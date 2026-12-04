@@ -72,6 +72,7 @@ Every analysis response states that it was processed locally. Gaze responses als
 | `SPEECH_MODEL_DIR` | `models/checkpoints/faster-whisper-small.en` |
 | `TEXT_EMOTION_MODEL_DIR` | first of `model-training/text/outputs/text-emotion-ensemble`, `…/text-emotion-bert-calibrated`, `…/bert-goemotions-full/model` |
 | `GAZE_MODEL_DIR`, `GAZE_ETH_MODEL_DIR` | `models/checkpoints/gaze-mpiifacegaze-resnet-simple`, `…/gaze-eth-xgaze-resnet18` (skipped if absent) |
-| `ANSWER_ENCODER_DIR`, `ANSWER_NLI_DIR` | `models/checkpoints/bge-base-en-v1.5`, `…/nli-deberta-v3-base` |
+| `ANSWER_ENCODER_DIR`, `ANSWER_NLI_DIR` | `models/checkpoints/bge-base-en-v1.5`; `…/nli-deberta-v3-base-scientsbank` if installed, else `…/nli-deberta-v3-base` |
+| `FILLER_MODEL_DIR` | `models/checkpoints/filler-wavlm` (optional: without it, fillers are counted from the transcript) |
 | `FACE_LANDMARKER_PATH` | `models/checkpoints/mediapipe/face_landmarker.task` |
 | `MAX_AUDIO_UPLOAD_MB`, `MAX_FRAME_UPLOAD_KB` | 50, 1000 |

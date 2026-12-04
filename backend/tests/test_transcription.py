@@ -118,3 +118,15 @@ def test_no_speech_gives_no_values(monkeypatch) -> None:
     metrics = upload(b"fake audio").json()["delivery"]["metrics"]
     assert {m["status"] for m in metrics} == {"not_available"}
     assert all(m["value"] is None for m in metrics)
+
+
+def test_filler_model_is_optional(tmp_path) -> None:
+    import numpy as np
+
+    from app.services.analysis_service import AnalysisService
+
+    service = AnalysisService(filler_model_dir=tmp_path / "missing")
+    assert service._filler_events(np.zeros(16000, np.float32)) is None  # falls back to the transcript count
+    (tmp_path / "broken").mkdir()
+    (tmp_path / "broken" / "model.safetensors").write_bytes(b"not a model")
+    assert AnalysisService(filler_model_dir=tmp_path / "broken")._filler_events(np.zeros(16000, np.float32)) is None

@@ -40,6 +40,9 @@ class Settings(BaseSettings):
             REPO_ROOT / "models" / "checkpoints" / "nli-deberta-v3-base",
         ) if (p / "model.safetensors").is_file() or p.name == "nli-deberta-v3-base"
     )
+    # Hesitation sounds ("uh", "um") from the audio: WavLM fine-tuned on PodcastFillers
+    # (model-training/fillers). Optional: without it, fillers are counted from the transcript.
+    filler_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "filler-wavlm"
     face_landmarker_path: Path = REPO_ROOT / "models" / "checkpoints" / "mediapipe" / "face_landmarker.task"
     # Kept under Starlette's 1 MB in-memory spool limit, so uploaded frames never touch the disk.
     max_frame_upload_kb: int = 1000

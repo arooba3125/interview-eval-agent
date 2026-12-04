@@ -55,6 +55,7 @@ class AnalysisService:
         gaze_eth_model_dir: str | Path | None = None,
         answer_encoder_dir: str | Path | None = None,
         answer_nli_dir: str | Path | None = None,
+        filler_model_dir: str | Path | None = None,
     ) -> None:
         self.text_emotion_model_dir = Path(text_emotion_model_dir or settings.text_emotion_model_dir)
         self.speech_model_dir = Path(speech_model_dir or settings.speech_model_dir)
@@ -63,6 +64,7 @@ class AnalysisService:
         self.gaze_eth_model_dir = Path(gaze_eth_model_dir or settings.gaze_eth_model_dir)
         self.answer_encoder_dir = Path(answer_encoder_dir or settings.answer_encoder_dir)
         self.answer_nli_dir = Path(answer_nli_dir or settings.answer_nli_dir)
+        self.filler_model_dir = Path(filler_model_dir or settings.filler_model_dir)
 
     def estimate_gaze(self, frames: list[bytes]) -> GazeResult:
         """Approximate gaze direction from 1-5 camera frames, processed in memory on this machine."""
@@ -98,7 +100,7 @@ class AnalysisService:
         except speech_to_text.ModelLoadError as exc:
             raise SpeechToTextUnavailableError(str(exc)) from exc
         try:
-            delivery = vocal_analysis.measure_delivery(audio, transcript)
+            delivery = vocal_analysis.measure_delivery(audio, transcript, self._filler_events(audio))
         except Exception:  # noqa: BLE001 - never invent values: report "could not calculate"
             logger.exception("Delivery measurement failed")
             note = "Could not calculate: the measurement failed for this recording."
@@ -107,6 +109,19 @@ class AnalysisService:
                          for s in ("speaking_pace", "long_pauses", "filler_words", "volume")]
             )
         return transcript, delivery
+
+    def _filler_events(self, audio) -> list | None:
+        """'uh' / 'um' detected in the audio when the filler model is installed; None otherwise (the
+        delivery measurement then counts them from the transcript)."""
+        if not (self.filler_model_dir / "model.safetensors").is_file():
+            return None
+        try:
+            from ie_models.vocal_analysis import fillers
+
+            return fillers.detect_fillers(audio, self.filler_model_dir)
+        except Exception:  # noqa: BLE001 - fall back to the transcript count rather than fail the answer
+            logger.exception("Filler detection failed; counting fillers from the transcript instead")
+            return None
 
     def score_answer(self, question: str, transcript: str) -> AnswerScore:
         """Relevance, key-point coverage, possible conflicts and suggestions for one answer."""

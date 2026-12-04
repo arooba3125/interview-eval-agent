@@ -142,4 +142,10 @@ model-training	ext\.venv\Scripts\python model-trainingnswer-scoring\check_finet
 It checks that a CPU run reproduces the Colab results on the unseen-answers split, and prints the
 zero-shot and fine-tuned scores side by side for sample interview answers. To use the model, set
 `ANSWER_NLI_DIR=../models/checkpoints/nli-deberta-v3-base-scientsbank` in `backend/.env`. Its
-thresholds come from `answer_calibration.json` in the model folder.
+thresholds come from `answer_calibration.json` in the model folder. The backend now picks the
+fine-tuned folder automatically when it exists.
+
+The script also sets the model's entailment threshold for interview answers. It uses the lowest
+value at which the model gives no more false credit on the interview rubrics than the zero-shot
+model. In this run that was 0.6. Results: docs/MODELS.md, `results/nli-scientsbank_results.json`
+and `results/nli-scientsbank_check.json`.

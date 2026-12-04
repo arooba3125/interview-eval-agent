@@ -115,19 +115,19 @@ The two gaze models take about 60 MB (download commands in the main README). No 
 
 ## Answer scoring (answer_scoring)
 
-Compares what was said with reference key points for the question, using two pretrained
-Transformers on the CPU (no training):
+Compares what was said with reference key points for the question, using two Transformers on
+the CPU: a pretrained sentence encoder and an NLI cross-encoder fine-tuned on SciEntsBank:
 
 | Model | Role |
 |---|---|
 | `BAAI/bge-base-en-v1.5` (bi-encoder, 110M parameters) | Question-answer relevance (cosine similarity of [CLS] embeddings) and retrieval of the answer passages most related to each key point |
-| `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (NLI cross-encoder, 184M) | For each key point and its three best passages: P(entailment), P(neutral), P(contradiction) |
+| `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` fine-tuned on SciEntsBank (NLI cross-encoder, 184M; folder `nli-deberta-v3-base-scientsbank`) | For each key point and its three best passages: P(entailment), P(neutral), P(contradiction) |
 
 Pipeline: the transcript is split into sentences and two-sentence passages; each key point
 (`answer_scoring/rubrics.json`, 28 questions, core and deeper points, plus STAR parts for
 behavioural questions) is matched to its most similar passages, then checked with NLI.
 
-- **Covered**: P(entailment) >= 0.45. **Possible conflict**: not covered and P(contradiction) >= 0.55
+- **Covered**: P(entailment) >= 0.6 with the fine-tuned model (0.45 with the zero-shot one). **Possible conflict**: not covered and P(contradiction) >= 0.55
   in both directions (passage -> point and point -> passage).
 - **Relevance**: cosine(question, answer) >= 0.55, or at least half of the core points covered.
 - **Completeness** = core points covered; **depth** = deeper points covered; **knowledge level**
@@ -159,10 +159,8 @@ split (4,969 answers); each test split is used once. Task: correct / contradicto
 - The app uses a stricter entailment threshold (0.45 instead of 0.15) so that a point marked as
   covered is usually right: precision for "correct" is 0.75–0.84 instead of 0.64–0.72, for about
   0.02 lower macro F1.
-- These are **zero-shot** results: neither model was trained on this task. A fine-tuned version
-  of the NLI cross-encoder can be trained on Colab with
-  `model-training/answer-scoring/finetune_nli_scientsbank.ipynb` (see docs/TRAINING.md). It has
-  not been trained yet; the app uses the zero-shot model.
+- These are **zero-shot** results: neither model was trained on this task. The app now uses the
+  fine-tuned NLI model below; the zero-shot model is the fallback when it is not installed.
 - Dynamic int8 quantisation of the NLI model was tested and rejected: macro F1 fell from 0.52 to
   0.23 for only about 20% less time.
 - Relevance: SciEntsBank's "irrelevant" answers are on the question's topic but miss the point
@@ -170,9 +168,38 @@ split (4,969 answers); each test split is used once. Task: correct / contradicto
   0.55 every reference answer is on topic for its own question and 97.5% are off topic for the
   other 27 questions.
 
+### Fine-tuned NLI model
+
+`model-training/answer-scoring/finetune_nli_scientsbank.ipynb` (Colab, T4) fine-tunes the NLI
+cross-encoder on SciEntsBank (method in docs/TRAINING.md). Validation is all answers to 20 of the
+135 training questions, held out. Three seeds were trained and seed 42 was kept (best on
+validation); the spread across seeds is ±0.003–0.011 macro F1. The zero-shot model was re-scored in
+the same run, with thresholds fitted on the same validation split.
+
+| Test split | Majority class | Zero-shot | Fine-tuned (validation threshold 0.45) | **Fine-tuned, app threshold 0.6** |
+|---|---|---|---|---|
+| Unseen answers, macro F1 | 0.210 | 0.483 | 0.745 | **0.733** |
+| Unseen questions, macro F1 | 0.223 | 0.568 | 0.694 | **0.705** |
+| Unseen domains, macro F1 | 0.219 | 0.592 | 0.694 | **0.682** |
+| Accuracy, correct vs not | — | 65.0–72.6% | 76.5–80.7% | **75.6–79.3%** |
+| Precision for "correct" | — | — | 0.73–0.81 | **0.76–0.84** |
+
+- **General NLI kept**: MNLI accuracy on 2,000 validation pairs is 89.4%, against 90.0% before.
+- **Contradiction precision** rose to 0.68–0.85 (zero-shot: 0.42–0.66).
+- **Interview threshold**: the model was trained on school science and is more lenient on short
+  interview key points. `check_finetuned.py` measures false credit: each rubric point is checked
+  against the question's other points, which are on topic but don't state it (199 points). The app
+  uses the lowest threshold at which the fine-tuned model gives no more false credit than the
+  zero-shot model did: 0.6 (11.6% against 13.6%). This threshold is stored in the model's
+  `answer_calibration.json`. The test splits were looked at while this rule was developed, so the
+  0.6 column is slightly optimistic.
+- **Reproduction**: a CPU run gives the same unseen-answers macro F1 as Colab (0.7454); P(entailment)
+  differs by at most 0.002.
+- **Speed**: about 6 s per answer once loaded, the same as before.
+
 Limits: key points are one reference view of a good answer, so correct points phrased very
 differently, or a valid different approach, can be missed. Conflict detection is the least
-reliable part (contradiction precision 0.42–0.66 on SciEntsBank), so the app says "double-check"
+reliable part (contradiction precision 0.68–0.85 on SciEntsBank with the fine-tuned model), so the app says "double-check"
 rather than "wrong".
 
 ## Text emotion (text_emotion, experimental)
@@ -193,7 +220,8 @@ interview answers may differ.
 | Face landmarker `face_landmarker.task` (3.6 MB) | Google MediaPipe | Apache 2.0 |
 | Sentence encoder `bge-base-en-v1.5` (439 MB) | [BAAI](https://huggingface.co/BAAI/bge-base-en-v1.5) | MIT |
 | NLI cross-encoder (380 MB) | [MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli](https://huggingface.co/MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli) | MIT |
-| SciEntsBank (evaluation only) | [nkazi/SciEntsBank](https://huggingface.co/datasets/nkazi/SciEntsBank), SemEval-2013 Task 7 | CC BY 4.0 |
+| SciEntsBank (fine-tuning and evaluation) | [nkazi/SciEntsBank](https://huggingface.co/datasets/nkazi/SciEntsBank), SemEval-2013 Task 7 | CC BY 4.0 (attribution) |
+| MNLI (4,000 training pairs mixed into fine-tuning) | [nyu-mll/multi_nli](https://huggingface.co/datasets/nyu-mll/multi_nli) | Mostly OANC / CC BY-SA 3.0; see the dataset card |
 | Speech model (Whisper small.en) | OpenAI Whisper via Systran/faster-whisper | MIT |
 
 **Non-commercial restriction.** MPIIGaze and MPIIFaceGaze are distributed by the Max Planck

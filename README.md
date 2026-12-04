@@ -37,6 +37,8 @@ curl.exe -L -o checkpoints\mediapipe\face_landmarker.task https://storage.google
 
 The text emotion model is trained by this project rather than downloaded. To enable it, train it with the notebooks in `model-training/text/` (see [docs/TRAINING.md](docs/TRAINING.md)) or copy an existing `model-training/text/outputs/` folder. Without it, the app runs normally and shows that this analysis is unavailable.
 
+The answer-scoring NLI model fine-tuned on SciEntsBank is also trained by this project (Colab notebook in `model-training/answer-scoring/`, see [docs/TRAINING.md](docs/TRAINING.md)). `check_finetuned.py` installs it to `models/checkpoints/nli-deberta-v3-base-scientsbank`, and the backend uses it when that folder exists. Without it, the backend uses the zero-shot NLI model downloaded above.
+
 ## 3. Frontend
 
 ```powershell

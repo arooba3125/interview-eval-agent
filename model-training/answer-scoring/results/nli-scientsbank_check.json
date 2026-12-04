@@ -5,6 +5,42 @@
     "max_entailment_diff": 0.0016,
     "ok": true
   },
+  "interview_threshold": {
+    "zero_shot_rate": 0.1357,
+    "zero_shot_threshold": 0.45,
+    "points": 199,
+    "fine_tuned_rates": {
+      "0.45": 0.196,
+      "0.5": 0.1759,
+      "0.55": 0.1508,
+      "0.6": 0.1156,
+      "0.65": 0.1156,
+      "0.7": 0.0905,
+      "0.75": 0.0804,
+      "0.8": 0.0653,
+      "0.85": 0.0503,
+      "0.9": 0.0402,
+      "0.95": 0.0201
+    },
+    "entailment_threshold": 0.6,
+    "scientsbank_test": {
+      "test_unseen_answers": {
+        "macro_f1_3way": 0.7325,
+        "accuracy_2way": 0.7926,
+        "correct_precision": 0.8418
+      },
+      "test_unseen_questions": {
+        "macro_f1_3way": 0.7053,
+        "accuracy_2way": 0.7926,
+        "correct_precision": 0.7899
+      },
+      "test_unseen_domains": {
+        "macro_f1_3way": 0.6822,
+        "accuracy_2way": 0.756,
+        "correct_precision": 0.7617
+      }
+    }
+  },
   "interview_samples": [
     {
       "question": "Explain database indexing and when an index can hurt performance.",
@@ -26,17 +62,16 @@
       "fine-tuned": {
         "on_topic": true,
         "completeness": 1.0,
-        "depth": 0.5,
+        "depth": 0.25,
         "conflicts": 0,
-        "knowledge_level": "advanced",
+        "knowledge_level": "intermediate",
         "star": null,
         "covered": [
           "An index is a data structure that lets the database find rows without scanning the whole table.",
           "Indexes are often implemented as B-trees.",
           "Indexes speed up reads and queries that filter or sort on the indexed columns.",
           "Indexes slow down writes because every insert, update and delete must update the index.",
-          "Indexes use extra storage space.",
-          "In a composite index the column order matters."
+          "Indexes use extra storage space."
         ]
       }
     },

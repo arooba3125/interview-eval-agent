@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # Hesitation sounds ("uh", "um") from the audio: WavLM fine-tuned on PodcastFillers
     # (model-training/fillers). Optional: without it, fillers are counted from the transcript.
     filler_model_dir: Path = REPO_ROOT / "models" / "checkpoints" / "filler-wavlm"
+    # Load the analysis models in the background when the server starts, so the first answer is not
+    # slowed by loading them (about 1 to 3 minutes on a laptop CPU).
+    warm_up_models: bool = True
     face_landmarker_path: Path = REPO_ROOT / "models" / "checkpoints" / "mediapipe" / "face_landmarker.task"
     # Kept under Starlette's 1 MB in-memory spool limit, so uploaded frames never touch the disk.
     max_frame_upload_kb: int = 1000

@@ -20,6 +20,9 @@ record answer (webm)   ── POST /analysis/transcribe ──►  speech_to_tex
 camera frames (opt-in) ── POST /analysis/gaze       ──►  visual_analysis  → approximate gaze direction
 submitted transcript   ── POST /analysis/answer-score ─► answer_scoring   → relevance, key points, conflicts, suggestions
 submitted transcript   ── POST /analysis/text-emotion ─► text_emotion     → emotions in the wording (experimental)
+record answer (webm)   ── POST /analysis/answers    ──►  background queue: transcribe → score → text emotion
+                       ◄─ GET /analysis/answers/{id} ──  (polled every 1.5 s; results shown in the final report)
+CV / job description   ── POST /analysis/question-match ► answer_scoring.question_matcher → questions ranked by fit
 ```
 
 Sessions, questions and history run in the browser by default (`frontend/src/services/local/`, stored in `localStorage`). Recordings and camera frames are processed in memory and never stored.
@@ -62,6 +65,9 @@ Routes: `/` → `/setup` → `/setup/devices` → `/interview/:id` → `/intervi
 | `POST /api/v1/analysis/gaze` | 1–5 multipart `frames` (JPEG/PNG) | `direction` (`toward_screen`, `left`, `right`, `up`, `down` or `null`), heuristic `confidence`, per-frame results | 422 invalid, 413 too large, 503 model missing |
 | `POST /api/v1/analysis/answer-score` | `{"question": "...", "transcript": "..."}` | `relevance`, `on_topic`, `completeness`, `depth`, `correctness`, `knowledge_level`, per-key-point results with evidence, STAR parts (behavioural), `suggestions` | 422 empty, 503 models missing |
 | `POST /api/v1/analysis/text-emotion` | `{"transcript": "..."}` | `detected_labels`, `scores` for 28 labels, per-label `thresholds` | 422 empty, 503 model missing |
+| `POST /api/v1/analysis/answers` | multipart `audio` and `question` | 202 with `job_id`, `status` (`queued`), `answers_ahead`. One worker analyses answers in order; the recording is dropped after transcription | 422 empty, 413 too large |
+| `GET /api/v1/analysis/answers/{job_id}` | | `status` (`queued`, `processing`, `done`, `error`), current `step`, then `transcription`, `answer_score`, `text_emotion` and per-step `errors`. Kept in memory for 6 h | 404 unknown or forgotten after a restart |
+| `POST /api/v1/analysis/question-match` | `{"profile": "CV or job description", "questions": [{"id", "text", "topic"}]}` | `matches` sorted by `similarity`, each with the best-matching profile line as `evidence` (empty when no line matches clearly). The profile is not stored or logged | 422 too short or no usable text, 503 model missing |
 
 Every analysis response states that it was processed locally. Gaze responses also confirm that frames were not stored and include the dataset licence notice.
 
@@ -76,3 +82,4 @@ Every analysis response states that it was processed locally. Gaze responses als
 | `FILLER_MODEL_DIR` | `models/checkpoints/filler-wavlm` (optional: without it, fillers are counted from the transcript) |
 | `FACE_LANDMARKER_PATH` | `models/checkpoints/mediapipe/face_landmarker.task` |
 | `MAX_AUDIO_UPLOAD_MB`, `MAX_FRAME_UPLOAD_KB` | 50, 1000 |
+| `WARM_UP_MODELS` | `true`: load the speech, scoring and text emotion models at start-up so the first answer is not slow |

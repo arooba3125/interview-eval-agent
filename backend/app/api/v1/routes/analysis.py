@@ -1,14 +1,17 @@
 """Controller: speech-to-text, delivery, answer scoring, gaze and experimental text emotion analysis."""
-from fastapi import APIRouter, File, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 from app.core.config import settings
+from app.schemas.answer_job import AnswerJobResponse
 from app.schemas.answer_score import AnswerScoreRequest, AnswerScoreResponse
 from app.schemas.text_emotion import TextEmotionRequest, TextEmotionResponse
 from app.schemas.gaze import GazeResponse
+from app.schemas.question_match import QuestionMatchOut, QuestionMatchRequest, QuestionMatchResponse
 from app.schemas.transcription import TranscriptionResponse
 from app.services.analysis_service import (
     AnalysisService,
     AnswerScoringUnavailableError,
+    EmptyProfileError,
     EmptyTranscriptError,
     GazeUnavailableError,
     InvalidAudioError,
@@ -16,9 +19,49 @@ from app.services.analysis_service import (
     SpeechToTextUnavailableError,
     TextEmotionUnavailableError,
 )
+from app.services.answer_jobs import AnswerJobQueue
 
 router = APIRouter()
 service = AnalysisService()
+jobs = AnswerJobQueue(service)
+
+
+def _read_audio(audio: UploadFile) -> bytes:
+    limit = settings.max_audio_upload_mb * 1024 * 1024
+    data = audio.file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(status_code=413, detail=f"The recording is larger than {settings.max_audio_upload_mb} MB.")
+    if not data:
+        raise HTTPException(status_code=422, detail="The recording is empty. Record the answer again.")
+    return data
+
+
+@router.post(
+    "/answers",
+    response_model=AnswerJobResponse,
+    status_code=202,
+    summary="Queue a recorded answer for analysis in the background (transcript, delivery, answer score, text emotion)",
+    responses={413: {"description": "Recording is larger than the upload limit"}, 422: {"description": "Empty recording"}},
+)
+def submit_answer(
+    audio: UploadFile = File(..., description="The recording (webm, mp4, ogg or wav)"),
+    question: str = Form(..., min_length=1, max_length=1000, description="The question text, for answer scoring"),
+) -> AnswerJobResponse:
+    job = jobs.submit(_read_audio(audio), question)
+    return AnswerJobResponse.from_job(job, ahead=jobs.get(job.id)[1])
+
+
+@router.get(
+    "/answers/{job_id}",
+    response_model=AnswerJobResponse,
+    summary="Progress and results of a queued answer",
+    responses={404: {"description": "Unknown job (or forgotten after a server restart)"}},
+)
+def get_answer(job_id: str) -> AnswerJobResponse:
+    found = jobs.get(job_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="This answer's analysis is no longer available. The server may have been restarted.")
+    return AnswerJobResponse.from_job(*found)
 
 
 @router.post(
@@ -114,3 +157,22 @@ def score_answer(payload: AnswerScoreRequest) -> AnswerScoreResponse:
     except AnswerScoringUnavailableError as exc:
         raise HTTPException(status_code=503, detail=f"Answer scoring unavailable: {exc}") from exc
     return AnswerScoreResponse.from_result(result)
+
+
+@router.post(
+    "/question-match",
+    response_model=QuestionMatchResponse,
+    summary="Rank practice questions by how well they fit a CV or job description",
+    responses={422: {"description": "No usable text"}, 503: {"description": "Embedding model unavailable"}},
+)
+def match_questions(payload: QuestionMatchRequest) -> QuestionMatchResponse:
+    # The profile text is used in memory only: it is not stored or logged.
+    try:
+        matches = service.match_questions(payload.profile, [(q.id, q.text, q.topic) for q in payload.questions])
+    except EmptyProfileError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except AnswerScoringUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=f"Question matching unavailable: {exc}") from exc
+    return QuestionMatchResponse(
+        matches=[QuestionMatchOut(id=m.id, similarity=m.similarity, evidence=m.evidence) for m in matches]
+    )

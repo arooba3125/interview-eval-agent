@@ -8,20 +8,22 @@ import QuestionCard from "../components/QuestionCard";
 import QuestionProgress from "../components/QuestionProgress";
 import CameraPreview from "../components/CameraPreview";
 import RecordingControls from "../components/RecordingControls";
-import FeedbackPanel from "../components/FeedbackPanel";
+import AnalysisQueue from "../components/AnalysisQueue";
 import StatusMessage from "../components/StatusMessage";
 import StepIndicator from "../components/StepIndicator";
 import PermissionHelp from "../components/PermissionHelp";
-import TranscriptInput from "../components/TranscriptInput";
 import GazeObservation from "../components/GazeObservation";
 import { useGazeObservation } from "../../viewmodels/useGazeObservation";
+import { useAnswerJobs } from "../../viewmodels/useAnswerJobs";
 
-// Step 3: show a question, record, analyse, show feedback, continue.
+// Step 3: show a question, record, submit, next question. Answers are analysed in the background
+// and every result is shown in the report at the end.
 export default function InterviewPage() {
   const { sessionId = "" } = useParams();
   const headingRef = usePageTitle("Interview");
   const navigate = useNavigate();
   const vm = useInterviewSession(sessionId);
+  const analysis = useAnswerJobs(sessionId);
   const cameraOn = vm.record?.camera_enabled ?? false;
   const media = useMediaRecorder({ video: cameraOn, maxSeconds: MAX_ANSWER_SECONDS });
   // Approximate gaze observation: only with the camera on AND the candidate's opt-in to camera cues.
@@ -33,21 +35,15 @@ export default function InterviewPage() {
     recording: media.status === "recording",
   });
   const [confirmEnd, setConfirmEnd] = useState(false);
-  const feedbackHeading = useRef<HTMLHeadingElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
 
   // Open the mic/camera once so the preview is live before recording.
   useEffect(() => {
     if (vm.record) void media.open();
   }, [vm.record]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Each new take is transcribed (reusing the recording); discarding it clears the transcript.
   useEffect(() => {
-    if (media.recording) vm.transcribeTake(media.recording.blob);
-    else vm.clearTake();
-  }, [media.recording]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (vm.phase === "feedback") feedbackHeading.current?.focus();
+    if (vm.phase === "answering" && vm.justSaved) questionRef.current?.focus();
     if (vm.phase === "done") {
       media.release();
       navigate(`/interview/${sessionId}/summary`, { replace: true });
@@ -77,13 +73,10 @@ export default function InterviewPage() {
 
   const s = vm.record.session;
 
-  function submit() {
-    if (media.recording) void vm.submit(media.recording.blob, media.recording.durationS);
-  }
-
-  function next() {
-    media.discard();
-    void vm.loadNext();
+  async function submit() {
+    if (!media.recording) return;
+    const saved = await vm.submit(media.recording.blob, media.recording.durationS);
+    if (saved) media.discard(); // ready for the next question
   }
 
   function endInterview() {
@@ -92,7 +85,7 @@ export default function InterviewPage() {
     navigate(`/interview/${sessionId}/summary`);
   }
 
-  const showQuestion = vm.question && (vm.phase === "answering" || vm.phase === "saving" || vm.phase === "feedback");
+  const showQuestion = vm.question && (vm.phase === "answering" || vm.phase === "saving");
 
   return (
     <div className="stack-lg">
@@ -105,7 +98,9 @@ export default function InterviewPage() {
           <p className="muted small">
             {labelFor(EXPERIENCE_LEVELS, s.experience_level)} · {labelFor(INTERVIEW_TYPES, s.interview_type)} ·{" "}
             {cameraOn ? "Camera and microphone" : "Microphone only"}
+            {s.question_source === "profile" && " · Questions matched to your text"}
           </p>
+          {s.question_note && <p className="source-note">{s.question_note}</p>}
         </div>
         {vm.question && <QuestionProgress current={vm.question.index} total={vm.question.total} answered={vm.answeredCount} />}
         <div className="room-head__end">
@@ -151,7 +146,15 @@ export default function InterviewPage() {
       {showQuestion && vm.question && (
         <div className="room">
           <div className="room__main stack-lg">
-            <QuestionCard question={vm.question} />
+            {vm.justSaved && vm.phase === "answering" && (
+              <p className="saved-note" role="status">
+                <span className="saved-note__icon" aria-hidden="true">✓</span>
+                Answer {vm.justSaved} saved. It is being analysed in the background; all results are in your report at the end.
+              </p>
+            )}
+            <div ref={questionRef} tabIndex={-1} className="focus-target">
+              <QuestionCard question={vm.question} />
+            </div>
 
             {vm.phase === "answering" && (
               <>
@@ -176,27 +179,20 @@ export default function InterviewPage() {
                     maxSeconds={MAX_ANSWER_SECONDS}
                     recording={media.recording}
                     hasVideo={cameraOn}
-                    submitBusyLabel={vm.transcription.status === "loading" ? "Transcribing…" : undefined}
+                    submitLabel={vm.isLastQuestion ? "Submit and finish" : "Submit and next question"}
                     onRecord={() => void media.start()}
                     onStop={media.stop}
                     onDiscard={media.discard}
-                    onSubmit={submit}
+                    onSubmit={() => void submit()}
                   />
                 )}
-                <TranscriptInput
-                  value={vm.transcriptDraft}
-                  onChange={vm.setTranscriptDraft}
-                  transcription={vm.transcription}
-                  hasRecording={!!media.recording}
-                  onRetry={vm.transcription.retry}
-                />
                 {vm.submitError && (
                   <StatusMessage
                     variant="error"
-                    title="Your answer could not be analysed"
+                    title="Your answer could not be saved"
                     actions={
                       media.recording && (
-                        <button type="button" className="btn btn--primary" onClick={submit}>
+                        <button type="button" className="btn btn--primary" onClick={() => void submit()}>
                           Retry submission
                         </button>
                       )
@@ -210,32 +206,6 @@ export default function InterviewPage() {
 
             {vm.phase === "saving" && <StatusMessage variant="loading" title="Saving your answer…" />}
 
-            {vm.phase === "feedback" && (
-              <section className="card stack-lg" aria-labelledby="feedback-heading">
-                <h2 id="feedback-heading" ref={feedbackHeading} tabIndex={-1}>
-                  Feedback on question {vm.question.index}
-                </h2>
-                <FeedbackPanel
-                  transcript={vm.transcriptDraft.trim()}
-                  measuredDelivery={
-                    vm.transcription.status === "success" ? (vm.transcription.result?.delivery ?? null) : null
-                  }
-                  textEmotion={{ state: vm.textEmotion, onRetry: vm.textEmotion.retry }}
-                  answerScore={{ state: vm.answerScore, onRetry: vm.answerScore.retry }}
-                />
-                <div className="btn-row">
-                  {vm.isLastQuestion ? (
-                    <button type="button" className="btn btn--primary btn--lg" onClick={next}>
-                      See your interview report
-                    </button>
-                  ) : (
-                    <button type="button" className="btn btn--primary btn--lg" onClick={next}>
-                      Next question
-                    </button>
-                  )}
-                </div>
-              </section>
-            )}
           </div>
 
           <aside className="room__side stack-md" aria-label="Your camera and microphone">
@@ -261,6 +231,7 @@ export default function InterviewPage() {
                 )}
               </div>
             )}
+            <AnalysisQueue results={analysis.results} jobFor={analysis.jobFor} />
           </aside>
         </div>
       )}

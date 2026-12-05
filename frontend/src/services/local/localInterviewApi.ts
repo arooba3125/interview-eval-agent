@@ -4,7 +4,9 @@
 
 import type { InterviewApi } from "../interviewApi";
 import type { Question, Session } from "../../domain/types";
-import { pickQuestions, type PracticeQuestion } from "./questionBank";
+import { historyStore } from "../historyStore";
+import { matchQuestions } from "../questionMatchApi";
+import { candidateQuestions, pickQuestions, type PickOptions, type PracticeQuestion } from "./questionBank";
 
 interface LocalSessionState {
   session: Session;
@@ -39,7 +41,16 @@ function getState(sessionId: string): LocalSessionState {
 
 function toQuestion(sessionId: string, state: LocalSessionState, i: number): Question {
   const q = state.questions[i];
-  return { id: `${sessionId}-q${i + 1}`, text: q.text, topic: q.topic, index: i + 1, total: state.questions.length };
+  return { id: `${sessionId}-q${i + 1}`, text: q.text, topic: q.topic, index: i + 1, total: state.questions.length, reason: q.reason };
+}
+
+/** How many times each question was asked in the sessions saved in this browser. */
+function askedBefore(): Map<string, number> {
+  const asked = new Map<string, number>();
+  for (const record of historyStore.list()) {
+    for (const r of record.results) asked.set(r.question.text, (asked.get(r.question.text) ?? 0) + 1);
+  }
+  return asked;
 }
 
 export const localInterviewApi: InterviewApi = {
@@ -47,14 +58,30 @@ export const localInterviewApi: InterviewApi = {
 
   async createSession(body) {
     const id = crypto.randomUUID?.() ?? `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const opts: PickOptions = { asked: askedBefore() };
+    const profile = body.profile_text?.trim();
+    let note: string | undefined;
+    if (profile) {
+      try {
+        opts.matches = await matchQuestions(profile, candidateQuestions(body.job_role, true));
+      } catch (e) {
+        // Still start the interview, with questions from the role's set, and say why.
+        note = `Your CV or job description could not be used, so the questions come from the ${body.job_role} set. ${
+          e instanceof Error ? e.message : ""}`.trim();
+      }
+    }
+    // The profile text itself is not kept: only the chosen questions and the matching line for each.
     const session: Session = {
       id,
       job_role: body.job_role,
       experience_level: body.experience_level,
       interview_type: body.interview_type,
       consent_video_analysis: body.consent_video_analysis,
+      question_source: opts.matches ? "profile" : "bank",
+      question_note: note,
     };
-    save({ ...load(), [id]: { session, questions: pickQuestions(body.job_role, body.interview_type), answered: 0 } });
+    const questions = pickQuestions(body.job_role, body.interview_type, opts);
+    save({ ...load(), [id]: { session, questions, answered: 0 } });
     return session;
   },
 

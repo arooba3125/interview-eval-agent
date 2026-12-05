@@ -16,6 +16,8 @@ interface Props {
   disabled?: boolean;
   /** Shown on the submit button and disables it, e.g. while the take is being transcribed. */
   submitBusyLabel?: string;
+  /** Text of the submit button (default "Submit answer"). */
+  submitLabel?: string;
   onRecord: () => void;
   onStop: () => void;
   onDiscard: () => void;
@@ -85,7 +87,7 @@ export default function RecordingControls(p: Props) {
               onClick={p.onSubmit}
               disabled={p.disabled || !!p.submitBusyLabel}
             >
-              {p.submitBusyLabel ?? "Submit answer"}
+              {p.submitBusyLabel ?? p.submitLabel ?? "Submit answer"}
             </button>
           </div>
         </div>

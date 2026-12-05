@@ -246,7 +246,7 @@ export default function DeviceCheckPage() {
           Back
         </Link>
         <button type="button" className="btn btn--primary btn--lg" onClick={onStart} disabled={vm.starting}>
-          {vm.starting ? "Starting…" : "Start interview"}
+          {vm.starting ? (config.profile_text ? "Choosing your questions…" : "Starting…") : "Start interview"}
         </button>
       </div>
     </div>

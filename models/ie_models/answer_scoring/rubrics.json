@@ -396,6 +396,546 @@
         "The work had a concrete, measurable result.",
         "The speaker overcame a challenge during the work."
       ]
+    },
+    "What is the difference between a process and a thread, and when would you use each?": {
+      "kind": "technical",
+      "core": [
+        "A process has its own memory space, while threads share the memory of their process.",
+        "Threads are cheaper to create and switch between than processes.",
+        "Shared memory between threads needs synchronisation such as locks to avoid race conditions.",
+        "Processes give stronger isolation, so a crash in one does not affect the others."
+      ],
+      "advanced": [
+        "In Python the global interpreter lock limits CPU-bound threads, so processes are used for CPU-bound work.",
+        "Threads or async code suit I/O-bound work such as network calls.",
+        "Deadlocks can happen when threads wait on each other's locks."
+      ]
+    },
+    "How do you use Git branches and code review in a team?": {
+      "kind": "technical",
+      "core": [
+        "Each feature or fix is developed on its own branch.",
+        "Changes are merged into the main branch through a pull request.",
+        "Another developer reviews the code before it is merged.",
+        "Automated tests run on the pull request before merging."
+      ],
+      "advanced": [
+        "Small, focused pull requests are easier to review.",
+        "Merge conflicts are resolved by rebasing or merging the main branch into the feature branch.",
+        "Protected branches stop changes from being pushed to main without review."
+      ]
+    },
+    "Explain the SOLID principles and give an example of one you have applied.": {
+      "kind": "technical",
+      "core": [
+        "SOLID is a set of five object-oriented design principles.",
+        "The single responsibility principle says a class should have one reason to change.",
+        "The open-closed principle says code should be open for extension but closed for modification.",
+        "The dependency inversion principle says code should depend on abstractions, not concrete classes."
+      ],
+      "advanced": [
+        "The Liskov substitution principle says a subclass must be usable wherever its parent class is expected.",
+        "The interface segregation principle prefers small, specific interfaces to one large interface.",
+        "The speaker gives a concrete example of applying a principle in their own code."
+      ]
+    },
+    "How do you analyse the time and space complexity of an algorithm?": {
+      "kind": "technical",
+      "core": [
+        "Big O notation describes how running time or memory grows with the input size.",
+        "Nested loops over the input usually give quadratic time.",
+        "Space complexity counts the extra memory the algorithm uses.",
+        "The worst case is usually analysed."
+      ],
+      "advanced": [
+        "Binary search runs in logarithmic time because it halves the search space each step.",
+        "Recursion uses stack space for each call.",
+        "Average-case and amortised complexity can differ from the worst case."
+      ]
+    },
+    "What does a CI/CD pipeline do, and what would you put in one?": {
+      "kind": "technical",
+      "core": [
+        "Continuous integration builds the code and runs the tests on every change.",
+        "Continuous delivery or deployment releases tested changes automatically.",
+        "The pipeline stops a change that fails a test from being released."
+      ],
+      "advanced": [
+        "Docker images make the build the same in every environment.",
+        "Linting, security scans or code coverage checks are also run in the pipeline.",
+        "Staged rollouts or a quick rollback limit the damage of a bad release."
+      ]
+    },
+    "How do you protect a web application against common security attacks?": {
+      "kind": "technical",
+      "core": [
+        "User input is validated and never trusted.",
+        "Parameterised queries prevent SQL injection.",
+        "Output is escaped to prevent cross-site scripting.",
+        "Passwords are stored as salted hashes, not in plain text."
+      ],
+      "advanced": [
+        "Cross-site request forgery is prevented with tokens or same-site cookies.",
+        "HTTPS protects data in transit.",
+        "Users and services get only the permissions they need."
+      ]
+    },
+    "Explain the JavaScript event loop and how asynchronous code runs.": {
+      "kind": "technical",
+      "core": [
+        "JavaScript runs on a single thread with a call stack.",
+        "Asynchronous callbacks wait in a queue until the call stack is empty.",
+        "The event loop moves queued callbacks onto the call stack.",
+        "Promises and async/await are used to write asynchronous code."
+      ],
+      "advanced": [
+        "Promise callbacks are microtasks, which run before timer callbacks or other macrotasks.",
+        "Long-running synchronous code blocks the page from responding.",
+        "Web workers can run heavy work off the main thread."
+      ]
+    },
+    "How do you build a responsive layout that works on phones and desktops?": {
+      "kind": "technical",
+      "core": [
+        "Media queries change the layout at different screen widths.",
+        "Flexbox or CSS grid are used for the layout.",
+        "Relative units such as percentages, rem or fr are used instead of fixed pixel widths.",
+        "The viewport meta tag is set for mobile browsers."
+      ],
+      "advanced": [
+        "A mobile-first approach starts with the small-screen layout and adds rules for larger screens.",
+        "Images are made responsive with srcset or max-width.",
+        "The layout is tested on real devices or in device emulation."
+      ]
+    },
+    "What benefits does TypeScript bring to a frontend codebase?": {
+      "kind": "technical",
+      "core": [
+        "TypeScript adds static types to JavaScript.",
+        "Type errors are caught at compile time before the code runs.",
+        "Types improve editor autocompletion and make refactoring safer."
+      ],
+      "advanced": [
+        "Union types and type narrowing model data that can take different shapes.",
+        "Generics let functions and components work with many types safely.",
+        "Strict mode catches null and undefined errors."
+      ]
+    },
+    "How do you test a React component?": {
+      "kind": "technical",
+      "core": [
+        "Components are tested by rendering them and checking what the user sees.",
+        "A library such as React Testing Library or Jest is used.",
+        "User interactions such as clicks and typing are simulated in tests.",
+        "Network calls are mocked in component tests."
+      ],
+      "advanced": [
+        "Tests query elements by role or label rather than implementation details.",
+        "End-to-end tests with a tool such as Cypress or Playwright check whole user flows.",
+        "Snapshot tests are used sparingly because they break on harmless changes."
+      ]
+    },
+    "What happens in the browser between typing a URL and seeing the page?": {
+      "kind": "technical",
+      "core": [
+        "The browser looks up the domain's IP address with DNS.",
+        "The browser opens a connection to the server and sends an HTTP request.",
+        "The browser parses the HTML into the DOM and the CSS into style rules.",
+        "The browser lays out and paints the page."
+      ],
+      "advanced": [
+        "A TLS handshake sets up encryption for HTTPS.",
+        "Scripts can block parsing unless they are loaded with defer or async.",
+        "Cached resources are reused without another download."
+      ]
+    },
+    "How do you fetch data from an API in a frontend app and handle errors and loading?": {
+      "kind": "technical",
+      "core": [
+        "Data is fetched with fetch, axios or a data-fetching library.",
+        "A loading state is shown while the request is in progress.",
+        "Errors are caught and a helpful message is shown to the user.",
+        "Requests are cancelled or ignored when the component is no longer shown."
+      ],
+      "advanced": [
+        "Responses are cached to avoid repeated requests.",
+        "Failed requests can be retried with a delay.",
+        "A library such as React Query or SWR handles caching and refetching."
+      ]
+    },
+    "How would you add caching to speed up a slow API endpoint?": {
+      "kind": "technical",
+      "core": [
+        "A cache such as Redis stores the results of expensive operations.",
+        "Later requests read the result from the cache instead of recomputing it.",
+        "Cached data is given an expiry time.",
+        "The cache must be invalidated or updated when the underlying data changes."
+      ],
+      "advanced": [
+        "Stale data is a trade-off of caching.",
+        "Many requests for an expired key at once can overload the database.",
+        "HTTP caching headers let clients and CDNs cache responses."
+      ]
+    },
+    "When would you choose a NoSQL database over a relational database?": {
+      "kind": "technical",
+      "core": [
+        "Relational databases store data in tables with a fixed schema and support joins.",
+        "NoSQL databases offer flexible schemas such as documents or key-value pairs.",
+        "Relational databases provide ACID transactions.",
+        "NoSQL databases often scale out horizontally more easily."
+      ],
+      "advanced": [
+        "Many NoSQL databases offer eventual consistency instead of strong consistency.",
+        "The choice depends on the data's access patterns and relationships.",
+        "Relational data with many relationships suits a relational database."
+      ]
+    },
+    "How would you implement authentication and authorisation for an API?": {
+      "kind": "technical",
+      "core": [
+        "Authentication checks who the user is.",
+        "Authorisation checks what the user is allowed to do.",
+        "Users get a token, such as a JWT or a session ID, after logging in.",
+        "Each request is checked for a valid token."
+      ],
+      "advanced": [
+        "Tokens expire and can be refreshed.",
+        "OAuth lets users log in with another provider.",
+        "Roles or permissions control access to each endpoint."
+      ]
+    },
+    "When would you use a message queue, and how does it work?": {
+      "kind": "technical",
+      "core": [
+        "A message queue lets services communicate asynchronously.",
+        "A producer puts messages on the queue and a consumer processes them later.",
+        "Queues decouple services so one can keep working when another is slow.",
+        "Queues smooth out bursts of traffic."
+      ],
+      "advanced": [
+        "Messages can be delivered more than once, so consumers should be idempotent.",
+        "Failed messages go to a dead-letter queue.",
+        "Examples include RabbitMQ, Kafka and Amazon SQS."
+      ]
+    },
+    "What are Docker containers and why are they useful for deploying services?": {
+      "kind": "technical",
+      "core": [
+        "A container packages an application with its dependencies.",
+        "A container runs the same way on any machine.",
+        "Containers are lighter than virtual machines because they share the host kernel.",
+        "An image is built from a Dockerfile."
+      ],
+      "advanced": [
+        "An orchestrator such as Kubernetes runs and scales containers.",
+        "Configuration and secrets are passed in through environment variables.",
+        "Images are kept small with multi-stage builds."
+      ]
+    },
+    "How do you monitor a backend service in production?": {
+      "kind": "technical",
+      "core": [
+        "Logs record what the service did and any errors.",
+        "Metrics such as request rate, error rate and latency are collected.",
+        "Alerts notify the team when a metric crosses a threshold."
+      ],
+      "advanced": [
+        "Distributed tracing follows one request across several services.",
+        "Dashboards show the health of the service.",
+        "Structured logs with request IDs make problems easier to search."
+      ]
+    },
+    "How do you handle missing values in a dataset?": {
+      "kind": "technical",
+      "core": [
+        "The amount and pattern of missing data are checked first.",
+        "Rows or columns with too many missing values can be dropped.",
+        "Missing values can be imputed with the mean, median or most frequent value.",
+        "The choice depends on why the data is missing."
+      ],
+      "advanced": [
+        "Model-based imputation predicts missing values from other features.",
+        "A flag column can record that a value was missing.",
+        "Imputation values are learned on the training data only to avoid leakage."
+      ]
+    },
+    "Which metrics would you use to evaluate a classification model, and why?": {
+      "kind": "technical",
+      "core": [
+        "Accuracy is the share of correct predictions.",
+        "Precision is the share of predicted positives that are correct.",
+        "Recall is the share of actual positives that are found.",
+        "The F1 score combines precision and recall."
+      ],
+      "advanced": [
+        "Accuracy can be misleading on imbalanced data.",
+        "ROC AUC measures ranking quality across all thresholds.",
+        "The metric is chosen by the cost of false positives versus false negatives."
+      ]
+    },
+    "Explain the bias-variance trade-off.": {
+      "kind": "technical",
+      "core": [
+        "Bias is error from a model that is too simple to capture the pattern.",
+        "Variance is error from a model that is too sensitive to the training data.",
+        "High bias causes underfitting and high variance causes overfitting.",
+        "Reducing one often increases the other."
+      ],
+      "advanced": [
+        "Regularisation reduces variance.",
+        "More training data reduces variance.",
+        "Cross-validation helps find the right model complexity."
+      ]
+    },
+    "How would you use SQL to find the top customers by revenue each month?": {
+      "kind": "technical",
+      "core": [
+        "The orders are grouped by customer and month.",
+        "Revenue is summed with SUM for each group.",
+        "The results are sorted by revenue in descending order."
+      ],
+      "advanced": [
+        "A window function such as RANK or ROW_NUMBER partitioned by month gives the top customers per month.",
+        "Orders are joined to the customers table to get customer details.",
+        "Dates are truncated to the month."
+      ]
+    },
+    "How do you create and select features for a model?": {
+      "kind": "technical",
+      "core": [
+        "New features are created from domain knowledge.",
+        "Categorical variables are encoded, for example with one-hot encoding.",
+        "Numeric features are scaled when the model needs it.",
+        "Irrelevant or redundant features are removed."
+      ],
+      "advanced": [
+        "Feature importance or permutation importance shows which features matter.",
+        "Regularisation such as L1 can select features automatically.",
+        "Feature selection is done inside cross-validation to avoid leakage."
+      ]
+    },
+    "How do you present the results of an analysis to business stakeholders?": {
+      "kind": "technical",
+      "core": [
+        "The main finding is stated first in plain language.",
+        "Clear charts are used to show the results.",
+        "The results are tied to a business decision or recommendation."
+      ],
+      "advanced": [
+        "Uncertainty and limitations of the analysis are explained.",
+        "Technical detail is adjusted to the audience.",
+        "The next steps are stated."
+      ]
+    },
+    "How does gradient descent work, and what does the learning rate do?": {
+      "kind": "technical",
+      "core": [
+        "Gradient descent updates the parameters in the direction that reduces the loss.",
+        "The gradient is the derivative of the loss with respect to the parameters.",
+        "The learning rate sets the size of each update step.",
+        "A learning rate that is too high can diverge and one that is too low trains slowly."
+      ],
+      "advanced": [
+        "Stochastic gradient descent uses mini-batches instead of the whole dataset.",
+        "Optimisers such as Adam adapt the step size for each parameter.",
+        "Learning rate schedules lower the learning rate during training."
+      ]
+    },
+    "How does a convolutional neural network process an image?": {
+      "kind": "technical",
+      "core": [
+        "Convolutional layers slide learned filters over the image to detect local patterns.",
+        "Early layers detect simple features such as edges and later layers detect complex shapes.",
+        "Pooling layers reduce the spatial size of the feature maps.",
+        "Fully connected layers or a classifier head produce the final prediction."
+      ],
+      "advanced": [
+        "Weight sharing in convolutions uses far fewer parameters than fully connected layers.",
+        "Data augmentation such as flips and crops improves generalisation.",
+        "Transfer learning reuses a network pretrained on a large dataset."
+      ]
+    },
+    "When and how would you fine-tune a pretrained model?": {
+      "kind": "technical",
+      "core": [
+        "A pretrained model has already learned general features from a large dataset.",
+        "Fine-tuning continues training the pretrained model on the new task's data.",
+        "Fine-tuning needs much less data and compute than training from scratch."
+      ],
+      "advanced": [
+        "Early layers can be frozen and only the later layers trained.",
+        "A smaller learning rate is used for fine-tuning.",
+        "Parameter-efficient methods such as LoRA train only a few extra weights."
+      ]
+    },
+    "How do you monitor a machine learning model after deployment?": {
+      "kind": "technical",
+      "core": [
+        "Prediction quality is tracked against the true outcomes when they become available.",
+        "Data drift is detected when the input data distribution changes.",
+        "Latency and errors of the model service are monitored."
+      ],
+      "advanced": [
+        "Concept drift is when the relationship between inputs and outputs changes.",
+        "Models are retrained on fresh data when performance drops.",
+        "Model versions are tracked so a bad model can be rolled back."
+      ]
+    },
+    "What regularisation techniques do you use in deep learning?": {
+      "kind": "technical",
+      "core": [
+        "Regularisation reduces overfitting.",
+        "Dropout randomly turns off neurons during training.",
+        "Weight decay or L2 regularisation penalises large weights.",
+        "Early stopping ends training when validation loss stops improving."
+      ],
+      "advanced": [
+        "Data augmentation creates new training examples.",
+        "Batch normalisation has a mild regularising effect.",
+        "Label smoothing makes the model less overconfident."
+      ]
+    },
+    "What are embeddings and how are they used?": {
+      "kind": "technical",
+      "core": [
+        "An embedding maps an item such as a word or sentence to a dense vector.",
+        "Similar items have vectors that are close together.",
+        "Cosine similarity measures how similar two embeddings are."
+      ],
+      "advanced": [
+        "Embeddings power semantic search and retrieval.",
+        "A vector database or nearest-neighbour index finds similar embeddings quickly.",
+        "Embeddings can be learned during training or taken from a pretrained model."
+      ]
+    },
+    "How do you build a product roadmap?": {
+      "kind": "technical",
+      "core": [
+        "The roadmap starts from the product vision and goals.",
+        "Customer needs and business goals are used to choose what to build.",
+        "Work is prioritised by expected impact and effort.",
+        "The roadmap is shared and agreed with stakeholders."
+      ],
+      "advanced": [
+        "The roadmap focuses on outcomes rather than a fixed list of features.",
+        "The roadmap is reviewed and updated as the team learns.",
+        "A framework such as RICE helps compare items."
+      ]
+    },
+    "How do you gather and use customer feedback?": {
+      "kind": "technical",
+      "core": [
+        "Feedback is collected through interviews, surveys and support tickets.",
+        "Usage data shows what customers actually do.",
+        "Feedback is grouped into themes to find common problems."
+      ],
+      "advanced": [
+        "The underlying problem is separated from the feature a customer asks for.",
+        "Feedback is weighed against the product strategy.",
+        "Customers are told what changed because of their feedback."
+      ]
+    },
+    "How do you handle a stakeholder who strongly disagrees with your plan?": {
+      "kind": "technical",
+      "core": [
+        "The speaker listens to understand the stakeholder's concerns.",
+        "Data or user evidence is used to support the decision.",
+        "The decision is linked to shared goals.",
+        "A compromise or alternative is considered."
+      ],
+      "advanced": [
+        "Disagreement is raised early rather than left to grow.",
+        "The final decision and its reasons are communicated clearly.",
+        "The relationship with the stakeholder is kept positive."
+      ]
+    },
+    "How do you write requirements that an engineering team can build from?": {
+      "kind": "technical",
+      "core": [
+        "Requirements describe the user problem and the goal.",
+        "User stories describe what a user needs and why.",
+        "Acceptance criteria define when the work is done."
+      ],
+      "advanced": [
+        "Requirements are refined together with engineers and designers.",
+        "Edge cases and non-functional needs such as performance are included.",
+        "Scope is limited to what is needed for the first release."
+      ]
+    },
+    "How do you work with an engineering team in agile sprints?": {
+      "kind": "technical",
+      "core": [
+        "Work is planned in short iterations called sprints.",
+        "The product backlog is prioritised before sprint planning.",
+        "The team holds regular stand-ups and reviews."
+      ],
+      "advanced": [
+        "Retrospectives are used to improve how the team works.",
+        "The product manager is available to answer questions during the sprint.",
+        "Scope is adjusted rather than the deadline when work takes longer."
+      ]
+    },
+    "How would you analyse competitors before launching a new product?": {
+      "kind": "technical",
+      "core": [
+        "Competitors' features, pricing and target customers are compared.",
+        "Gaps in the market that competitors do not serve are identified.",
+        "Customer reviews of competing products are studied."
+      ],
+      "advanced": [
+        "The product's unique value proposition is defined against competitors.",
+        "Market size is estimated.",
+        "The analysis is updated as the market changes."
+      ]
+    },
+    "Tell me about a time you led a team or a project.": {
+      "kind": "behavioural",
+      "core": [
+        "The speaker led a team or a project.",
+        "The speaker set a goal or a plan for the group.",
+        "The speaker describes the outcome of the project."
+      ],
+      "advanced": [
+        "The speaker helped team members or shared the work out.",
+        "The speaker reflects on what they learned about leading."
+      ]
+    },
+    "Describe a time you worked under a tight deadline.": {
+      "kind": "behavioural",
+      "core": [
+        "The speaker had a tight deadline.",
+        "The speaker prioritised the most important work.",
+        "The work was delivered or the outcome is described."
+      ],
+      "advanced": [
+        "The speaker communicated early about risks to the deadline.",
+        "The speaker reflects on what they would do differently."
+      ]
+    },
+    "Tell me about a time you received critical feedback. How did you respond?": {
+      "kind": "behavioural",
+      "core": [
+        "The speaker received critical feedback.",
+        "The speaker accepted the feedback without becoming defensive.",
+        "The speaker changed something because of the feedback."
+      ],
+      "advanced": [
+        "The speaker asked questions to understand the feedback.",
+        "The speaker describes the result of the change."
+      ]
+    },
+    "Describe a time you improved a process without being asked.": {
+      "kind": "behavioural",
+      "core": [
+        "The speaker noticed a problem with a process.",
+        "The speaker took action on their own initiative.",
+        "The process improved."
+      ],
+      "advanced": [
+        "The speaker measured the improvement, for example time or errors saved.",
+        "The speaker got others to adopt the change."
+      ]
     }
   },
   "star": {

@@ -22,6 +22,9 @@ function clean(record: SessionRecord & { is_sample?: boolean }): SessionRecord |
       ...(r.measured_delivery !== undefined && { measured_delivery: r.measured_delivery }),
       ...(r.text_emotion !== undefined && { text_emotion: r.text_emotion }),
       ...(r.answer_score !== undefined && { answer_score: r.answer_score }),
+      ...(r.analysis_job_id !== undefined && { analysis_job_id: r.analysis_job_id }),
+      ...(r.analysis_status !== undefined && { analysis_status: r.analysis_status }),
+      ...(r.analysis_error !== undefined && { analysis_error: r.analysis_error }),
     })),
   };
 }

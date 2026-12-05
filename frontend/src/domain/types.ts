@@ -6,6 +6,8 @@ export interface SessionCreate {
   interview_type: string;
   consent_audio_analysis: boolean;
   consent_video_analysis: boolean;
+  /** CV or job description used to choose the questions. Never stored with the session. */
+  profile_text?: string;
 }
 
 export interface Session {
@@ -14,6 +16,10 @@ export interface Session {
   experience_level: string;
   interview_type: string;
   consent_video_analysis: boolean;
+  /** "profile": questions chosen to match a CV or job description; "bank": from the role's set. */
+  question_source?: "profile" | "bank";
+  /** Why the questions are not personalised although a CV or job description was given. */
+  question_note?: string;
 }
 
 export interface Question {
@@ -22,6 +28,8 @@ export interface Question {
   topic: string;
   index: number;
   total: number;
+  /** The CV or job-description line this question was matched to, if any. */
+  reason?: string;
 }
 
 export interface LabelScore {
@@ -156,6 +164,8 @@ export interface InterviewConfig {
   job_role: string;
   experience_level: ExperienceLevel;
   interview_type: InterviewType;
+  /** Optional CV or job description, to choose matching questions. Kept for this tab only. */
+  profile_text?: string;
 }
 
 /**
@@ -176,6 +186,25 @@ export interface QuestionResult {
   text_emotion?: TextEmotionResult | null;
   /** Answer-content score for the reviewed transcript; null = did not run or failed. */
   answer_score?: AnswerScoreResult | null;
+  /** Background analysis job on the backend (answers are analysed while the interview goes on). */
+  analysis_job_id?: string;
+  /** pending: still being analysed; done: results above are final; error / lost: see analysis_error. */
+  analysis_status?: AnalysisStatus;
+  analysis_error?: string;
+}
+
+export type AnalysisStatus = "pending" | "done" | "error" | "lost";
+
+/** GET /analysis/answers/{id}: progress and results of one answer analysed in the background. */
+export interface AnswerJob {
+  job_id: string;
+  status: "queued" | "processing" | "done" | "error";
+  step: "transcription" | "answer_score" | "text_emotion" | null;
+  answers_ahead: number;
+  transcription: TranscriptionResult | null;
+  answer_score: AnswerScoreResult | null;
+  text_emotion: TextEmotionResult | null;
+  errors: Partial<Record<"transcription" | "answer_score" | "text_emotion", string>>;
 }
 
 /**

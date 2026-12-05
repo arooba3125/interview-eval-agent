@@ -257,6 +257,27 @@ differently, or a valid different approach, can be missed. Conflict detection is
 reliable part (contradiction precision 0.68–0.85 on SciEntsBank with the fine-tuned model), so the app says "double-check"
 rather than "wrong".
 
+### Choosing questions from a CV or job description (question_matcher.py)
+
+The candidate can paste a CV or job advert on the setup page. The same BGE encoder ranks the
+practice questions by how well they fit it (semantic retrieval, no extra model):
+
+1. The text is split into lines (long lines into sentences). Lines of fewer than three words, such
+   as one skill per line, are joined into a single piece.
+2. Each question becomes a document: topic + question + its rubric key points. The key points name
+   the concepts of a good answer, so "Added Redis caching to slow endpoints" matches the caching
+   question even though the question does not say "Redis".
+3. Similarity of a question = mean cosine similarity of its two best-matching pieces (pieces as
+   queries, documents as passages). The best piece is shown with the question when its similarity
+   is at least 0.58, chosen on example CVs: true matches scored 0.60–0.70, unrelated lines up to 0.53.
+4. The browser picks the top questions of each kind, one per topic where possible, and lowers a
+   question by 0.04 for every earlier session it was asked in, so practising again gives new
+   questions. Without a CV the order is random, with questions not asked before first.
+
+With a custom role and a CV, all 60 technical questions are candidates. The bank has 10 technical
+questions per role and 8 behavioural ones, all with key points in rubrics.json. The CV text is used
+in memory only. The browser keeps only the chosen questions and the matched line for each.
+
 ## Text emotion (text_emotion, experimental)
 
 An ensemble of RoBERTa-large (weight 0.75) and BERT-base (0.25), both fine-tuned on GoEmotions,

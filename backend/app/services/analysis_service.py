@@ -29,6 +29,10 @@ class AnswerScoringUnavailableError(RuntimeError):
     """The answer-scoring models could not be loaded."""
 
 
+class EmptyProfileError(ValueError):
+    pass
+
+
 class InvalidAudioError(ValueError):
     """The recording is empty or cannot be decoded as audio."""
 
@@ -133,6 +137,21 @@ class AnalysisService:
             return answer_scoring.score_answer(question, transcript, self.answer_encoder_dir, self.answer_nli_dir)
         except answer_scoring.EmptyAnswerError as exc:
             raise EmptyTranscriptError(str(exc)) from exc
+        except answer_scoring.ScoringModelError as exc:
+            raise AnswerScoringUnavailableError(str(exc)) from exc
+
+    def match_questions(self, profile: str, questions: list[tuple[str, str, str]]) -> list:
+        """Rank practice questions (id, text, topic) by how well they fit a CV or job description.
+        The text is used in memory only and never stored or logged."""
+        try:
+            from ie_models import answer_scoring
+        except ImportError as exc:
+            raise AnswerScoringUnavailableError(f'ie_models is not installed ({exc}): pip install -e "../models[text]"') from exc
+        cands = [answer_scoring.CandidateQuestion(i, t, topic) for i, t, topic in questions]
+        try:
+            return answer_scoring.match_questions(profile, cands, self.answer_encoder_dir, self.answer_nli_dir)
+        except answer_scoring.EmptyProfileError as exc:
+            raise EmptyProfileError(str(exc)) from exc
         except answer_scoring.ScoringModelError as exc:
             raise AnswerScoringUnavailableError(str(exc)) from exc
 

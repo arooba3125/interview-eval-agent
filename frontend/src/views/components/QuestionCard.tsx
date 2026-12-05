@@ -7,6 +7,11 @@ export default function QuestionCard({ question }: { question: Question }) {
       <h2 id="question-text" className="question-card__text">
         {question.text}
       </h2>
+      {question.reason && (
+        <p className="question-card__reason">
+          <span className="question-card__reason-label">Matched to your text:</span> “{question.reason}”
+        </p>
+      )}
       <p className="question-card__hint">Aim for 1–2 minutes.</p>
     </section>
   );

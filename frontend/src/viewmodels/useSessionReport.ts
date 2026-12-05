@@ -1,22 +1,26 @@
-import { useMemo, useState } from "react";
-import type { SessionRecord } from "../domain/types";
+import { useMemo } from "react";
 import { deliveryOverview } from "../domain/scoring";
-import { historyStore } from "../services/historyStore";
+import { useAnswerJobs } from "./useAnswerJobs";
 
 /**
- * ViewModel for the final report: the answers saved in this browser with their live results
- * (measured delivery, text emotion). Nothing is generated: overall answer-quality scoring and
- * written strengths/weaknesses are not implemented.
+ * ViewModel for the final report: the answers of this session with their live results
+ * (measured delivery, answer score, text emotion). Answers still being analysed in the
+ * background are followed until they are ready, so the report fills in as results arrive.
  */
 export function useSessionReport(sessionId: string) {
-  const [record] = useState<SessionRecord | null>(() => historyStore.get(sessionId));
-  const results = record?.results ?? [];
-  const delivery = useMemo(() => deliveryOverview(results), [results]);
+  const jobs = useAnswerJobs(sessionId);
+  const { record, results } = jobs;
+  const finished = useMemo(() => results.filter((r) => r.analysis_status !== "pending"), [results]);
+  const delivery = useMemo(() => deliveryOverview(finished), [finished]);
   return {
     status: record ? ("ready" as const) : ("not-found" as const),
     record,
     results,
     delivery,
+    pending: jobs.pending,
+    ready: jobs.ready,
+    jobFor: jobs.jobFor,
+    transcriptFor: jobs.transcriptFor,
     totalQuestions: results[0]?.question.total ?? 0,
   };
 }

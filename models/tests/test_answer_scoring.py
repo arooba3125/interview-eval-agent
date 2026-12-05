@@ -21,7 +21,7 @@ HAVE_MODELS = (CKPT / "bge-base-en-v1.5" / "model.safetensors").is_file() and (
 def test_every_practice_question_has_a_rubric() -> None:
     questions = re.findall(r'[TB]\("[^"]+",\s*"([^"]+)"\)', BANK.read_text(encoding="utf-8"))
     rubrics, star = load_rubrics()
-    assert len(questions) == 28
+    assert len(questions) == 68  # 10 technical per role (6 roles) and 8 behavioural
     missing = [q for q in questions if normalise_question(q) not in rubrics]
     assert not missing
     assert set(star) == {"situation", "task", "action", "result"}

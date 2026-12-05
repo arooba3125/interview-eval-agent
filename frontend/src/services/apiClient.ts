@@ -27,7 +27,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const httpInterviewApi: InterviewApi = {
   mode: "http",
 
-  createSession: (body: SessionCreate) =>
+  // The backend question flow does not use a CV or job description, so it is not sent.
+  createSession: ({ profile_text: _profile, ...body }: SessionCreate) =>
     request<Session>("/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

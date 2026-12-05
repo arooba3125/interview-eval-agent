@@ -6,6 +6,7 @@ import { formatDuration } from "../../domain/scoring";
 import FeedbackPanel from "../components/FeedbackPanel";
 import StatusMessage from "../components/StatusMessage";
 import StepIndicator from "../components/StepIndicator";
+import { analysisLabel } from "../components/AnalysisQueue";
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "long", timeStyle: "short" });
 
@@ -13,7 +14,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
   return (
     <div className="card stat">
       <span className="stat__label">{label}</span>
-      <span className="stat__big">{value}</span>
+      <span className={/^[\d<]/.test(value) ? "stat__big" : "stat__big stat__big--text"}>{value}</span>
       {note && <span className="muted small">{note}</span>}
     </div>
   );
@@ -44,14 +45,16 @@ export default function SummaryPage() {
     );
   }
 
-  const { record, results, delivery } = vm;
+  const { record, results, delivery, pending } = vm;
   const s = record.session;
   const totalTime = results.reduce((t, r) => t + r.answer_duration_s, 0);
-  const unmeasured = results.length - delivery.measuredAnswers;
+  const unmeasured = results.length - pending - delivery.measuredAnswers;
   const coverages = results
     .map((r) => r.answer_score?.completeness)
     .filter((c): c is number => typeof c === "number");
   const avgCoverage = coverages.length ? coverages.reduce((a, b) => a + b, 0) / coverages.length : null;
+  // While answers are still being analysed, a missing number means "not yet", not "could not".
+  const missing = pending > 0 ? "Analysing…" : "Could not calculate";
 
   return (
     <div className="stack-xl">
@@ -91,6 +94,23 @@ export default function SummaryPage() {
         </StatusMessage>
       ) : (
         <>
+          {pending > 0 && (
+            <div className="analysing card" role="status" aria-live="polite">
+              <span className="spinner" aria-hidden="true" />
+              <div className="analysing__body">
+                <p className="analysing__title">
+                  Analysing your answers: {vm.ready} of {results.length} ready
+                </p>
+                <p className="muted small">
+                  The report fills in as each answer is transcribed and scored. You can stay on this page.
+                </p>
+                <div className="queue__bar" aria-hidden="true">
+                  <span style={{ width: `${(vm.ready / results.length) * 100}%` }} />
+                </div>
+              </div>
+            </div>
+          )}
+
           <section aria-labelledby="overview-title" className="stack-md">
             <div className="section-head">
               <h2 id="overview-title">Overview</h2>
@@ -99,20 +119,20 @@ export default function SummaryPage() {
               <Stat label="Answered" value={`${results.length} of ${vm.totalQuestions}`} />
               <Stat
                 label="Key points covered"
-                value={avgCoverage === null ? "Not scored" : `${Math.round(avgCoverage * 100)}%`}
+                value={avgCoverage === null ? (pending > 0 ? "Analysing…" : "Not scored") : `${Math.round(avgCoverage * 100)}%`}
               />
               <Stat label="Answer time" value={formatDuration(totalTime)} />
               <Stat
                 label="Average pace"
-                value={delivery.averagePace === null ? "Could not calculate" : `${delivery.averagePace} wpm`}
+                value={delivery.averagePace === null ? missing : `${delivery.averagePace} wpm`}
               />
               <Stat
                 label="Long pauses"
-                value={delivery.longPauses === null ? "Could not calculate" : String(delivery.longPauses)}
+                value={delivery.longPauses === null ? missing : String(delivery.longPauses)}
               />
               <Stat
                 label="Filler words"
-                value={delivery.fillerWords === null ? "Could not calculate" : String(delivery.fillerWords)}
+                value={delivery.fillerWords === null ? missing : String(delivery.fillerWords)}
               />
             </div>
             {unmeasured > 0 && (
@@ -125,7 +145,9 @@ export default function SummaryPage() {
           <section aria-labelledby="review-title" className="stack-md">
             <h2 id="review-title">Answers</h2>
             <ol className="review-list">
-              {results.map((r) => (
+              {results.map((r) => {
+                const state = analysisLabel(r, vm.jobFor(r));
+                return (
                 <li key={r.question.id}>
                   <details className="card review">
                     <summary className="review__summary">
@@ -135,6 +157,12 @@ export default function SummaryPage() {
                         <span className="review__q">{r.question.text}</span>
                       </span>
                       <span className="review__score">
+                        {state.tone !== "done" && (
+                          <span className={`chip chip--${state.tone}`}>
+                            {state.tone === "busy" && <span className="spinner spinner--xs" aria-hidden="true" />}
+                            {state.text}
+                          </span>
+                        )}
                         {r.answer_score?.key_points.length ? (
                           <span className="review__points">
                             {r.answer_score.key_points.filter((k) => k.level === "core" && k.covered).length}/
@@ -145,16 +173,26 @@ export default function SummaryPage() {
                       </span>
                     </summary>
                     <div className="review__body">
-                      <FeedbackPanel
-                        headingLevel={4}
-                        measuredDelivery={r.measured_delivery}
-                        storedTextEmotion={r.text_emotion ?? null}
-                        storedAnswerScore={r.answer_score ?? null}
-                      />
+                      {r.analysis_status === "pending" ? (
+                        <StatusMessage variant="loading" title={`${state.text} This answer will appear here when it is ready.`} compact />
+                      ) : r.analysis_status === "error" || r.analysis_status === "lost" ? (
+                        <StatusMessage variant="error" title="This answer could not be analysed" compact>
+                          {r.analysis_error}
+                        </StatusMessage>
+                      ) : (
+                        <FeedbackPanel
+                          headingLevel={4}
+                          transcript={vm.transcriptFor(r)}
+                          measuredDelivery={r.measured_delivery}
+                          storedTextEmotion={r.text_emotion ?? null}
+                          storedAnswerScore={r.answer_score ?? null}
+                        />
+                      )}
                     </div>
                   </details>
                 </li>
-              ))}
+                );
+              })}
             </ol>
           </section>
         </>

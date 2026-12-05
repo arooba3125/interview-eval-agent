@@ -96,6 +96,9 @@ class FillerDetector:
             self.extractor = AutoFeatureExtractor.from_pretrained(self.model_dir, local_files_only=True)
         except Exception as exc:  # noqa: BLE001
             raise FillerModelError(f"Could not load the filler model from {self.model_dir}: {exc}") from exc
+        bad = [n for n, p in self.model.named_parameters() if not torch.isfinite(p).all()]
+        if bad:  # e.g. a checkpoint whose weights overflowed in float16: it would output NaN and report no fillers
+            raise FillerModelError(f"The filler model in {self.model_dir} has non-finite weights ({', '.join(bad[:3])}).")
         cfg_path = self.model_dir / CONFIG_NAME
         cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.is_file() else {}
         self.postprocess = {**DEFAULT_POSTPROCESS, **cfg.get("postprocess", {})}

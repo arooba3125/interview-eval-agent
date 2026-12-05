@@ -1,0 +1,297 @@
+{
+  "created_utc": "2026-12-04T17:27:36+00:00",
+  "config": {
+    "base_model": "microsoft/wavlm-base-plus",
+    "audio_repo": "ylacombe/podcast_fillers",
+    "annotations_url": "https://zenodo.org/records/7121457/files/PodcastFillers.csv?download=1",
+    "crop_s": 4.0,
+    "batch_size": 16,
+    "epochs": 6,
+    "steps_per_epoch": 1500,
+    "lr_encoder": 3e-05,
+    "lr_head": 0.0005,
+    "crnn_lr": 0.001,
+    "weight_decay": 0.01,
+    "warmup_share": 0.1,
+    "sample_mix": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "background_weight": 0.3,
+    "class_weights": [
+      1.0,
+      2.0,
+      2.0
+    ],
+    "mask_time_prob": 0.05,
+    "layerdrop": 0.0,
+    "gain_db": 6.0,
+    "noise_prob": 0.5,
+    "snr_db": [
+      10.0,
+      40.0
+    ],
+    "chunk_s": 20.0,
+    "context_s": 2.0,
+    "match_tolerance_s": 0.1,
+    "collar_s": 0.2,
+    "count_chunk_s": 120.0,
+    "whisper_model": "small.en",
+    "whisper_minutes": 15,
+    "seed": 42
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "torchaudio": "2.11.0+cu130",
+    "transformers": "5.24.0",
+    "device": "Tesla T4"
+  },
+  "data": {
+    "train": {
+      "episodes": 173.0,
+      "hours": 123.3,
+      "uh": 14723.0,
+      "um": 14070.0,
+      "other labelled sounds": 41667.0
+    },
+    "validation": {
+      "episodes": 6.0,
+      "hours": 5.2,
+      "uh": 586.0,
+      "um": 562.0,
+      "other labelled sounds": 1413.0
+    },
+    "test": {
+      "episodes": 20.0,
+      "hours": 16.7,
+      "uh": 2598.0,
+      "um": 2446.0,
+      "other labelled sounds": 5114.0
+    }
+  },
+  "training": {
+    "wavlm": {
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.4861,
+          "val_f1": 0.6308,
+          "val_precision_all": 0.5094,
+          "val_recall": 0.8284
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.2679,
+          "val_f1": 0.7299,
+          "val_precision_all": 0.6636,
+          "val_recall": 0.811
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2441,
+          "val_f1": 0.7511,
+          "val_precision_all": 0.7034,
+          "val_recall": 0.8057
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.2347,
+          "val_f1": 0.7554,
+          "val_precision_all": 0.6999,
+          "val_recall": 0.8206
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2191,
+          "val_f1": 0.7564,
+          "val_precision_all": 0.7022,
+          "val_recall": 0.8197
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.2173,
+          "val_f1": 0.7624,
+          "val_precision_all": 0.708,
+          "val_recall": 0.8258
+        }
+      ],
+      "best_val_f1_default_postprocess": 0.7624,
+      "minutes": 54.1
+    },
+    "crnn": {
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.4317,
+          "val_f1": 0.2806,
+          "val_precision_all": 0.1665,
+          "val_recall": 0.892
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.2937,
+          "val_f1": 0.5149,
+          "val_precision_all": 0.3628,
+          "val_recall": 0.8868
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2708,
+          "val_f1": 0.4824,
+          "val_precision_all": 0.332,
+          "val_recall": 0.8815
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.2561,
+          "val_f1": 0.5077,
+          "val_precision_all": 0.3534,
+          "val_recall": 0.9016
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2303,
+          "val_f1": 0.6066,
+          "val_precision_all": 0.4591,
+          "val_recall": 0.8937
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.2269,
+          "val_f1": 0.639,
+          "val_precision_all": 0.4976,
+          "val_recall": 0.8929
+        }
+      ],
+      "best_val_f1_default_postprocess": 0.639,
+      "minutes": 8.9
+    }
+  },
+  "models": {
+    "wavlm": {
+      "postprocess": {
+        "threshold": 0.7,
+        "median_frames": 1,
+        "min_duration_s": 0.15,
+        "merge_gap_s": 0.1
+      },
+      "validation": {
+        "f1": 0.7955,
+        "precision_all": 0.8665,
+        "recall": 0.7352,
+        "precision_in_labelled_regions": 0.9918,
+        "paper_style_event_f1": 0.7116,
+        "uh_f1": 0.6808,
+        "um_f1": 0.8645,
+        "predicted": 974,
+        "labelled_fillers": 1148,
+        "count_mae_per_2min": 1.73,
+        "labelled_fillers_per_2min": 7.49,
+        "count_correlation": 0.954
+      },
+      "test": {
+        "f1": 0.7942,
+        "precision_all": 0.8683,
+        "recall": 0.7318,
+        "precision_in_labelled_regions": 0.9837,
+        "paper_style_event_f1": 0.7318,
+        "uh_f1": 0.6594,
+        "um_f1": 0.8529,
+        "predicted": 4251,
+        "labelled_fillers": 5044,
+        "count_mae_per_2min": 2.4,
+        "labelled_fillers_per_2min": 10.16,
+        "count_correlation": 0.908
+      }
+    },
+    "crnn": {
+      "postprocess": {
+        "threshold": 0.85,
+        "median_frames": 15,
+        "min_duration_s": 0.15,
+        "merge_gap_s": 0.1
+      },
+      "validation": {
+        "f1": 0.8074,
+        "precision_all": 0.8022,
+        "recall": 0.8127,
+        "precision_in_labelled_regions": 0.979,
+        "paper_style_event_f1": 0.7287,
+        "uh_f1": 0.6971,
+        "um_f1": 0.8912,
+        "predicted": 1163,
+        "labelled_fillers": 1148,
+        "count_mae_per_2min": 1.34,
+        "labelled_fillers_per_2min": 7.49,
+        "count_correlation": 0.961
+      },
+      "test": {
+        "f1": 0.8318,
+        "precision_all": 0.8429,
+        "recall": 0.821,
+        "precision_in_labelled_regions": 0.9771,
+        "paper_style_event_f1": 0.781,
+        "uh_f1": 0.7162,
+        "um_f1": 0.8759,
+        "predicted": 4913,
+        "labelled_fillers": 5044,
+        "count_mae_per_2min": 1.67,
+        "labelled_fillers_per_2min": 10.16,
+        "count_correlation": 0.939
+      }
+    }
+  },
+  "same_audio_comparison": {
+    "whisper (app today)": {
+      "f1": 0.0691,
+      "precision_all": 0.6962,
+      "recall": 0.0363,
+      "precision_in_labelled_regions": 0.9322,
+      "paper_style_event_f1": 0.0402,
+      "uh_f1": 0.0608,
+      "um_f1": 0.0722,
+      "predicted": 79,
+      "labelled_fillers": 1514,
+      "count_mae_per_2min": 9.56,
+      "labelled_fillers_per_2min": 10.07,
+      "count_correlation": 0.111
+    },
+    "wavlm": {
+      "f1": 0.8009,
+      "precision_all": 0.8804,
+      "recall": 0.7345,
+      "precision_in_labelled_regions": 0.9858,
+      "paper_style_event_f1": 0.744,
+      "uh_f1": 0.6586,
+      "um_f1": 0.8575,
+      "predicted": 1263,
+      "labelled_fillers": 1514,
+      "count_mae_per_2min": 2.39,
+      "labelled_fillers_per_2min": 10.07,
+      "count_correlation": 0.896
+    },
+    "crnn": {
+      "f1": 0.8384,
+      "precision_all": 0.8608,
+      "recall": 0.817,
+      "precision_in_labelled_regions": 0.981,
+      "paper_style_event_f1": 0.7943,
+      "uh_f1": 0.7128,
+      "um_f1": 0.8805,
+      "predicted": 1437,
+      "labelled_fillers": 1514,
+      "count_mae_per_2min": 1.6,
+      "labelled_fillers_per_2min": 10.07,
+      "count_correlation": 0.934
+    }
+  },
+  "whisper_minutes_per_test_episode": 15,
+  "paper_reference": {
+    "AVC-FillerNet event F1 (candidate classification)": 0.928,
+    "VC-FillerNet event F1": 0.71,
+    "Gentle forced alignment event F1": 0.704,
+    "source": "Zhu et al., Interspeech 2022, Table 1"
+  }
+}

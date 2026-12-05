@@ -75,3 +75,20 @@ def test_detector_runs_on_a_tiny_random_model(tmp_path) -> None:
     assert np.allclose(probs.sum(1), 1.0, atol=1e-4)
     assert det.postprocess["threshold"] == 0.99 and det.postprocess["median_frames"] == 5  # file + defaults
     assert isinstance(det.detect(audio), list)
+
+
+def test_detector_refuses_non_finite_weights(tmp_path) -> None:
+    transformers = pytest.importorskip("transformers")
+    import torch
+    from ie_models.vocal_analysis.fillers import FillerDetector, FillerModelError
+
+    cfg = transformers.WavLMConfig(hidden_size=32, num_hidden_layers=2, num_attention_heads=2, intermediate_size=64,
+                                   conv_dim=(32,) * 7, num_conv_pos_embeddings=16, num_conv_pos_embedding_groups=4,
+                                   num_labels=3, use_weighted_layer_sum=True)
+    m = transformers.WavLMForAudioFrameClassification(cfg)
+    with torch.no_grad():
+        m.layer_weights[1] = float("inf")
+    m.save_pretrained(tmp_path)
+    transformers.Wav2Vec2FeatureExtractor(do_normalize=True).save_pretrained(tmp_path)
+    with pytest.raises(FillerModelError, match="non-finite"):
+        FillerDetector(tmp_path)

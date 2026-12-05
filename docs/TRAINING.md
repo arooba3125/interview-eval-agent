@@ -134,8 +134,8 @@ Run it on Colab with a T4 GPU (about 10–15 minutes per seed); it downloads `nl
 Then, on your computer:
 
 ```powershell
-mkdir model-trainingnswer-scoring\downloads   # put nli-scientsbank.zip here
-model-training	ext\.venv\Scripts\python model-trainingnswer-scoring\check_finetuned.py
+mkdir model-training\answer-scoring\downloads   # put nli-scientsbank.zip here
+model-training	ext\.venv\Scripts\python model-training\answer-scoring\check_finetuned.py
 ```
 
 `check_finetuned.py` installs the model to `models/checkpoints/nli-deberta-v3-base-scientsbank`.
@@ -160,13 +160,14 @@ Run it on Colab with a T4 GPU. It downloads into Colab, not onto your computer:
 - the annotations (22 MB);
 - WavLM-base-plus (380 MB) and Whisper small.en (460 MB).
 
-Decoding takes about 10–20 minutes, and training about 40–60 minutes per model (WavLM, then the
-CRNN baseline). Checkpoints are saved to Google Drive after every epoch, and a finished model is
-skipped when you run it again. The last cell downloads `fillers-wavlm.zip` (about 200 MB).
+Decoding takes about 10–20 minutes. On a T4, training took 54 minutes for WavLM and 7 minutes for the
+CRNN baseline, and Whisper on the test audio about 15 minutes. The best epoch is saved to Google
+Drive, and a finished model is skipped when you run it again. A WavLM run from before the
+layer-weights fix (see docs/MODELS.md) is moved to `wavlm_run1_one_layer` and trained again. The last cell downloads `fillers-wavlm.zip` (about 200 MB).
 
 ```powershell
-mkdir model-trainingillers\downloads   # put fillers-wavlm.zip here
-backend\.venv\Scripts\python model-trainingillers\install_filler_model.py
+mkdir model-training\fillers\downloads   # put fillers-wavlm.zip here
+backend\.venv\Scripts\python model-training\fillers\install_filler_model.py
 ```
 
 The script installs the model to `models/checkpoints/filler-wavlm`. It checks that the app's

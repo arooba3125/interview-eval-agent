@@ -80,9 +80,39 @@ The delivery panel shows the count, the rate per minute and when each one was he
 - **Labels are incomplete**: only candidate regions were labelled (sound with no ASR word). Recall
   is measured against those labels. Precision is reported over all predictions (pessimistic) and
   inside labelled regions.
-- **Results**: written by the notebook to `model-training/fillers/results/fillers_results.json`;
-  `install_filler_model.py` checks the model reproduces the Colab output and measures CPU speed.
-  (The model has not been trained yet.)
+- **Results** (20 test episodes, 16.7 h, 5,044 labelled fillers; a detection is correct if its centre
+  is within ±0.1 s of a labelled filler; post-processing tuned on validation only):
+
+  | Model | F1 | Precision (all / in labelled regions) | Recall | uh F1 | um F1 | Paper-style F1 (200 ms collar) |
+  |---|---|---|---|---|---|---|
+  | **WavLM fine-tuned (used by the app)** | **0.889** | 0.884 / 0.970 | **0.895** | **0.798** | **0.910** | **0.843** |
+  | CRNN from scratch (log-mel) | 0.832 | 0.843 / 0.977 | 0.821 | 0.716 | 0.876 | 0.781 |
+  | WavLM run 1 (one layer only, see below) | 0.794 | 0.868 / 0.984 | 0.732 | 0.659 | 0.853 | – |
+
+  Same audio, first 15 minutes of each test episode (10.1 labelled fillers per 2 minutes):
+
+  | | F1 | Recall | Precision | Count error per 2 min | Count correlation |
+  |---|---|---|---|---|---|
+  | Whisper transcript (the app before) | 0.069 | 0.036 | 0.696 | 9.56 | 0.11 |
+  | CRNN | 0.838 | 0.817 | 0.861 | 1.60 | 0.93 |
+  | **WavLM** | **0.896** | **0.893** | **0.899** | **1.11** | **0.97** |
+
+  Whisper writes almost none of the hesitations (it finds 79 of 1,514), so the transcript count
+  was far too low. Tuned post-processing: threshold 0.8, no median smoothing, minimum 0.06 s.
+  The PodcastFillers paper reports event F1 0.928 for AVC-FillerNet, but it classifies
+  pre-selected candidate regions, so it is context rather than a like-for-like comparison.
+  Learned layer weights are close to equal, with the upper layers (8–12) weighted slightly more.
+  CPU speed: about 17 s per minute of audio. `install_filler_model.py` confirmed that the app
+  reproduces the Colab output (maximum probability difference 0.0000 on a 60 s test excerpt).
+  Files: `model-training/fillers/results/fillers_results.json` and `fillers_check.json`.
+- **Run 1 bug**: transformers 5 does not initialise `layer_weights` when the frame-classification
+  head is loaded from the base checkpoint, so they held leftover memory (values such as 1e30). The
+  softmax then put all the weight on a single early layer, and the float16 export turned the large
+  values into infinity (the model output NaN). The notebook now sets equal weights after loading
+  and checks the exported weights. Using all layers raised test F1 from 0.794 to 0.889. The app
+  refuses a model with non-finite weights and falls back to the transcript. Run 1 is kept in
+  `model-training/fillers/downloads/fillers-wavlm-run1-one-layer` and
+  `results/fillers_results_run1_one_layer.json`.
 
 Transcription settings that matter here: segments with average log-probability < −1.0 and
 no-speech probability > 0.3 (or mostly zero-length words) are dropped as hallucinations, and

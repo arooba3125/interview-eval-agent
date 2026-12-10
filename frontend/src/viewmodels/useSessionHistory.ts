@@ -8,7 +8,8 @@ export interface SessionListItem {
   /** Average measured speaking pace, or null when no answer could be measured. */
   averagePace: number | null;
   answered: number;
-  total: number;
+  /** null: the interview had no fixed number of questions. */
+  total: number | null;
 }
 
 /** ViewModel for the previous-sessions list. */
@@ -24,7 +25,7 @@ export function useSessionHistory() {
           record: r,
           averagePace: deliveryOverview(r.results).averagePace,
           answered: r.results.length,
-          total: r.results[0]?.question.total ?? 0,
+          total: r.results[0]?.question.total ?? null,
         })),
     [records, roleFilter],
   );

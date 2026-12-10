@@ -1,3 +1,4 @@
+import json
 from fastapi.testclient import TestClient
 from ie_models.common.types import AnswerScore, DeliveryMetric, DeliveryReport, KeyPointResult, Transcript
 
@@ -14,7 +15,7 @@ client = TestClient(app)
 class FakeService(AnalysisService):
     def __init__(self, text: str = "Indexes speed up reads but slow down writes.", score_fails: bool = False):
         super().__init__()
-        self.text, self.score_fails, self.questions = text, score_fails, []
+        self.text, self.score_fails, self.questions, self.rubrics = text, score_fails, [], []
 
     def transcribe(self, audio_bytes: bytes):
         if audio_bytes == b"bad":
@@ -24,8 +25,9 @@ class FakeService(AnalysisService):
                                   speaking_s=3.0, mean_word_confidence=0.9)
         return Transcript(text=self.text, words=words, duration_s=3.5, language="en", model="fake"), delivery
 
-    def score_answer(self, question: str, transcript: str) -> AnswerScore:
+    def score_answer(self, question: str, transcript: str, rubric=None) -> AnswerScore:
         self.questions.append(question)
+        self.rubrics.append(rubric)
         if self.score_fails:
             raise AnswerScoringUnavailableError("models missing")
         return AnswerScore(kind="technical", relevance=0.9, on_topic=True, completeness=0.5, depth=0.0, correctness=1.0,
@@ -108,3 +110,17 @@ def test_warm_up_loads_each_model_and_tolerates_failures() -> None:
     svc.transcribe = lambda audio: calls.append(("stt", len(audio))) or FakeService().transcribe(audio)
     AnswerJobQueue(svc, start_worker=False).warm_up()  # text emotion raises in FakeService: only logged
     assert calls and calls[0][0] == "stt" and calls[0][1] > 32000 and svc.questions
+
+
+def test_generated_question_key_points_are_used_for_scoring(monkeypatch) -> None:
+    svc = FakeService()
+    q = use(monkeypatch, svc)
+    points = {"kind": "technical", "core": ["A cache stores results.", "Cached data expires."], "advanced": []}
+    res = client.post(URL, files={"audio": ("answer.webm", b"audio", "audio/webm")},
+                      data={"question": "How did you use Redis?", "key_points": json.dumps(points)})
+    assert res.status_code == 202
+    q.run_pending()
+    assert svc.rubrics == [points]
+    bad = client.post(URL, files={"audio": ("answer.webm", b"audio", "audio/webm")},
+                      data={"question": "How did you use Redis?", "key_points": '{"kind": "technical", "core": []}'})
+    assert bad.status_code == 422

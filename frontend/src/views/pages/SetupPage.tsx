@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { OTHER_ROLE, PROFILE_MAX, useInterviewSetup } from "../../viewmodels/useInterviewSetup";
+import { extractProfileText } from "../../services/questionGenApi";
 import { EXPERIENCE_LEVELS, INTERVIEW_TYPES, JOB_ROLES } from "../../domain/options";
 import OptionCards from "../components/OptionCards";
 import StepIndicator from "../components/StepIndicator";
@@ -18,21 +19,44 @@ export default function SetupPage() {
   const navigate = useNavigate();
   const vm = useInterviewSetup();
   const [fileError, setFileError] = useState<string | null>(null);
+  const [fileNote, setFileNote] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
 
+  /** Text files are read here; PDF and Word files are read by the local backend (not stored). */
   async function onFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     setFileError(null);
-    if (!/\.(txt|md)$/i.test(file.name) && !file.type.startsWith("text/")) {
-      setFileError("Only plain text files (.txt or .md) can be loaded. For a PDF or Word CV, copy the text and paste it here.");
+    setFileNote(null);
+    if (/\.doc$/i.test(file.name)) {
+      setFileError("Old Word files (.doc) are not supported. Save the CV as .docx or PDF and upload it again.");
       return;
     }
-    if (file.size > PROFILE_MAX * 4) {
-      setFileError("This file is too large. Paste the most relevant part instead.");
+    if (!/\.(pdf|docx|txt|md)$/i.test(file.name)) {
+      setFileError("Upload a PDF, Word (.docx) or text file.");
       return;
     }
-    vm.setProfile((await file.text()).slice(0, PROFILE_MAX));
+    if (file.size > 10 * 1024 * 1024) {
+      setFileError("This file is larger than 10 MB. Upload a smaller file or paste the text.");
+      return;
+    }
+    setReading(true);
+    try {
+      if (/\.(txt|md)$/i.test(file.name)) {
+        vm.setProfile((await file.text()).slice(0, PROFILE_MAX));
+      } else {
+        const result = await extractProfileText(file);
+        vm.setProfile(result.text);
+        setFileNote(
+          `Read ${result.words} words from ${file.name}${result.truncated ? " (shortened to fit)" : ""}. Check the text below and edit it if anything is wrong.`,
+        );
+      }
+    } catch (err) {
+      setFileError(err instanceof Error ? err.message : "The file could not be read.");
+    } finally {
+      setReading(false);
+    }
   }
 
   function onSubmit(e: FormEvent) {
@@ -158,9 +182,8 @@ export default function SetupPage() {
             Your CV or the job description <span className="optional-tag">Optional</span>
           </label>
           <p className="field__hint" id="profile-hint">
-            Paste your CV, the job advert, or both. Questions are then chosen to match what it mentions, and
-            each one shows the line it was matched to. The text is used on this computer only and is not saved
-            with your results.
+            Upload your CV (PDF, Word or text) or paste it, the job advert, or both. Questions are then based on
+            what it mentions. The text is not saved with your results.
           </p>
           <textarea
             id="profile"
@@ -173,9 +196,15 @@ export default function SetupPage() {
             aria-describedby={`profile-hint profile-count${vm.errors.profile ? " profile-error" : ""}${fileError ? " profile-file-error" : ""}`}
           />
           <div className="profile-tools">
-            <label className="btn btn--secondary btn--sm file-btn">
-              Load a .txt file
-              <input type="file" accept=".txt,.md,text/plain" onChange={onFile} className="visually-hidden" />
+            <label className={`btn btn--secondary btn--sm file-btn${reading ? " is-busy" : ""}`}>
+              {reading ? "Reading the file…" : "Upload CV (PDF, Word or text)"}
+              <input
+                type="file"
+                accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                onChange={onFile}
+                disabled={reading}
+                className="visually-hidden"
+              />
             </label>
             {vm.profile && (
               <button type="button" className="btn btn--ghost btn--sm" onClick={() => vm.setProfile("")}>
@@ -186,6 +215,11 @@ export default function SetupPage() {
               {vm.profile.trim() ? `${vm.profile.trim().split(/\s+/).length} words` : "No text: questions come from the role's set"}
             </span>
           </div>
+          {fileNote && (
+            <p className="field__note" role="status">
+              {fileNote}
+            </p>
+          )}
           {fileError && (
             <p className="field__error" id="profile-file-error" role="alert">
               {fileError}
@@ -197,6 +231,30 @@ export default function SetupPage() {
             </p>
           )}
         </div>
+
+        <fieldset className="field gen-choice">
+          <legend className="field__label">Who writes the questions</legend>
+          {vm.generator?.available ? (
+            <>
+              <label className="check">
+                <input type="checkbox" checked={vm.useGemini} onChange={(e) => vm.setUseGemini(e.target.checked)} />
+                <span>
+                  <strong>Gemini writes new questions for my role{vm.profile.trim() ? " and CV" : ""}</strong>
+                  <span className="check__desc">
+                    Your role, experience level and CV text are sent to Google&apos;s Gemini API. Your recorded
+                    answers are not: they are analysed on this computer. Turn this off to use the built-in questions.
+                  </span>
+                </span>
+              </label>
+            </>
+          ) : (
+            <p className="field__hint">
+              Built-in questions{vm.profile.trim() ? ", matched to your CV" : ""}. The interview continues until you
+              end it.{" "}
+              {vm.generator ? "To have Gemini write questions, add GEMINI_API_KEY to backend/.env and restart the backend." : ""}
+            </p>
+          )}
+        </fieldset>
 
         <div className="btn-row">
           <button type="submit" className="btn btn--primary btn--lg">

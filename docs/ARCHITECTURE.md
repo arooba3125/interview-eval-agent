@@ -23,6 +23,8 @@ submitted transcript   ── POST /analysis/text-emotion ─► text_emotion   
 record answer (webm)   ── POST /analysis/answers    ──►  background queue: transcribe → score → text emotion
                        ◄─ GET /analysis/answers/{id} ──  (polled every 1.5 s; results shown in the final report)
 CV / job description   ── POST /analysis/question-match ► answer_scoring.question_matcher → questions ranked by fit
+CV file (PDF/.docx)    ── POST /profile/extract ► pypdf / docx XML → plain text (not stored)
+Role + CV (optional)   ── POST /questions/generate ► Google Gemini API → new questions with key points
 ```
 
 Sessions, questions and history run in the browser by default (`frontend/src/services/local/`, stored in `localStorage`). Recordings and camera frames are processed in memory and never stored.
@@ -68,6 +70,9 @@ Routes: `/` → `/setup` → `/setup/devices` → `/interview/:id` → `/intervi
 | `POST /api/v1/analysis/answers` | multipart `audio` and `question` | 202 with `job_id`, `status` (`queued`), `answers_ahead`. One worker analyses answers in order; the recording is dropped after transcription | 422 empty, 413 too large |
 | `GET /api/v1/analysis/answers/{job_id}` | | `status` (`queued`, `processing`, `done`, `error`), current `step`, then `transcription`, `answer_score`, `text_emotion` and per-step `errors`. Kept in memory for 6 h | 404 unknown or forgotten after a restart |
 | `POST /api/v1/analysis/question-match` | `{"profile": "CV or job description", "questions": [{"id", "text", "topic"}]}` | `matches` sorted by `similarity`, each with the best-matching profile line as `evidence` (empty when no line matches clearly). The profile is not stored or logged | 422 too short or no usable text, 503 model missing |
+| `POST /api/v1/profile/extract` | multipart `file` (PDF, .docx, .txt, .md; up to 10 MB) | `text`, `truncated`, `words`. Read in memory, not stored | 413 too large, 422 .doc, scanned PDF or unreadable file |
+| `GET /api/v1/questions/generator` | — | `available` (whether `GEMINI_API_KEY` is set), `model`, privacy `notice` | — |
+| `POST /api/v1/questions/generate` | `{"job_role", "experience_level", "kinds": ["technical"\|"behavioural"], "profile", "asked"}` | `questions`, each with `text`, `topic`, `kind`, `reason` (the CV detail) and `key_points` (sent back with the answer to `/analysis/answers` for scoring). Role, level and profile are sent to Google | 503 no API key, 502 Gemini error |
 
 Every analysis response states that it was processed locally. Gaze responses also confirm that frames were not stored and include the dataset licence notice.
 

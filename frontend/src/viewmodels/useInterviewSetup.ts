@@ -1,7 +1,8 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ExperienceLevel, InterviewConfig, InterviewType } from "../domain/types";
 import { EXPERIENCE_LEVELS, INTERVIEW_TYPES, JOB_ROLES } from "../domain/options";
 import { setupDraft } from "../services/setupDraft";
+import { getGeneratorStatus, type GeneratorStatus } from "../services/questionGenApi";
 
 export const OTHER_ROLE = "__other__";
 
@@ -24,6 +25,19 @@ export function useInterviewSetup() {
   const [level, setLevel] = useState<ExperienceLevel | "">(draft?.experience_level ?? "");
   const [type, setType] = useState<InterviewType | "">(draft?.interview_type ?? "");
   const [profile, setProfile] = useState(draft?.profile_text ?? "");
+  const [useGemini, setUseGemini] = useState(draft?.use_gemini ?? true);
+  /** Whether the backend can ask Gemini for questions; null while checking or when unreachable. */
+  const [generator, setGenerator] = useState<GeneratorStatus | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    getGeneratorStatus()
+      .then((g) => alive && setGenerator(g))
+      .catch(() => alive && setGenerator(null));
+    return () => {
+      alive = false;
+    };
+  }, []);
   const [errors, setErrors] = useState<SetupErrors>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -54,16 +68,18 @@ export function useInterviewSetup() {
       experience_level: level as ExperienceLevel,
       interview_type: type as InterviewType,
       profile_text: profile.trim() || undefined,
+      use_gemini: !!generator?.available && useGemini,
     };
     setupDraft.save(config);
     return config;
-  }, [validate, role, customRole, level, type, profile]);
+  }, [validate, role, customRole, level, type, profile, generator, useGemini]);
 
   // After the first submit, re-validate as the user fixes fields.
   const liveErrors = submitted ? validate() : errors;
 
   return {
     role, setRole, customRole, setCustomRole, level, setLevel, type, setType, profile, setProfile,
+    useGemini, setUseGemini, generator,
     errors: liveErrors,
     errorCount: Object.keys(liveErrors).length,
     submitted,

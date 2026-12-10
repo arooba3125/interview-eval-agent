@@ -9,7 +9,10 @@ export default function QuestionCard({ question }: { question: Question }) {
       </h2>
       {question.reason && (
         <p className="question-card__reason">
-          <span className="question-card__reason-label">Matched to your text:</span> “{question.reason}”
+          <span className="question-card__reason-label">
+            {question.source === "gemini" ? "Based on your CV:" : "Matched to your text:"}
+          </span>{" "}
+          “{question.reason}”
         </p>
       )}
       <p className="question-card__hint">Aim for 1–2 minutes.</p>

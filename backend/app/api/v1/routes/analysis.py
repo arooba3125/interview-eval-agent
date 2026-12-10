@@ -1,9 +1,12 @@
 """Controller: speech-to-text, delivery, answer scoring, gaze and experimental text emotion analysis."""
+import json
+
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from pydantic import ValidationError
 
 from app.core.config import settings
 from app.schemas.answer_job import AnswerJobResponse
-from app.schemas.answer_score import AnswerScoreRequest, AnswerScoreResponse
+from app.schemas.answer_score import AnswerScoreRequest, AnswerScoreResponse, KeyPointsIn
 from app.schemas.text_emotion import TextEmotionRequest, TextEmotionResponse
 from app.schemas.gaze import GazeResponse
 from app.schemas.question_match import QuestionMatchOut, QuestionMatchRequest, QuestionMatchResponse
@@ -46,8 +49,18 @@ def _read_audio(audio: UploadFile) -> bytes:
 def submit_answer(
     audio: UploadFile = File(..., description="The recording (webm, mp4, ogg or wav)"),
     question: str = Form(..., min_length=1, max_length=1000, description="The question text, for answer scoring"),
+    key_points: str | None = Form(
+        None, max_length=10_000,
+        description='Optional JSON {"kind", "core", "advanced"}: key points of a question that is not in the built-in bank',
+    ),
 ) -> AnswerJobResponse:
-    job = jobs.submit(_read_audio(audio), question)
+    rubric = None
+    if key_points:
+        try:
+            rubric = KeyPointsIn.model_validate(json.loads(key_points)).model_dump()
+        except (ValueError, ValidationError) as exc:
+            raise HTTPException(status_code=422, detail="key_points is not valid JSON in the expected format.") from exc
+    job = jobs.submit(_read_audio(audio), question, rubric)
     return AnswerJobResponse.from_job(job, ahead=jobs.get(job.id)[1])
 
 
@@ -151,7 +164,8 @@ def analyze_text_emotion(payload: TextEmotionRequest) -> TextEmotionResponse:
 )
 def score_answer(payload: AnswerScoreRequest) -> AnswerScoreResponse:
     try:
-        result = service.score_answer(payload.question, payload.transcript)
+        rubric = payload.key_points.model_dump() if payload.key_points else None
+        result = service.score_answer(payload.question, payload.transcript, rubric)
     except EmptyTranscriptError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AnswerScoringUnavailableError as exc:

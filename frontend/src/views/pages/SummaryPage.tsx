@@ -116,7 +116,7 @@ export default function SummaryPage() {
               <h2 id="overview-title">Overview</h2>
             </div>
             <div className="stat-grid">
-              <Stat label="Answered" value={`${results.length} of ${vm.totalQuestions}`} />
+              <Stat label="Answered" value={vm.totalQuestions ? `${results.length} of ${vm.totalQuestions}` : `${results.length}`} />
               <Stat
                 label="Key points covered"
                 value={avgCoverage === null ? (pending > 0 ? "Analysing…" : "Not scored") : `${Math.round(avgCoverage * 100)}%`}

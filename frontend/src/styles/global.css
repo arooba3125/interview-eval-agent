@@ -1937,6 +1937,39 @@ body {
   color: var(--c-warning-text, #92400e);
 }
 
+/* Open-ended interviews and Gemini questions */
+.q-progress__answered {
+  font-weight: 400;
+  color: var(--c-muted);
+}
+.q-progress__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--c-muted);
+}
+.field__note {
+  margin-top: var(--space-2);
+  font-size: 0.9rem;
+  color: var(--c-success, #166534);
+}
+.gen-choice {
+  padding: var(--space-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface-2);
+}
+.gen-choice .field__label {
+  float: left;
+  width: 100%;
+}
+.gen-choice .field__label + * {
+  clear: both;
+}
+.file-btn.is-busy {
+  cursor: progress;
+  opacity: 0.8;
+}
+
 @media (max-width: 1000px) {
   .feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

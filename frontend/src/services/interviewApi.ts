@@ -14,6 +14,8 @@ export interface InterviewApi {
   nextQuestion(sessionId: string): Promise<Question | null>;
   /** Marks the question answered. `recording` is the webm from MediaRecorder. */
   submitAnswer(sessionId: string, questionId: string, recording: Blob): Promise<void>;
+  /** The candidate ended the interview: stop preparing questions and forget the CV text. */
+  endSession?(sessionId: string): Promise<void>;
 }
 
 export const interviewApi: InterviewApi = USE_LOCAL_QUESTIONS ? localInterviewApi : httpInterviewApi;

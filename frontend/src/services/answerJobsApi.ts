@@ -1,4 +1,4 @@
-import type { AnswerJob } from "../domain/types";
+import type { AnswerJob, KeyPoints } from "../domain/types";
 import { ApiError } from "./apiClient";
 import { API_BASE_URL } from "./config";
 import { readDetail } from "./textEmotionApi";
@@ -21,10 +21,12 @@ async function fail(res: Response): Promise<never> {
  * Queues a recorded answer on the backend and returns at once. The backend transcribes it,
  * measures delivery, scores it and runs text emotion in the background, in submission order.
  */
-export async function submitAnswerForAnalysis(recording: Blob, question: string): Promise<AnswerJob> {
+export async function submitAnswerForAnalysis(recording: Blob, question: string, keyPoints?: KeyPoints): Promise<AnswerJob> {
   const form = new FormData();
   form.append("audio", recording, fileNameFor(recording));
   form.append("question", question);
+  // Generated questions bring their own key points; built-in ones are looked up on the server.
+  if (keyPoints) form.append("key_points", JSON.stringify(keyPoints));
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}/analysis/answers`, { method: "POST", body: form });

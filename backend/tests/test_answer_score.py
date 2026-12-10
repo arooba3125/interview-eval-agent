@@ -11,7 +11,7 @@ Q = "Explain database indexing and when an index can hurt performance."
 
 
 class FakeAnalysis(AnalysisService):
-    def score_answer(self, question: str, transcript: str) -> AnswerScore:
+    def score_answer(self, question: str, transcript: str, rubric=None) -> AnswerScore:
         return AnswerScore(
             kind="technical", relevance=0.9, on_topic=True, completeness=0.5, depth=0.0, correctness=1.0,
             knowledge_level="intermediate",

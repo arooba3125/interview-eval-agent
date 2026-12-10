@@ -28,7 +28,7 @@ export const httpInterviewApi: InterviewApi = {
   mode: "http",
 
   // The backend question flow does not use a CV or job description, so it is not sent.
-  createSession: ({ profile_text: _profile, ...body }: SessionCreate) =>
+  createSession: ({ profile_text: _profile, use_gemini: _gemini, ...body }: SessionCreate) =>
     request<Session>("/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

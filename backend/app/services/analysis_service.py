@@ -127,14 +127,15 @@ class AnalysisService:
             logger.exception("Filler detection failed; counting fillers from the transcript instead")
             return None
 
-    def score_answer(self, question: str, transcript: str) -> AnswerScore:
-        """Relevance, key-point coverage, possible conflicts and suggestions for one answer."""
+    def score_answer(self, question: str, transcript: str, rubric: dict | None = None) -> AnswerScore:
+        """Relevance, key-point coverage, possible conflicts and suggestions for one answer. `rubric`
+        gives the key points of a question that is not in the built-in bank (a generated question)."""
         try:
             from ie_models import answer_scoring
         except ImportError as exc:
             raise AnswerScoringUnavailableError(f'ie_models is not installed ({exc}): pip install -e "../models[text]"') from exc
         try:
-            return answer_scoring.score_answer(question, transcript, self.answer_encoder_dir, self.answer_nli_dir)
+            return answer_scoring.score_answer(question, transcript, self.answer_encoder_dir, self.answer_nli_dir, rubric)
         except answer_scoring.EmptyAnswerError as exc:
             raise EmptyTranscriptError(str(exc)) from exc
         except answer_scoring.ScoringModelError as exc:

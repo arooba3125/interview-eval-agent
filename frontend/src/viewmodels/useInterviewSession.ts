@@ -13,7 +13,7 @@ export type Phase = "loading" | "answering" | "saving" | "done" | "error";
  * background while the candidate carries on. All results are shown in the final report.
  */
 export function useInterviewSession(sessionId: string) {
-  const [record] = useState<SessionRecord | null>(() => historyStore.get(sessionId));
+  const [record, setRecord] = useState<SessionRecord | null>(() => historyStore.get(sessionId));
   const [phase, setPhase] = useState<Phase>("loading");
   const [question, setQuestion] = useState<Question | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -37,7 +37,11 @@ export function useInterviewSession(sessionId: string) {
       const q = await interviewApi.nextQuestion(sessionId);
       if (!alive.current) return;
       setQuestion(q);
-      if (!q) historyStore.complete(sessionId);
+      setRecord(historyStore.get(sessionId)); // the question source note may have changed
+      if (!q) {
+        historyStore.complete(sessionId);
+        void interviewApi.endSession?.(sessionId);
+      }
       setPhase(q ? "answering" : "done");
     } catch (e) {
       if (!alive.current) return;
@@ -56,7 +60,7 @@ export function useInterviewSession(sessionId: string) {
       setSubmitError(null);
       setPhase("saving");
       try {
-        const job = await submitAnswerForAnalysis(recording, question.text);
+        const job = await submitAnswerForAnalysis(recording, question.text, question.key_points);
         await interviewApi.submitAnswer(sessionId, question.id, recording);
         if (!alive.current) return false;
         historyStore.appendResult(sessionId, {
@@ -80,11 +84,14 @@ export function useInterviewSession(sessionId: string) {
     [sessionId, question, loadNext],
   );
 
-  const finishEarly = useCallback(() => historyStore.complete(sessionId), [sessionId]);
+  const finishEarly = useCallback(() => {
+    historyStore.complete(sessionId);
+    void interviewApi.endSession?.(sessionId);
+  }, [sessionId]);
 
   return {
     record, phase, question, loadError, submitError, answeredCount, justSaved,
-    isLastQuestion: !!question && question.index >= question.total,
+    isLastQuestion: !!question && question.total !== null && question.index >= question.total,
     submit, loadNext, finishEarly,
   };
 }

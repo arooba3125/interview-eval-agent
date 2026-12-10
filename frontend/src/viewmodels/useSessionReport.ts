@@ -21,6 +21,6 @@ export function useSessionReport(sessionId: string) {
     ready: jobs.ready,
     jobFor: jobs.jobFor,
     transcriptFor: jobs.transcriptFor,
-    totalQuestions: results[0]?.question.total ?? 0,
+    totalQuestions: results[0]?.question.total ?? null,
   };
 }

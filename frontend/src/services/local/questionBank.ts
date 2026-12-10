@@ -9,7 +9,12 @@ export interface PracticeQuestion {
   kind: "technical" | "behavioural";
   /** Why this question was chosen: the CV or job-description line it matches best. */
   reason?: string;
+  /** Key points of a question written by Gemini (built-in questions have theirs in rubrics.json). */
+  key_points?: KeyPoints;
+  source?: "gemini" | "bank";
 }
+
+import type { KeyPoints } from "../../domain/types";
 
 const T = (topic: string, text: string): PracticeQuestion => ({ topic, text, kind: "technical" });
 const B = (topic: string, text: string): PracticeQuestion => ({ topic, text, kind: "behavioural" });
@@ -154,6 +159,31 @@ function best(pool: PracticeQuestion[], n: number, opts: PickOptions): PracticeQ
   }
   for (const { q } of scored) if (picked.length < n && !picked.includes(q)) picked.push(q);
   return picked;
+}
+
+/**
+ * Every question that may be asked for the role, in the order to ask them: best first (CV match, or
+ * not asked before), one per topic while possible. Mixed interviews alternate technical and
+ * behavioural questions until one kind runs out.
+ */
+export function orderQuestions(role: string, type: string, opts: PickOptions = {}): PracticeQuestion[] {
+  const pool = candidateQuestions(role, !!opts.matches);
+  const technical = best(pool.filter((q) => q.kind === "technical"), Infinity, opts);
+  const behavioural = best(pool.filter((q) => q.kind === "behavioural"), Infinity, opts);
+  if (type === "technical") return technical;
+  if (type === "behavioural") return behavioural;
+  const out: PracticeQuestion[] = [];
+  for (let i = 0; i < Math.max(technical.length, behavioural.length); i++) {
+    if (technical[i]) out.push(technical[i]);
+    if (behavioural[i]) out.push(behavioural[i]);
+  }
+  return out;
+}
+
+/** The kinds of the next `n` questions: all one kind, or alternating for a mixed interview. */
+export function nextKinds(type: string, askedSoFar: number, n: number): ("technical" | "behavioural")[] {
+  if (type === "technical" || type === "behavioural") return Array(n).fill(type);
+  return Array.from({ length: n }, (_, i) => ((askedSoFar + i) % 2 === 0 ? "technical" : "behavioural"));
 }
 
 /** Four questions per session: technical, behavioural, or two of each (alternating). */

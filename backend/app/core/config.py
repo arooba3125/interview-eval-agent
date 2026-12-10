@@ -7,7 +7,8 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # backend/.env, wherever the server is started from (a .env in the current folder overrides it).
+    model_config = SettingsConfigDict(env_file=(REPO_ROOT / "backend" / ".env", ".env"), extra="ignore")
 
     app_env: str = "development"
     database_url: str = "sqlite:///./interview.db"
@@ -46,6 +47,11 @@ class Settings(BaseSettings):
     # Load the analysis models in the background when the server starts, so the first answer is not
     # slowed by loading them (about 1 to 3 minutes on a laptop CPU).
     warm_up_models: bool = True
+    # Optional: questions written by Google's Gemini API for the role and CV (app/services/gemini_questions.py).
+    # Without a key, questions come from the built-in bank. "auto" picks the newest Gemini Flash model.
+    gemini_api_key: str = ""
+    gemini_model: str = "auto"
+    gemini_timeout_s: float = 45.0
     face_landmarker_path: Path = REPO_ROOT / "models" / "checkpoints" / "mediapipe" / "face_landmarker.task"
     # Kept under Starlette's 1 MB in-memory spool limit, so uploaded frames never touch the disk.
     max_frame_upload_kb: int = 1000

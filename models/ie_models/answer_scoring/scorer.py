@@ -203,14 +203,16 @@ class AnswerScorer:
         return out
 
     # ---- full score ---------------------------------------------------------------------
-    def score(self, question: str, transcript: str) -> AnswerScore:
+    def score(self, question: str, transcript: str, rubric: dict | None = None) -> AnswerScore:
+        """`rubric` ({kind, core, advanced}) is used when given, for questions that are not in
+        rubrics.json (for example generated ones); otherwise it is looked up by the question text."""
         answer = " ".join(str(transcript or "").split())[:MAX_CHARS]
         if not answer:
             raise EmptyAnswerError("The transcript is empty: there is no answer to score.")
         question = " ".join(str(question or "").split())
         cos, rel = self.relevance(question, answer)
         on_topic = cos >= self.cal.relevance_threshold
-        rubric = self.rubrics.get(normalise_question(question))
+        rubric = valid_rubric(rubric) or self.rubrics.get(normalise_question(question))
         if rubric is None:
             return AnswerScore(kind="unknown", relevance=round(rel, 3), on_topic=on_topic, model=self.model_name)
 
@@ -236,6 +238,17 @@ class AnswerScorer:
         )
 
 
+def valid_rubric(rubric: dict | None) -> dict | None:
+    """A supplied rubric in the rubrics.json format, cleaned; None when it is missing or unusable."""
+    if not isinstance(rubric, dict) or rubric.get("kind") not in ("technical", "behavioural"):
+        return None
+    clean = lambda xs: [" ".join(str(x).split())[:300] for x in (xs or []) if str(x).strip()][:8]  # noqa: E731
+    core = clean(rubric.get("core"))
+    if not core:
+        return None
+    return {"kind": rubric["kind"], "core": core, "advanced": clean(rubric.get("advanced"))}
+
+
 def knowledge_level(completeness: float, depth: float, on_topic: bool) -> str:
     """Estimated from coverage of the reference key points (not a test of the person)."""
     if not on_topic or completeness < 0.25:
@@ -256,12 +269,13 @@ def load_scorer(encoder_dir: str | Path, nli_dir: str | Path) -> AnswerScorer:
     return _scorer(str(Path(encoder_dir).resolve()), str(Path(nli_dir).resolve()))
 
 
-def score_answer(question: str, transcript: str, encoder_dir: str | Path, nli_dir: str | Path) -> AnswerScore:
+def score_answer(question: str, transcript: str, encoder_dir: str | Path, nli_dir: str | Path,
+                 rubric: dict | None = None) -> AnswerScore:
     """Score one answer; suggestions are added from the result (ie_models.feedback)."""
     from ie_models.feedback import build_suggestions
 
     if not str(transcript or "").strip():  # reject before loading the models
         raise EmptyAnswerError("The transcript is empty: there is no answer to score.")
-    result = load_scorer(encoder_dir, nli_dir).score(question, transcript)
+    result = load_scorer(encoder_dir, nli_dir).score(question, transcript, rubric)
     result.suggestions = build_suggestions(result)
     return result

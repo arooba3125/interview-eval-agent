@@ -8,6 +8,8 @@ export interface SessionCreate {
   consent_video_analysis: boolean;
   /** CV or job description used to choose the questions. Never stored with the session. */
   profile_text?: string;
+  /** Let Gemini write the questions (role, level and CV text are sent to Google). */
+  use_gemini?: boolean;
 }
 
 export interface Session {
@@ -16,8 +18,13 @@ export interface Session {
   experience_level: string;
   interview_type: string;
   consent_video_analysis: boolean;
-  /** "profile": questions chosen to match a CV or job description; "bank": from the role's set. */
-  question_source?: "profile" | "bank";
+  /**
+   * "gemini": questions written by Gemini for the role (and CV); "profile": built-in questions matched
+   * to a CV or job description; "bank": built-in questions for the role.
+   */
+  question_source?: "gemini" | "profile" | "bank";
+  /** Sessions from this version continue until the candidate ends them (no fixed number of questions). */
+  open_ended?: boolean;
   /** Why the questions are not personalised although a CV or job description was given. */
   question_note?: string;
 }
@@ -27,9 +34,20 @@ export interface Question {
   text: string;
   topic: string;
   index: number;
-  total: number;
-  /** The CV or job-description line this question was matched to, if any. */
+  /** Number of questions in the session, or null when it continues until the candidate ends it. */
+  total: number | null;
+  /** The CV or job-description detail this question is about, if any. */
   reason?: string;
+  /** Reference key points of a generated question (built-in questions have theirs on the server). */
+  key_points?: KeyPoints;
+  source?: "gemini" | "bank";
+}
+
+/** Key points a good answer would state, in the backend's rubric format. */
+export interface KeyPoints {
+  kind: "technical" | "behavioural";
+  core: string[];
+  advanced: string[];
 }
 
 export interface LabelScore {
@@ -166,6 +184,8 @@ export interface InterviewConfig {
   interview_type: InterviewType;
   /** Optional CV or job description, to choose matching questions. Kept for this tab only. */
   profile_text?: string;
+  /** Let Gemini write the questions, when it is set up on the backend. */
+  use_gemini?: boolean;
 }
 
 /**

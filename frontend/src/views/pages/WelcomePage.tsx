@@ -68,15 +68,15 @@ export default function WelcomePage() {
         <dl className="hero__card hero__facts" aria-label="Session overview">
           <div>
             <dt>Questions</dt>
-            <dd>4</dd>
+            <dd>Until you stop</dd>
           </div>
           <div>
             <dt>Per answer</dt>
             <dd>Up to 3 min</dd>
           </div>
           <div>
-            <dt>Duration</dt>
-            <dd>About 15 min</dd>
+            <dt>Questions from</dt>
+            <dd>Your role and CV</dd>
           </div>
           <div>
             <dt>Camera</dt>

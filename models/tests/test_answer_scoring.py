@@ -90,3 +90,13 @@ def test_star_parts_are_matched_one_to_one() -> None:
     assert len({p.evidence for p in found}) == len(found)  # each part cites a different sentence
     vague = s.star_parts("Teamwork matters a lot to me. Good teams listen to each other and share credit.")
     assert not any(p.covered for p in vague)
+
+
+def test_supplied_rubric_is_cleaned() -> None:
+    from ie_models.answer_scoring.scorer import valid_rubric
+
+    r = valid_rubric({"kind": "technical", "core": ["  A cache  stores results. ", "", "x" * 400], "advanced": None})
+    assert r == {"kind": "technical", "core": ["A cache stores results.", "x" * 300], "advanced": []}
+    assert valid_rubric({"kind": "other", "core": ["a"]}) is None
+    assert valid_rubric({"kind": "behavioural", "core": []}) is None
+    assert valid_rubric(None) is None

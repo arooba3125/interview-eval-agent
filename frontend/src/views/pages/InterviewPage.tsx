@@ -40,7 +40,7 @@ export default function InterviewPage() {
   // Open the mic/camera once so the preview is live before recording.
   useEffect(() => {
     if (vm.record) void media.open();
-  }, [vm.record]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [vm.record?.session.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (vm.phase === "answering" && vm.justSaved) questionRef.current?.focus();
@@ -99,6 +99,7 @@ export default function InterviewPage() {
             {labelFor(EXPERIENCE_LEVELS, s.experience_level)} · {labelFor(INTERVIEW_TYPES, s.interview_type)} ·{" "}
             {cameraOn ? "Camera and microphone" : "Microphone only"}
             {s.question_source === "profile" && " · Questions matched to your text"}
+            {s.question_source === "gemini" && " · Questions written by Gemini"}
           </p>
           {s.question_note && <p className="source-note">{s.question_note}</p>}
         </div>
@@ -106,7 +107,7 @@ export default function InterviewPage() {
         <div className="room-head__end">
           {confirmEnd ? (
             <div className="confirm" role="group" aria-label="Confirm ending the interview">
-              <span className="small">End the interview?</span>
+              <span className="small">End the interview and see your report?</span>
               <button type="button" className="btn btn--danger btn--sm" onClick={endInterview}>
                 End
               </button>
@@ -117,7 +118,7 @@ export default function InterviewPage() {
           ) : (
             <button
               type="button"
-              className="btn btn--ghost btn--sm"
+              className="btn btn--secondary btn--sm"
               onClick={() => setConfirmEnd(true)}
               disabled={media.status === "recording" || vm.phase === "saving"}
             >
@@ -127,7 +128,12 @@ export default function InterviewPage() {
         </div>
       </div>
 
-      {vm.phase === "loading" && <StatusMessage variant="loading" title="Loading the next question…" />}
+      {vm.phase === "loading" && (
+        <StatusMessage
+          variant="loading"
+          title={s.question_source === "gemini" ? "Gemini is writing your next question…" : "Loading the next question…"}
+        />
+      )}
 
       {vm.phase === "error" && (
         <StatusMessage

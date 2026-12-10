@@ -19,9 +19,18 @@ ANSWER_SCORE_NOTICE = (
 )
 
 
+class KeyPointsIn(BaseModel):
+    """Reference key points for a question that is not in the built-in bank (a generated question),
+    in the rubrics.json format: short statements that a good answer would make."""
+    kind: Literal["technical", "behavioural"]
+    core: list[str] = Field(min_length=1, max_length=8)
+    advanced: list[str] = Field(default_factory=list, max_length=8)
+
+
 class AnswerScoreRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     transcript: str = Field(max_length=20_000)
+    key_points: KeyPointsIn | None = None
 
 
 class KeyPoint(BaseModel):

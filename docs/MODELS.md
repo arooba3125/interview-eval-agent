@@ -179,7 +179,7 @@ the CPU: a pretrained sentence encoder and an NLI cross-encoder fine-tuned on Sc
 | `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` fine-tuned on SciEntsBank (NLI cross-encoder, 184M; folder `nli-deberta-v3-base-scientsbank`) | For each key point and its three best passages: P(entailment), P(neutral), P(contradiction) |
 
 Pipeline: the transcript is split into sentences and two-sentence passages; each key point
-(`answer_scoring/rubrics.json`, 28 questions, core and deeper points, plus STAR parts for
+(`answer_scoring/rubrics.json`, 68 questions, core and deeper points, plus STAR parts for
 behavioural questions) is matched to its most similar passages, then checked with NLI.
 
 - **Covered**: P(entailment) >= 0.6 with the fine-tuned model (0.45 with the zero-shot one). **Possible conflict**: not covered and P(contradiction) >= 0.55

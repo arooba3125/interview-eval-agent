@@ -227,6 +227,21 @@ export const localInterviewApi: InterviewApi = {
     return session;
   },
 
+  async createRetry(from, question) {
+    const id = crypto.randomUUID?.() ?? `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const session: Session = { ...from, id, open_ended: false, is_retry: true, question_note: undefined };
+    const repeated: PracticeQuestion = {
+      text: question.text,
+      topic: question.topic,
+      kind: question.key_points?.kind ?? (from.interview_type === "behavioural" ? "behavioural" : "technical"),
+      reason: question.reason,
+      key_points: question.key_points,
+      source: question.source,
+    };
+    putState(id, { session, questions: [repeated], answered: 0 });
+    return session;
+  },
+
   async nextQuestion(sessionId) {
     let state = getState(sessionId);
     if (state.answered >= state.questions.length) {

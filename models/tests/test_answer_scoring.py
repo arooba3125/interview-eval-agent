@@ -100,3 +100,17 @@ def test_supplied_rubric_is_cleaned() -> None:
     assert valid_rubric({"kind": "other", "core": ["a"]}) is None
     assert valid_rubric({"kind": "behavioural", "core": []}) is None
     assert valid_rubric(None) is None
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("The speaker gives an example from their code.", "You give an example from your code."),
+    ("The speaker applies a principle.", "You apply a principle."),
+    ("The speaker discusses the trade-off.", "You discuss the trade-off."),
+    ("The speaker has a clear goal.", "You have a clear goal."),
+    ("The speaker took steps to fix it.", "You took steps to fix it."),
+    ("Indexes speed up reads.", "Indexes speed up reads."),
+])
+def test_key_points_are_shown_in_the_second_person(text, expected) -> None:
+    from ie_models.answer_scoring.scorer import to_second_person
+
+    assert to_second_person(text) == expected

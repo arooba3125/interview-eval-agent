@@ -16,14 +16,16 @@ export type SetupErrors = Partial<Record<Field, string>>;
  * ViewModel for the setup form: role, experience level, interview type and an optional CV or job
  * description (used to choose matching questions), with validation.
  */
-export function useInterviewSetup() {
+export function useInterviewSetup(initialType?: string | null) {
   const draft = setupDraft.load();
   const draftIsKnownRole = !!draft && (JOB_ROLES as readonly string[]).includes(draft.job_role);
 
   const [role, setRole] = useState<string>(draft ? (draftIsKnownRole ? draft.job_role : OTHER_ROLE) : "");
   const [customRole, setCustomRole] = useState(draft && !draftIsKnownRole ? draft.job_role : "");
   const [level, setLevel] = useState<ExperienceLevel | "">(draft?.experience_level ?? "");
-  const [type, setType] = useState<InterviewType | "">(draft?.interview_type ?? "");
+  const [type, setType] = useState<InterviewType | "">(
+    INTERVIEW_TYPES.find((o) => o.value === initialType)?.value ?? draft?.interview_type ?? "",
+  );
   const [profile, setProfile] = useState(draft?.profile_text ?? "");
   const [useGemini, setUseGemini] = useState(draft?.use_gemini ?? true);
   /** Whether the backend can ask Gemini for questions; null while checking or when unreachable. */

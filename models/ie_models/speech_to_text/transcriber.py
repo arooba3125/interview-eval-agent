@@ -42,9 +42,16 @@ SAMPLE_RATE = 16_000  # Whisper expects 16 kHz mono
 # probability, or words with no duration; they are dropped. Real speech scored around -0.15 / 0.0.
 HALLUCINATION_LOGPROB = -1.0
 HALLUCINATION_NO_SPEECH = 0.3
+# Beeps and similar sounds can pass the voice filter and become "Thanks for watching!" with a less
+# extreme log-probability (-0.80 to -0.94) but a no-speech probability of 0.80 to 0.90. Real speech, even
+# very quiet or noisy, stayed at 0.21 or below, so a clearly raised value needs less doubt about the words.
+NON_SPEECH_LOGPROB = -0.5
+NON_SPEECH_PROB = 0.6
 
 
 def _is_hallucination(seg) -> bool:
+    if seg.no_speech_prob > NON_SPEECH_PROB and seg.avg_logprob < NON_SPEECH_LOGPROB:
+        return True
     if seg.avg_logprob >= HALLUCINATION_LOGPROB:
         return False
     words = seg.words or []

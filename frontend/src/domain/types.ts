@@ -25,6 +25,8 @@ export interface Session {
   question_source?: "gemini" | "profile" | "bank";
   /** Sessions from this version continue until the candidate ends them (no fixed number of questions). */
   open_ended?: boolean;
+  /** This session repeats one question from an earlier report. */
+  is_retry?: boolean;
   /** Why the questions are not personalised although a CV or job description was given. */
   question_note?: string;
 }

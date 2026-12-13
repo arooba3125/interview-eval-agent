@@ -18,6 +18,7 @@ export default function SessionCard({ item, onRemove }: Props) {
       <div className="session-card__head">
         <h3 className="session-card__title">{s.job_role}</h3>
         <div className="session-card__badges">
+          {s.is_retry && <span className="badge badge--device-idle">One question</span>}
           {inProgress && <span className="badge badge--progress">In progress</span>}
         </div>
       </div>

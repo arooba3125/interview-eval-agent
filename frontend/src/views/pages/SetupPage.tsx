@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { OTHER_ROLE, PROFILE_MAX, useInterviewSetup } from "../../viewmodels/useInterviewSetup";
 import { extractProfileText } from "../../services/questionGenApi";
@@ -17,7 +17,8 @@ const PROFILE_PLACEHOLDER = [
 export default function SetupPage() {
   const headingRef = usePageTitle("Set up your interview");
   const navigate = useNavigate();
-  const vm = useInterviewSetup();
+  const [params] = useSearchParams();
+  const vm = useInterviewSetup(params.get("type"));
   const [fileError, setFileError] = useState<string | null>(null);
   const [fileNote, setFileNote] = useState<string | null>(null);
   const [reading, setReading] = useState(false);

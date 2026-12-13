@@ -1,6 +1,9 @@
 import type { Question } from "../../domain/types";
+import { useSpokenQuestion } from "../../viewmodels/useSpokenQuestion";
 
-export default function QuestionCard({ question }: { question: Question }) {
+/** The question, which can also be read aloud. `recording` silences it so it is not recorded. */
+export default function QuestionCard({ question, recording }: { question: Question; recording: boolean }) {
+  const voice = useSpokenQuestion(question.id, question.text, recording);
   return (
     <section className="card question-card" aria-labelledby="question-text">
       <p className="eyebrow">{question.topic}</p>
@@ -16,6 +19,22 @@ export default function QuestionCard({ question }: { question: Question }) {
         </p>
       )}
       <p className="question-card__hint">Aim for 1–2 minutes.</p>
+      {voice.available && (
+        <div className="question-card__voice">
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            onClick={voice.speaking ? voice.stop : voice.read}
+            disabled={recording}
+          >
+            {voice.speaking ? "Stop reading" : "Read aloud"}
+          </button>
+          <label className="check small">
+            <input type="checkbox" checked={voice.auto} onChange={(e) => voice.setAuto(e.target.checked)} />
+            <span>Read new questions</span>
+          </label>
+        </div>
+      )}
     </section>
   );
 }

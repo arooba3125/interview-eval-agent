@@ -1,5 +1,7 @@
 import { useMemo } from "react";
+import { compareWithPrevious } from "../domain/progress";
 import { deliveryOverview } from "../domain/scoring";
+import { historyStore } from "../services/historyStore";
 import { useAnswerJobs } from "./useAnswerJobs";
 
 /**
@@ -12,7 +14,12 @@ export function useSessionReport(sessionId: string) {
   const { record, results } = jobs;
   const finished = useMemo(() => results.filter((r) => r.analysis_status !== "pending"), [results]);
   const delivery = useMemo(() => deliveryOverview(finished), [finished]);
+  const comparisons = useMemo(() => {
+    const records = historyStore.list();
+    return new Map(finished.map((r) => [r.question.id, compareWithPrevious(records, r)]));
+  }, [finished]);
   return {
+    comparisonFor: (questionId: string) => comparisons.get(questionId) ?? null,
     status: record ? ("ready" as const) : ("not-found" as const),
     record,
     results,

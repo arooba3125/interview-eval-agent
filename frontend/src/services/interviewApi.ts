@@ -12,6 +12,8 @@ export interface InterviewApi {
   readonly mode: "local" | "http";
   createSession(body: SessionCreate): Promise<Session>;
   nextQuestion(sessionId: string): Promise<Question | null>;
+  /** A new one-question session that repeats a question, to compare with the earlier attempt. */
+  createRetry?(from: Session, question: Question): Promise<Session>;
   /** Marks the question answered. `recording` is the webm from MediaRecorder. */
   submitAnswer(sessionId: string, questionId: string, recording: Blob): Promise<void>;
   /** The candidate ended the interview: stop preparing questions and forget the CV text. */

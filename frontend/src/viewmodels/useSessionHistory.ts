@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { SessionRecord } from "../domain/types";
+import { progressPoints } from "../domain/progress";
 import { deliveryOverview } from "../domain/scoring";
 import { historyStore } from "../services/historyStore";
 
@@ -30,6 +31,8 @@ export function useSessionHistory() {
     [records, roleFilter],
   );
 
+  const progress = useMemo(() => progressPoints(items.map((i) => i.record)), [items]);
+
   const roles = useMemo(() => Array.from(new Set(records.map((r) => r.session.job_role))).sort(), [records]);
 
   const remove = useCallback((id: string) => {
@@ -37,5 +40,5 @@ export function useSessionHistory() {
     setRecords(historyStore.list());
   }, []);
 
-  return { items, roles, roleFilter, setRoleFilter, remove, totalCount: records.length };
+  return { items, progress, roles, roleFilter, setRoleFilter, remove, totalCount: records.length };
 }

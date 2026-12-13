@@ -73,9 +73,23 @@ class Calibration:
         return cls(**values)
 
 
-_SECOND_PERSON = [("The speaker ", "You "), (" they ", " you "), (" their ", " your "), (" them", " you"),
-                  ("You describes ", "You describe "), ("You explains ", "You explain "),
-                  ("You reflects ", "You reflect "), ("You has ", "You have "), ("You is ", "You are ")]
+_SECOND_PERSON = [("The speaker ", "You "), (" they ", " you "), (" their ", " your "), (" them", " you")]
+_IRREGULAR = {"has": "have", "is": "are", "was": "were", "does": "do", "goes": "go"}
+_NOT_VERBS = {"always", "perhaps", "sometimes"}
+
+
+def _second_person_verb(match: re.Match) -> str:
+    """'You gives' -> 'You give', 'You applies' -> 'You apply'; other words are kept."""
+    verb = match.group(1)
+    if verb in _IRREGULAR:
+        verb = _IRREGULAR[verb]
+    elif verb.endswith("ies"):
+        verb = verb[:-3] + "y"
+    elif re.search(r"(ss|sh|ch|x|zz)es$", verb):
+        verb = verb[:-2]
+    elif verb.endswith("s") and not verb.endswith("ss") and verb not in _NOT_VERBS:
+        verb = verb[:-1]
+    return f"You {verb}"
 
 
 def to_second_person(text: str) -> str:
@@ -84,7 +98,7 @@ def to_second_person(text: str) -> str:
         return text
     for a, b in _SECOND_PERSON:
         text = text.replace(a, b)
-    return text
+    return re.sub(r"^You (\w+)", _second_person_verb, text)
 
 
 def normalise_question(text: str) -> str:

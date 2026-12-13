@@ -91,7 +91,11 @@ class AnswerJobQueue:
                 return None
             ahead = 0
             if job.status == "queued":
-                ahead = sum(1 for j in self._jobs.values() if j.status in ("queued", "processing") and j.created < job.created)
+                # Jobs are kept in submission order (timestamps can be equal for answers sent close together).
+                for other in self._jobs.values():
+                    if other is job:
+                        break
+                    ahead += other.status in ("queued", "processing")
             return job, ahead
 
     def run_pending(self) -> None:

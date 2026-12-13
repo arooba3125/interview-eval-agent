@@ -62,7 +62,7 @@ export default function RecordingControls(p: Props) {
       {p.recording?.silent && (
         <StatusMessage variant="warning" title="No sound was picked up">
           Check that the microphone is not muted and that the browser can use it (site settings, and on Windows
-          Settings › Privacy &amp; security › Microphone), then reload and record again.
+          Settings › Privacy &amp; security › Microphone), then reload and record again. An answer without speech is not scored.
         </StatusMessage>
       )}
 
@@ -77,17 +77,17 @@ export default function RecordingControls(p: Props) {
             <audio className="replay__media" src={p.recording.url} controls aria-label="Replay of your recorded answer" />
           )}
           <div className="btn-row">
-            <button type="button" className="btn btn--secondary" onClick={p.onDiscard} disabled={p.disabled}>
+            <button type="button" className={p.recording.silent ? "btn btn--primary" : "btn btn--secondary"} onClick={p.onDiscard} disabled={p.disabled}>
               Record again
             </button>
             <button
               ref={submitRef}
               type="button"
-              className="btn btn--primary"
+              className={p.recording.silent ? "btn btn--ghost" : "btn btn--primary"}
               onClick={p.onSubmit}
               disabled={p.disabled || !!p.submitBusyLabel}
             >
-              {p.submitBusyLabel ?? p.submitLabel ?? "Submit answer"}
+              {p.submitBusyLabel ?? (p.recording.silent ? "Submit anyway" : (p.submitLabel ?? "Submit answer"))}
             </button>
           </div>
         </div>

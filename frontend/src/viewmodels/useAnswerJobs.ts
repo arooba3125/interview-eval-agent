@@ -8,10 +8,15 @@ const POLL_MS = 1500;
 
 /** The stored results of a finished job (what the report needs later, without the transcript text). */
 function resultPatch(job: AnswerJob): Partial<QuestionResult> {
-  const failed = job.status === "error";
+  const noSpeech = job.status === "done" && job.transcription?.speech_detected === false;
+  const failed = job.status === "error" || noSpeech;
   return {
     analysis_status: failed ? "error" : "done",
-    analysis_error: failed ? (job.errors.transcription ?? "The answer could not be analysed.") : undefined,
+    analysis_error: noSpeech
+      ? "No speech was recognised in this recording, so it was not scored."
+      : failed
+        ? (job.errors.transcription ?? "The answer could not be analysed.")
+        : undefined,
     measured_delivery: job.transcription?.delivery ?? null,
     answer_score: job.answer_score,
     text_emotion: job.text_emotion,

@@ -151,16 +151,36 @@ export default function InterviewPage() {
 
       {showQuestion && vm.question && (
         <div className="room">
-          <div className="room__main stack-lg">
+          <div className="room__question stack-md">
             {vm.justSaved && vm.phase === "answering" && (
               <p className="saved-note" role="status">
                 <span className="saved-note__icon" aria-hidden="true">✓</span>
-                Answer {vm.justSaved} saved. It is being analysed in the background; all results are in your report at the end.
+                Answer {vm.justSaved} saved. Results will be in your report.
               </p>
             )}
             <div ref={questionRef} tabIndex={-1} className="focus-target">
-              <QuestionCard question={vm.question} />
+              <QuestionCard question={vm.question} recording={media.status === "recording"} />
             </div>
+          </div>
+
+          <div className="room__main stack-md">
+            {/* While reviewing a video answer, its replay takes the place of the live view. */}
+            {cameraOn && media.recording ? null : cameraOn ? (
+              <CameraPreview
+                stream={media.stream}
+                recording={media.status === "recording"}
+                placeholder={media.status === "error" ? "Camera not available" : "Starting camera…"}
+              />
+            ) : (
+              <div className={`stage${media.status === "recording" ? " stage--recording" : ""}`}>
+                <span className="stage__orb">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" />
+                  </svg>
+                </span>
+                <p>{media.status === "recording" ? "Listening…" : "Microphone only"}</p>
+              </div>
+            )}
 
             {vm.phase === "answering" && (
               <>
@@ -211,33 +231,11 @@ export default function InterviewPage() {
             )}
 
             {vm.phase === "saving" && <StatusMessage variant="loading" title="Saving your answer…" />}
-
           </div>
 
-          <aside className="room__side stack-md" aria-label="Your camera and microphone">
-            {cameraOn ? (
-              <>
-                <CameraPreview
-                  stream={media.stream}
-                  recording={media.status === "recording"}
-                  placeholder={media.status === "error" ? "Camera not available" : "Starting camera…"}
-                />
-                <GazeObservation state={gaze} onRetry={gaze.retry} cameraError={media.error} />
-              </>
-            ) : (
-              <div className="card mic-only">
-                <svg className="mic-only__icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" />
-                </svg>
-                <p>Microphone only</p>
-                {media.status === "recording" && (
-                  <span className="pill pill--rec">
-                    <span className="rec-dot" aria-hidden="true" /> Recording
-                  </span>
-                )}
-              </div>
-            )}
+          <aside className="room__side stack-md" aria-label="Analysis">
             <AnalysisQueue results={analysis.results} jobFor={analysis.jobFor} />
+            {cameraOn && s.consent_video_analysis && <GazeObservation state={gaze} onRetry={gaze.retry} cameraError={media.error} />}
           </aside>
         </div>
       )}

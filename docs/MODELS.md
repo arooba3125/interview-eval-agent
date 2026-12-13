@@ -115,7 +115,9 @@ The delivery panel shows the count, the rate per minute and when each one was he
   `results/fillers_results_run1_one_layer.json`.
 
 Transcription settings that matter here: segments with average log-probability < −1.0 and
-no-speech probability > 0.3 (or mostly zero-length words) are dropped as hallucinations, and
+no-speech probability > 0.3 (or mostly zero-length words) are dropped as hallucinations. So are segments
+with no-speech probability > 0.6 and average log-probability < −0.5, which is how text invented over beeps
+and other non-speech sounds looks (real speech, even quiet or noisy, stayed at 0.21 or below). The
 temperature fallback is off (it only re-decoded trailing noise and tripled the run time).
 
 ## Gaze direction (visual_analysis)

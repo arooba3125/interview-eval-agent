@@ -14,6 +14,7 @@ export interface SessionCreate {
   follow_ups?: boolean;
   /** Let Gemini write the follow-ups: the text of each answer is sent to Google. Off unless chosen. */
   gemini_follow_ups?: boolean;
+  interviewer?: Interviewer;
 }
 
 export interface Session {
@@ -31,6 +32,8 @@ export interface Session {
   open_ended?: boolean;
   /** Who writes follow-up questions; absent when they are off. */
   follow_ups?: "local" | "gemini";
+  /** How questions are asked; absent in sessions from older versions (balanced). */
+  interviewer?: Interviewer;
   /** This session repeats one question from an earlier report. */
   is_retry?: boolean;
   /** Why the questions are not personalised although a CV or job description was given. */
@@ -189,6 +192,7 @@ export interface GazeResult {
 
 export type ExperienceLevel = "intern" | "junior" | "mid" | "senior";
 export type InterviewType = "technical" | "behavioural" | "mixed";
+export type Interviewer = "balanced" | "friendly" | "strict" | "expert";
 
 /** What the candidate picks on the setup form, before consent is given. */
 export interface InterviewConfig {
@@ -201,6 +205,7 @@ export interface InterviewConfig {
   use_gemini?: boolean;
   follow_ups?: boolean;
   gemini_follow_ups?: boolean;
+  interviewer?: Interviewer;
 }
 
 /**

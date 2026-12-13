@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import type { SessionListItem } from "../../viewmodels/useSessionHistory";
+import { interviewerNote } from "../../domain/interviewers";
 import { EXPERIENCE_LEVELS, INTERVIEW_TYPES, labelFor } from "../../domain/options";
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -23,7 +24,8 @@ export default function SessionCard({ item, onRemove }: Props) {
         </div>
       </div>
       <p className="session-card__meta">
-        {labelFor(EXPERIENCE_LEVELS, s.experience_level)} · {labelFor(INTERVIEW_TYPES, s.interview_type)} ·{" "}
+        {labelFor(EXPERIENCE_LEVELS, s.experience_level)} · {labelFor(INTERVIEW_TYPES, s.interview_type)}
+            {interviewerNote(s.interviewer)} ·{" "}
         <time dateTime={record.started_at}>{dateFmt.format(new Date(record.started_at))}</time>
       </p>
       <div className="session-card__stats">

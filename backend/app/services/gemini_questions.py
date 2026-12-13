@@ -67,6 +67,35 @@ FOLLOW_UP_PROMPT = """You are an experienced interviewer. The candidate has just
 
 """ + KEY_POINT_RULES
 
+# How each interviewer style asks; the app adds its own greeting and spoken lines. "balanced" adds nothing.
+STYLE_PROMPTS = {
+    "friendly": """Friendly: warm, patient and conversational, with plain everyday words. Invite rather than test.
+- "I'd love to hear how you would speed up a slow page. Where would you begin?"
+- "Could you tell me about a time a project didn't go to plan, and what you learned from it?"
+- Follow-up: "You mentioned testing it first. Could you tell me a little more about how you did that?\"""",
+    "strict": """Strict: blunt and demanding. Short sentences, no softening such as "can you" or "could you". Ask for specifics, evidence, numbers or personal responsibility, and make the candidate defend a choice. Respectful, never rude, sarcastic or intimidating.
+- "Your page takes eight seconds to load. What do you check first, and why?"
+- "Describe a project that failed. What was your part in it?"
+- Follow-up: "You said you tested it. How, exactly? What did that prove?\"""",
+    "expert": """Expert: a specialist who wants depth. Ask about the mechanism underneath, the alternatives that were rejected, or where an approach stops working.
+- "What does the browser do between receiving the HTML and painting the first pixel, and where would you look for time lost?"
+- "Tell me about a technical decision you made. Which alternatives did you reject, and on what grounds?"
+- Follow-up: "Why that kind of test rather than another? What would it fail to catch?\"""",
+}
+
+
+def style_rules(interviewer: str) -> str:
+    """Extra system-prompt text for an interviewer style; empty for the default and unknown styles."""
+    style = STYLE_PROMPTS.get(interviewer)
+    if not style:
+        return ""
+    return (f"\n\nInterviewer style. Write every question so that this style is obvious from its wording. The examples "
+            f"show the manner only; do not reuse their topics.\n{style}\n"
+            "The style changes only the wording and angle of the question. Keep the difficulty right for the experience "
+            "level, keep to the word limit, write the key points exactly as described above, and do not add a greeting, "
+            "praise or judgement of the answer.")
+
+
 QUESTION_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -263,17 +292,18 @@ class GeminiQuestionGenerator:
             return self._resolved
 
     def generate(self, job_role: str, experience_level: str, kinds: list[str], profile: str = "",
-                 asked: list[str] | None = None) -> list[GeneratedQuestion]:
+                 asked: list[str] | None = None, interviewer: str = "balanced") -> list[GeneratedQuestion]:
         asked = list(asked or [])
-        payload = self._ask(SYSTEM_PROMPT, build_prompt(job_role, experience_level, kinds, profile, asked), self._timeout)
+        payload = self._ask(SYSTEM_PROMPT + style_rules(interviewer),
+                            build_prompt(job_role, experience_level, kinds, profile, asked), self._timeout)
         return parse_questions(payload, kinds, asked)
 
     def follow_up(self, job_role: str, experience_level: str, kind: str, question: str, answer: str,
-                  asked: list[str] | None = None, timeout_s: float = 12.0) -> GeneratedQuestion:
+                  asked: list[str] | None = None, timeout_s: float = 12.0, interviewer: str = "balanced") -> GeneratedQuestion:
         """One follow-up to an answer. The candidate is waiting, so it is given less time than a batch."""
         asked = [*(asked or []), question]
         prompt = build_follow_up_prompt(job_role, experience_level, kind, question, answer, asked)
-        payload = self._ask(FOLLOW_UP_PROMPT, prompt, min(timeout_s, self._timeout))
+        payload = self._ask(FOLLOW_UP_PROMPT + style_rules(interviewer), prompt, min(timeout_s, self._timeout))
         return parse_questions(payload, [kind], asked)[0]
 
     def _ask(self, system: str, prompt: str, budget_s: float) -> dict[str, Any]:

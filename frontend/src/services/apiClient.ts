@@ -27,8 +27,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const httpInterviewApi: InterviewApi = {
   mode: "http",
 
-  // The backend question flow does not use a CV, Gemini or follow-ups, so those choices are not sent.
-  createSession: ({ profile_text: _profile, use_gemini: _gemini, follow_ups: _f, gemini_follow_ups: _g, ...body }: SessionCreate) =>
+  // The backend question flow does not use a CV, Gemini, follow-ups or interviewer styles, so those choices are not sent.
+  createSession: ({ profile_text: _profile, use_gemini: _gemini, follow_ups: _f, gemini_follow_ups: _g, interviewer: _i, ...body }: SessionCreate) =>
     request<Session>("/sessions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

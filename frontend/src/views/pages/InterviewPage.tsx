@@ -4,6 +4,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { useInterviewSession } from "../../viewmodels/useInterviewSession";
 import { useMediaRecorder } from "../../viewmodels/useMediaRecorder";
 import { EXPERIENCE_LEVELS, INTERVIEW_TYPES, MAX_ANSWER_SECONDS, labelFor } from "../../domain/options";
+import { interviewerNote } from "../../domain/interviewers";
 import QuestionCard from "../components/QuestionCard";
 import QuestionProgress from "../components/QuestionProgress";
 import CameraPreview from "../components/CameraPreview";
@@ -99,6 +100,7 @@ export default function InterviewPage() {
             {cameraOn ? "Camera and microphone" : "Microphone only"}
             {s.question_source === "profile" && " · Questions matched to your text"}
             {s.question_source === "gemini" && " · Questions written by Gemini"}
+            {interviewerNote(s.interviewer)}
           </p>
           {s.question_note && <p className="source-note">{s.question_note}</p>}
         </div>
@@ -172,7 +174,12 @@ export default function InterviewPage() {
               </p>
             )}
             <div ref={questionRef} tabIndex={-1} className="focus-target">
-              <QuestionCard question={vm.question} recording={media.status === "recording"} />
+              <QuestionCard
+                question={vm.question}
+                recording={media.status === "recording"}
+                interviewer={s.interviewer}
+                isRetry={s.is_retry}
+              />
             </div>
           </div>
 

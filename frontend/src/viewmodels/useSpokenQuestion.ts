@@ -5,7 +5,7 @@ import { speechService } from "../services/speechService";
  * ViewModel for hearing the question: reads each new question aloud when automatic reading is on,
  * and on request. Reading stops while `muted` (recording), so it never ends up in the answer.
  */
-export function useSpokenQuestion(questionId: string, text: string, muted: boolean) {
+export function useSpokenQuestion(questionId: string, text: string, muted: boolean, rate = 1) {
   const [available, setAvailable] = useState(speechService.available);
   const [auto, setAutoState] = useState(speechService.autoRead.get);
   const [speaking, setSpeaking] = useState(false);
@@ -23,8 +23,8 @@ export function useSpokenQuestion(questionId: string, text: string, muted: boole
 
   const read = useCallback(() => {
     const id = ++reading.current;
-    setSpeaking(speechService.speak(text, () => id === reading.current && setSpeaking(false)));
-  }, [text]);
+    setSpeaking(speechService.speak(text, () => id === reading.current && setSpeaking(false), rate));
+  }, [text, rate]);
 
   useEffect(() => {
     if (muted) stop();

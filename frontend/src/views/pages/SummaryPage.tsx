@@ -3,6 +3,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { useSessionReport } from "../../viewmodels/useSessionReport";
 import { useRetryQuestion } from "../../viewmodels/useRetryQuestion";
 import type { Question } from "../../domain/types";
+import { interviewerNote } from "../../domain/interviewers";
 import { EXPERIENCE_LEVELS, INTERVIEW_TYPES, labelFor } from "../../domain/options";
 import { formatDuration } from "../../domain/scoring";
 import AttemptComparison from "../components/AttemptComparison";
@@ -105,7 +106,8 @@ export default function SummaryPage() {
             {s.job_role}
           </h1>
           <p className="muted">
-            {labelFor(EXPERIENCE_LEVELS, s.experience_level)} · {labelFor(INTERVIEW_TYPES, s.interview_type)} ·{" "}
+            {labelFor(EXPERIENCE_LEVELS, s.experience_level)} · {labelFor(INTERVIEW_TYPES, s.interview_type)}
+            {interviewerNote(s.interviewer)} ·{" "}
             <time dateTime={record.started_at}>{dateFmt.format(new Date(record.started_at))}</time>
           </p>
         </div>

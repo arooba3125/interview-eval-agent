@@ -7,6 +7,8 @@ from pydantic import BaseModel, Field
 
 from app.schemas.answer_score import KeyPointsIn
 
+Interviewer = Literal["balanced", "friendly", "strict", "expert"]  # how questions are worded, never how they are scored
+
 GENERATOR_NOTICE = (
     "Questions are written by Google's Gemini API. Your role, experience level and the CV or job "
     "description text are sent to Google for this. Your recordings are never sent: they are analysed on "
@@ -27,6 +29,7 @@ class GenerateQuestionsRequest(BaseModel):
     kinds: list[Literal["technical", "behavioural"]] = Field(min_length=1, max_length=6)
     profile: str = Field(default="", max_length=20_000, description="CV or job description text (optional)")
     asked: list[str] = Field(default_factory=list, max_length=200, description="Questions already asked")
+    interviewer: Interviewer = "balanced"
 
 
 class GeneratedQuestionOut(BaseModel):
@@ -51,6 +54,7 @@ class FollowUpRequest(BaseModel):
     asked: list[str] = Field(default_factory=list, max_length=200, description="Questions already asked")
     use_gemini: bool = Field(default=False, description="Send the answer's transcript to Gemini to write the question. "
                                                         "Only with the candidate's agreement")
+    interviewer: Interviewer = "balanced"
 
 
 class FollowUpOut(BaseModel):

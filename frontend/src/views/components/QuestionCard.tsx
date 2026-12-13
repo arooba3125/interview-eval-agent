@@ -1,15 +1,25 @@
-import type { Question } from "../../domain/types";
+import { leadIn, speechRate } from "../../domain/interviewers";
+import type { Interviewer, Question } from "../../domain/types";
 import { useSpokenQuestion } from "../../viewmodels/useSpokenQuestion";
 
+interface Props {
+  question: Question;
+  recording: boolean;
+  interviewer?: Interviewer;
+  isRetry?: boolean;
+}
+
 /** The question, which can also be read aloud. `recording` silences it so it is not recorded. */
-export default function QuestionCard({ question, recording }: { question: Question; recording: boolean }) {
-  const voice = useSpokenQuestion(question.id, question.text, recording);
+export default function QuestionCard({ question, recording, interviewer, isRetry }: Props) {
+  const lead = leadIn(interviewer, question, isRetry);
+  const voice = useSpokenQuestion(question.id, lead ? `${lead} ${question.text}` : question.text, recording, speechRate(interviewer));
   return (
     <section className="card question-card" aria-labelledby="question-text">
       <p className="eyebrow">
         {question.follow_up_to ? "Follow-up · " : ""}
         {question.topic}
       </p>
+      {lead && <p className="question-card__lead">{lead}</p>}
       <h2 id="question-text" className="question-card__text">
         {question.text}
       </h2>

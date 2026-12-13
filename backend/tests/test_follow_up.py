@@ -8,9 +8,10 @@ from app.api.v1.routes import analysis as analysis_routes
 from app.api.v1.routes import question_gen as routes
 from app.main import app
 from app.services.answer_jobs import AnswerJob, AnswerJobQueue
-from app.services.follow_up import DEEPER, DETAIL, MORE, REFLECTION, STAR_FOLLOW_UPS, local_follow_up
+from app.services.follow_up import WORDINGS, local_follow_up
 from app.services.gemini_questions import GeminiQuestionGenerator
 
+SAY = WORDINGS["balanced"]
 URL = "/api/v1/questions/follow-up"
 client = TestClient(app)
 ANSWER = "Indexes make reads faster because the database does not scan the whole table."
@@ -32,15 +33,15 @@ def test_technical_follow_up_asks_for_missed_points_without_revealing_them() -> 
     s = score([point("Indexes speed up reads.", covered=True), point("Indexes slow down writes."),
                point("Indexes use storage.", "advanced")])
     q = local_follow_up(s, [])
-    assert q.text == MORE[0] and q.core == ["Indexes slow down writes."] and "writes" not in q.text
+    assert q.text == SAY.more[0] and q.core == ["Indexes slow down writes."] and "writes" not in q.text
     assert q.key_points()["follow_up"] is True
-    assert local_follow_up(s, [MORE[0]]).text == MORE[1]  # another wording the second time
-    assert local_follow_up(score([point("a b c")]), []).text == DETAIL[0]
+    assert local_follow_up(s, [SAY.more[0]]).text == SAY.more[1]  # another wording the second time
+    assert local_follow_up(score([point("a b c")]), []).text == SAY.detail[0]
 
 
 def test_complete_technical_answer_goes_deeper_then_stops() -> None:
     q = local_follow_up(score([point("core", covered=True), point("deep", "advanced")]), [])
-    assert q.text == DEEPER[0] and q.core == ["deep"]
+    assert q.text == SAY.deeper[0] and q.core == ["deep"]
     assert local_follow_up(score([point("core", covered=True), point("deep", "advanced", covered=True)]), []) is None
 
 
@@ -52,12 +53,12 @@ def test_possible_conflict_is_quoted_neutrally() -> None:
 
 
 def test_behavioural_follow_up_asks_for_the_missing_star_part() -> None:
-    result, action = STAR_FOLLOW_UPS[0][1], STAR_FOLLOW_UPS[1][1]
+    result, action = SAY.star[3], SAY.star[2]
     s = score([point("a")], star(True, True, False, False), "behavioural")
     assert local_follow_up(s, []).text == result
     assert local_follow_up(s, [result]).text == action
     full = score([point("a")], star(True, True, True, True), "behavioural")
-    assert local_follow_up(full, []).text == REFLECTION[0] and local_follow_up(full, [REFLECTION[0]]) is None
+    assert local_follow_up(full, []).text == SAY.reflection and local_follow_up(full, [SAY.reflection]) is None
 
 
 def test_nothing_to_ask_when_unscored_or_off_topic() -> None:
@@ -119,3 +120,30 @@ def test_unknown_and_unfinished_answers(monkeypatch) -> None:
     job = add_job(monkeypatch, status="processing", answer_score=None)
     assert ask(job.id).status_code == 409
     assert ask("nope").status_code == 404
+
+
+def test_interviewer_style_changes_the_wording_but_not_the_scoring() -> None:
+    cases = [score([point("a", covered=True), point("b")]), score([point("a")]), score([point("a", covered=True), point("d", "advanced")]),
+             score([point("a", conflict=True, evidence="Some claim.")]),
+             *(score([point("a")], star(*(i != k for i in range(4))), "behavioural") for k in range(4)),
+             score([point("a")], star(True, True, True, True), "behavioural")]
+    for s in cases:
+        made = [local_follow_up(s, [], who) for who in WORDINGS]
+        assert len({q.text for q in made}) == len(WORDINGS)
+        assert all(q.key_points() == made[0].key_points() for q in made)
+        assert all("{quote}" not in q.text for q in made)
+    assert local_follow_up(cases[0], [], "unknown").text == SAY.more[0]
+
+
+def test_style_reaches_gemini_for_questions_and_follow_ups(monkeypatch) -> None:
+    seen: list[httpx.Request] = []
+    use_gemini(monkeypatch, seen)
+    job = add_job(monkeypatch)
+    ask(job.id, use_gemini=True)
+    ask(job.id, use_gemini=True, interviewer="strict")
+    body = {"job_role": "Backend Developer", "experience_level": "junior", "kinds": ["technical"], "interviewer": "expert"}
+    assert client.post("/api/v1/questions/generate", json=body).status_code == 200
+    plain, strict, expert = (json.loads(r.content)["systemInstruction"]["parts"][0]["text"] for r in seen)
+    assert "Interviewer style" not in plain and "never rude" in strict
+    assert "a specialist who wants depth" in expert
+    assert ask(job.id, interviewer="rude").status_code == 422

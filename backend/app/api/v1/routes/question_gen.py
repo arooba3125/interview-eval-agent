@@ -38,7 +38,7 @@ def generate_questions(payload: GenerateQuestionsRequest) -> GenerateQuestionsRe
     # The CV text is passed to Gemini only; it is not stored or logged here.
     try:
         questions = generator.generate(payload.job_role, payload.experience_level, payload.kinds,
-                                       payload.profile, payload.asked)
+                                       payload.profile, payload.asked, interviewer=payload.interviewer)
     except GeminiNotConfiguredError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except GeminiError as exc:
@@ -64,7 +64,7 @@ def follow_up_question(payload: FollowUpRequest) -> FollowUpResponse:
     if job.status in ("queued", "processing") and job.answer_score is None and "answer_score" not in job.errors:
         raise HTTPException(status_code=409, detail="This answer is still being analysed.")
     q = build_follow_up(job, generator if payload.use_gemini and generator.available else None, payload.job_role,
-                        payload.experience_level, payload.kind, payload.asked)
+                        payload.experience_level, payload.kind, payload.asked, payload.interviewer)
     return FollowUpResponse(question=None if q is None else FollowUpOut(
         text=q.text, topic=q.topic, source=q.source, key_points=q.key_points()))
 

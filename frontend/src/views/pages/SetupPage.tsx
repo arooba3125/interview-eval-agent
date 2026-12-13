@@ -4,6 +4,7 @@ import { usePageTitle } from "../hooks/usePageTitle";
 import { OTHER_ROLE, PROFILE_MAX, useInterviewSetup } from "../../viewmodels/useInterviewSetup";
 import { extractProfileText } from "../../services/questionGenApi";
 import { EXPERIENCE_LEVELS, INTERVIEW_TYPES, JOB_ROLES } from "../../domain/options";
+import { INTERVIEWERS } from "../../domain/interviewers";
 import OptionCards from "../components/OptionCards";
 import StepIndicator from "../components/StepIndicator";
 
@@ -177,6 +178,19 @@ export default function SetupPage() {
           onChange={vm.setType}
           error={vm.errors.type}
         />
+
+        {vm.followUpsSupported && (
+          <div>
+            <OptionCards
+              name="interviewer"
+              legend="Interviewer"
+              options={INTERVIEWERS}
+              value={vm.interviewer}
+              onChange={vm.setInterviewer}
+            />
+            <p className="field__hint">Changes how you are asked, not how your answers are scored.</p>
+          </div>
+        )}
 
         <div className={`field${vm.errors.profile ? " field--invalid" : ""}`}>
           <label className="field__label" htmlFor="profile">

@@ -663,6 +663,9 @@ main:focus {
   border-width: 2px;
 }
 
+.option-cards + .field__hint {
+  margin-top: var(--space-2);
+}
 .option-cards__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -1267,6 +1270,10 @@ audio {
 .question-card__text {
   font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.6rem);
   margin-bottom: var(--space-3);
+}
+.question-card__lead {
+  margin-bottom: var(--space-2);
+  color: var(--c-muted);
 }
 .question-card__hint {
   color: var(--c-muted);

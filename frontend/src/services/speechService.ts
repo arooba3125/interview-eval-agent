@@ -20,7 +20,7 @@ export const speechService = {
     return () => s?.removeEventListener("voiceschanged", callback);
   },
   /** Returns false when nothing can be read aloud. */
-  speak(text: string, onEnd: () => void): boolean {
+  speak(text: string, onEnd: () => void, rate = 1): boolean {
     const s = synth();
     const voice = localVoice();
     if (!s || !voice) return false;
@@ -28,6 +28,7 @@ export const speechService = {
     const u = new SpeechSynthesisUtterance(text);
     u.voice = voice;
     u.lang = voice.lang;
+    u.rate = rate;
     u.onend = onEnd;
     u.onerror = onEnd;
     s.speak(u);

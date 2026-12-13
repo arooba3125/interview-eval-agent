@@ -141,6 +141,7 @@ async function geminiBatch(session: Session, profile: string, asked: string[], a
     kinds: nextKinds(session.interview_type, askedSoFar, GEMINI_BATCH),
     profile: profile || undefined,
     asked,
+    interviewer: session.interviewer,
   });
   return generated.map((g) => ({
     text: g.text,
@@ -204,6 +205,7 @@ export const localInterviewApi: InterviewApi = {
       question_source: "bank",
       open_ended: true,
       follow_ups: !body.follow_ups ? undefined : body.gemini_follow_ups ? "gemini" : "local",
+      interviewer: body.interviewer,
     };
     const state: LocalSessionState = { session, questions: [], answered: 0 };
     const notes: string[] = [];
@@ -299,6 +301,7 @@ export const localInterviewApi: InterviewApi = {
           kind: parent.kind,
           asked: before.questions.map((q) => q.text).slice(-200),
           use_gemini: session.follow_ups === "gemini",
+          interviewer: session.interviewer,
         },
         signal,
       );

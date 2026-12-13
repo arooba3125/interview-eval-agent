@@ -1,4 +1,4 @@
-import type { KeyPoints } from "../domain/types";
+import type { Interviewer, KeyPoints } from "../domain/types";
 import { ApiError } from "./apiClient";
 import { API_BASE_URL } from "./config";
 import { readDetail } from "./textEmotionApi";
@@ -48,6 +48,7 @@ export async function generateQuestions(body: {
   kinds: ("technical" | "behavioural")[];
   profile?: string;
   asked: string[];
+  interviewer?: Interviewer;
 }): Promise<GeneratedQuestion[]> {
   const data = await call<{ questions: GeneratedQuestion[] }>("/questions/generate", {
     method: "POST",
@@ -76,6 +77,7 @@ export async function getFollowUp(
     kind: "technical" | "behavioural";
     asked: string[];
     use_gemini: boolean;
+    interviewer?: Interviewer;
   },
   signal: AbortSignal,
 ): Promise<FollowUpQuestion | null> {

@@ -1,5 +1,5 @@
 {
-  "created_utc": "2026-12-04T19:48:28+00:00",
+  "created_utc": "2026-12-13T18:46:43+00:00",
   "config": {
     "base_model": "microsoft/wavlm-base-plus",
     "audio_repo": "ylacombe/podcast_fillers",
@@ -42,10 +42,10 @@
     "seed": 42
   },
   "environment": {
-    "python": "3.13.16",
+    "python": "3.13.18",
     "torch": "2.14.1+cu130",
     "torchaudio": "2.11.0+cu130",
-    "transformers": "5.24.0",
+    "transformers": "5.24.1",
     "device": "Tesla T4"
   },
   "data": {
@@ -118,7 +118,7 @@
         }
       ],
       "best_val_f1_default_postprocess": 0.8421,
-      "minutes": 54.0,
+      "minutes": 53.6,
       "version": 2
     },
     "crnn": {
@@ -167,8 +167,7 @@
         }
       ],
       "best_val_f1_default_postprocess": 0.639,
-      "minutes": 7.3,
-      "version": 1
+      "minutes": 8.9
     }
   },
   "models": {

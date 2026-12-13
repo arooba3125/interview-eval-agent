@@ -5,7 +5,7 @@
     "events_colab": 3,
     "ok": true
   },
-  "cpu_seconds_per_audio_minute": 16.67,
+  "cpu_seconds_per_audio_minute": 4.33,
   "postprocess": {
     "threshold": 0.8,
     "median_frames": 1,

@@ -90,12 +90,17 @@ Test split (5,427 comments, used once):
 
 | Model | Micro F1 | Macro F1 | Macro ROC-AUC |
 |---|---|---|---|
-| BERT-base, single threshold (v1) | 0.603 | 0.437 | 0.897 |
-| BERT-base, calibrated, app thresholds (precision ≥ 0.5) | 0.608 | 0.442 | 0.897 |
-| RoBERTa-large alone, calibrated, best-F1 thresholds | 0.609 | 0.537 | 0.940 |
-| DeBERTa-v3-large alone, calibrated, best-F1 thresholds | 0.600 | 0.488 | 0.928 |
+| BERT-base, single threshold (v1) | 0.602 | 0.437 | 0.897 |
+| BERT-base, calibrated, app thresholds (precision ≥ 0.5) | 0.609 | 0.442 | 0.897 |
+| RoBERTa-large alone, calibrated, best-F1 thresholds | 0.610 | 0.537 | 0.939 |
+| DeBERTa-v3-large alone, calibrated, best-F1 thresholds † | 0.600 | 0.488 | 0.928 |
 | **Ensemble RoBERTa-large (0.75) + BERT (0.25), app thresholds** | **0.627** | **0.512** | **0.939** |
-| Ensemble RoBERTa-large (0.55) + DeBERTa-v3-large (0.25) + BERT (0.20), app thresholds | 0.628 | 0.515 | 0.939 |
+| Ensemble RoBERTa-large (0.55) + DeBERTa-v3-large (0.25) + BERT (0.20), app thresholds † | 0.628 | 0.515 | 0.939 |
+
+RoBERTa-large and BERT were retrained on 13 December 2026 with the same settings; their rows and the
+2-model ensemble are from that run. † From the earlier runs (November and December 2026): DeBERTa was
+not retrained, and the 3-model ensemble uses the earlier RoBERTa and BERT weights. The comparison of
+the two ensembles below is also from the earlier runs.
 
 The 3-model ensemble (`outputs/text-emotion-ensemble-3`) is marginally better on test and has
 better-calibrated probabilities (validation BCE 0.0793 vs 0.0798), but slightly lower validation F1
@@ -107,8 +112,8 @@ Results: `results/text-emotion-ensemble_metrics.json` (per label too) and
 results on spoken interview answers may differ; the feature stays experimental.
 
 Note: with transformers 5.x, `group_by_length` also reorders evaluation/prediction outputs. The
-notebook now predicts in dataset order and checks it; the RoBERTa-large logits were regenerated
-locally with `export_logits.py` for that reason.
+notebook now predicts in dataset order and checks it. The logits of the earlier RoBERTa-large run were
+regenerated locally with `export_logits.py` for that reason; the current run saved them in the right order.
 
 # Answer-scoring NLI model (fine-tuning)
 

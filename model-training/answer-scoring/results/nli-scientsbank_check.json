@@ -1,26 +1,26 @@
 {
   "reproduction": {
-    "macro_f1_local_cpu": 0.7454,
+    "macro_f1_local_cpu": 0.744,
     "macro_f1_colab": 0.7454,
-    "max_entailment_diff": 0.0016,
+    "max_entailment_diff": 0.0022,
     "ok": true
   },
   "interview_threshold": {
-    "zero_shot_rate": 0.1357,
+    "zero_shot_rate": 0.1307,
     "zero_shot_threshold": 0.45,
-    "points": 199,
+    "points": 459,
     "fine_tuned_rates": {
-      "0.45": 0.196,
-      "0.5": 0.1759,
-      "0.55": 0.1508,
-      "0.6": 0.1156,
-      "0.65": 0.1156,
-      "0.7": 0.0905,
-      "0.75": 0.0804,
-      "0.8": 0.0653,
-      "0.85": 0.0503,
-      "0.9": 0.0402,
-      "0.95": 0.0201
+      "0.45": 0.1939,
+      "0.5": 0.1699,
+      "0.55": 0.1438,
+      "0.6": 0.1198,
+      "0.65": 0.1155,
+      "0.7": 0.1002,
+      "0.75": 0.0806,
+      "0.8": 0.0588,
+      "0.85": 0.0414,
+      "0.9": 0.024,
+      "0.95": 0.0109
     },
     "entailment_threshold": 0.6,
     "scientsbank_test": {
@@ -35,9 +35,9 @@
         "correct_precision": 0.7899
       },
       "test_unseen_domains": {
-        "macro_f1_3way": 0.6822,
-        "accuracy_2way": 0.756,
-        "correct_precision": 0.7617
+        "macro_f1_3way": 0.6819,
+        "accuracy_2way": 0.7556,
+        "correct_precision": 0.7611
       }
     }
   },

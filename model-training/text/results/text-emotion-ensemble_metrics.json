@@ -1,104 +1,104 @@
 {
   "test": {
-    "goemotions-roberta-large (as before: raw, threshold 0.13)": {
-      "micro_f1": 0.5752,
-      "macro_f1": 0.5041,
-      "weighted_f1": 0.5874,
-      "samples_f1": 0.6145,
-      "micro_precision": 0.456,
-      "micro_recall": 0.7786,
-      "macro_precision": 0.4292,
-      "macro_recall": 0.6572,
-      "subset_accuracy": 0.283,
+    "goemotions-roberta-large (as before: raw, threshold 0.32)": {
+      "micro_f1": 0.618,
+      "macro_f1": 0.5213,
+      "weighted_f1": 0.6098,
+      "samples_f1": 0.6205,
+      "micro_precision": 0.601,
+      "micro_recall": 0.636,
+      "macro_precision": 0.5368,
+      "macro_recall": 0.5294,
+      "subset_accuracy": 0.4579,
       "macro_roc_auc": 0.9395,
       "bce": 0.08
     },
     "goemotions-roberta-large (calibrated, per-label thresholds)": {
-      "micro_f1": 0.6094,
+      "micro_f1": 0.6097,
       "macro_f1": 0.5368,
-      "weighted_f1": 0.6123,
-      "samples_f1": 0.624,
-      "micro_precision": 0.5629,
-      "micro_recall": 0.6642,
-      "macro_precision": 0.5331,
-      "macro_recall": 0.5771,
-      "subset_accuracy": 0.4146,
+      "weighted_f1": 0.6126,
+      "samples_f1": 0.6245,
+      "micro_precision": 0.5633,
+      "micro_recall": 0.6646,
+      "macro_precision": 0.5325,
+      "macro_recall": 0.5777,
+      "subset_accuracy": 0.4155,
       "macro_roc_auc": 0.9395,
       "bce": 0.08
     },
     "bert-goemotions-full (as before: raw, threshold 0.3)": {
-      "micro_f1": 0.6028,
-      "macro_f1": 0.4366,
-      "weighted_f1": 0.5845,
-      "samples_f1": 0.5994,
-      "micro_precision": 0.5999,
-      "micro_recall": 0.6058,
-      "macro_precision": 0.4697,
-      "macro_recall": 0.438,
-      "subset_accuracy": 0.4531,
-      "macro_roc_auc": 0.8974,
+      "micro_f1": 0.6024,
+      "macro_f1": 0.4368,
+      "weighted_f1": 0.584,
+      "samples_f1": 0.5992,
+      "micro_precision": 0.5995,
+      "micro_recall": 0.6053,
+      "macro_precision": 0.4694,
+      "macro_recall": 0.4383,
+      "subset_accuracy": 0.4529,
+      "macro_roc_auc": 0.8972,
       "bce": 0.0874
     },
     "bert-goemotions-full (calibrated, per-label thresholds)": {
-      "micro_f1": 0.5921,
-      "macro_f1": 0.4613,
-      "weighted_f1": 0.5894,
-      "samples_f1": 0.6068,
-      "micro_precision": 0.5499,
-      "micro_recall": 0.6412,
-      "macro_precision": 0.4723,
-      "macro_recall": 0.4825,
-      "subset_accuracy": 0.4128,
-      "macro_roc_auc": 0.8974,
+      "micro_f1": 0.5961,
+      "macro_f1": 0.4628,
+      "weighted_f1": 0.5909,
+      "samples_f1": 0.6143,
+      "micro_precision": 0.5484,
+      "micro_recall": 0.653,
+      "macro_precision": 0.4704,
+      "macro_recall": 0.4878,
+      "subset_accuracy": 0.4144,
+      "macro_roc_auc": 0.8972,
       "bce": 0.0869
     },
     "ensemble (global threshold 0.31)": {
-      "micro_f1": 0.6263,
-      "macro_f1": 0.5224,
-      "weighted_f1": 0.6156,
-      "samples_f1": 0.6283,
-      "micro_precision": 0.6113,
-      "micro_recall": 0.642,
-      "macro_precision": 0.5524,
-      "macro_recall": 0.524,
-      "subset_accuracy": 0.469,
+      "micro_f1": 0.6271,
+      "macro_f1": 0.5232,
+      "weighted_f1": 0.6165,
+      "samples_f1": 0.6291,
+      "micro_precision": 0.6118,
+      "micro_recall": 0.6432,
+      "macro_precision": 0.5533,
+      "macro_recall": 0.5249,
+      "subset_accuracy": 0.4686,
       "macro_roc_auc": 0.939,
       "bce": 0.079
     },
     "ensemble (per-label, best F1)": {
-      "micro_f1": 0.6119,
-      "macro_f1": 0.5385,
-      "weighted_f1": 0.615,
-      "samples_f1": 0.6273,
-      "micro_precision": 0.5641,
-      "micro_recall": 0.6685,
-      "macro_precision": 0.5365,
-      "macro_recall": 0.5783,
-      "subset_accuracy": 0.4159,
+      "micro_f1": 0.6133,
+      "macro_f1": 0.5401,
+      "weighted_f1": 0.6163,
+      "samples_f1": 0.6279,
+      "micro_precision": 0.566,
+      "micro_recall": 0.6691,
+      "macro_precision": 0.5418,
+      "macro_recall": 0.5786,
+      "subset_accuracy": 0.4175,
       "macro_roc_auc": 0.939,
       "bce": 0.079
     },
     "ensemble (per-label, precision >= 0.5) [app]": {
-      "micro_f1": 0.6267,
-      "macro_f1": 0.5117,
-      "weighted_f1": 0.609,
-      "samples_f1": 0.6266,
-      "micro_precision": 0.6264,
-      "micro_recall": 0.627,
-      "macro_precision": 0.5574,
-      "macro_recall": 0.4982,
-      "subset_accuracy": 0.4791,
+      "micro_f1": 0.6272,
+      "macro_f1": 0.5121,
+      "weighted_f1": 0.6092,
+      "samples_f1": 0.6257,
+      "micro_precision": 0.6299,
+      "micro_recall": 0.6244,
+      "macro_precision": 0.5616,
+      "macro_recall": 0.4963,
+      "subset_accuracy": 0.4809,
       "macro_roc_auc": 0.939,
       "bce": 0.079
     }
   },
   "per_label": {
     "admiration": {
-      "threshold": 0.39,
+      "threshold": 0.44,
       "test_support": 504,
-      "test_f1": 0.7056,
-      "test_precision": 0.6615,
-      "test_recall": 0.756
+      "test_f1": 0.7106,
+      "test_precision": 0.6851,
+      "test_recall": 0.7381
     },
     "amusement": {
       "threshold": 0.51,
@@ -108,31 +108,31 @@
       "test_recall": 0.8674
     },
     "anger": {
-      "threshold": 0.42,
+      "threshold": 0.48,
       "test_support": 198,
-      "test_f1": 0.5152,
-      "test_precision": 0.5706,
-      "test_recall": 0.4697
+      "test_f1": 0.5074,
+      "test_precision": 0.6099,
+      "test_recall": 0.4343
     },
     "annoyance": {
       "threshold": 0.42,
       "test_support": 320,
-      "test_f1": 0.2958,
-      "test_precision": 0.4437,
-      "test_recall": 0.2219
+      "test_f1": 0.2917,
+      "test_precision": 0.4375,
+      "test_recall": 0.2188
     },
     "approval": {
-      "threshold": 0.38,
+      "threshold": 0.39,
       "test_support": 351,
-      "test_f1": 0.4361,
-      "test_precision": 0.5424,
-      "test_recall": 0.3647
+      "test_f1": 0.4296,
+      "test_precision": 0.5411,
+      "test_recall": 0.3561
     },
     "caring": {
       "threshold": 0.27,
       "test_support": 135,
-      "test_f1": 0.48,
-      "test_precision": 0.4714,
+      "test_f1": 0.4818,
+      "test_precision": 0.4748,
       "test_recall": 0.4889
     },
     "confusion": {
@@ -143,11 +143,11 @@
       "test_recall": 0.3922
     },
     "curiosity": {
-      "threshold": 0.39,
+      "threshold": 0.38,
       "test_support": 284,
-      "test_f1": 0.5908,
-      "test_precision": 0.5246,
-      "test_recall": 0.6761
+      "test_f1": 0.5897,
+      "test_precision": 0.5187,
+      "test_recall": 0.6831
     },
     "desire": {
       "threshold": 0.27,
@@ -166,8 +166,8 @@
     "disapproval": {
       "threshold": 0.35,
       "test_support": 267,
-      "test_f1": 0.444,
-      "test_precision": 0.4669,
+      "test_f1": 0.4458,
+      "test_precision": 0.4708,
       "test_recall": 0.4232
     },
     "disgust": {
@@ -194,9 +194,9 @@
     "fear": {
       "threshold": 0.18,
       "test_support": 78,
-      "test_f1": 0.6842,
-      "test_precision": 0.5804,
-      "test_recall": 0.8333
+      "test_f1": 0.6911,
+      "test_precision": 0.5841,
+      "test_recall": 0.8462
     },
     "gratitude": {
       "threshold": 0.71,
@@ -234,11 +234,11 @@
       "test_recall": 0.3913
     },
     "optimism": {
-      "threshold": 0.2,
+      "threshold": 0.19,
       "test_support": 186,
-      "test_f1": 0.5882,
-      "test_precision": 0.561,
-      "test_recall": 0.6183
+      "test_f1": 0.5859,
+      "test_precision": 0.5524,
+      "test_recall": 0.6237
     },
     "pride": {
       "threshold": 0.06,
@@ -262,7 +262,7 @@
       "test_recall": 0.0
     },
     "remorse": {
-      "threshold": 0.35,
+      "threshold": 0.36,
       "test_support": 56,
       "test_f1": 0.6917,
       "test_precision": 0.5974,
@@ -271,23 +271,23 @@
     "sadness": {
       "threshold": 0.43,
       "test_support": 156,
-      "test_f1": 0.5795,
-      "test_precision": 0.6457,
+      "test_f1": 0.5775,
+      "test_precision": 0.6406,
       "test_recall": 0.5256
     },
     "surprise": {
-      "threshold": 0.45,
+      "threshold": 0.53,
       "test_support": 141,
-      "test_f1": 0.5692,
-      "test_precision": 0.6218,
-      "test_recall": 0.5248
+      "test_f1": 0.5878,
+      "test_precision": 0.6923,
+      "test_recall": 0.5106
     },
     "neutral": {
       "threshold": 0.24,
       "test_support": 1787,
-      "test_f1": 0.6987,
-      "test_precision": 0.6249,
-      "test_recall": 0.7924
+      "test_f1": 0.6994,
+      "test_precision": 0.6252,
+      "test_recall": 0.7935
     }
   }
 }

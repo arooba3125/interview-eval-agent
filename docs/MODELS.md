@@ -260,8 +260,9 @@ split (4,969 answers); each test split is used once. Task: correct / contradicto
 `model-training/answer-scoring/finetune_nli_scientsbank.ipynb` (Colab, T4) fine-tunes the NLI
 cross-encoder on SciEntsBank (method in docs/TRAINING.md). Validation is all answers to 20 of the
 135 training questions, held out. Three seeds were trained and seed 42 was kept (best on
-validation); the spread across seeds is ±0.003–0.011 macro F1. The zero-shot model was re-scored in
-the same run, with thresholds fitted on the same validation split.
+validation); the spread across seeds is ±0.003–0.009 macro F1. The zero-shot model was re-scored in
+the same run, with thresholds fitted on the same validation split. Results are from the run of
+13 December 2026.
 
 | Test split | Majority class | Zero-shot | Fine-tuned (validation threshold 0.45) | **Fine-tuned, app threshold 0.6** |
 |---|---|---|---|---|
@@ -272,16 +273,16 @@ the same run, with thresholds fitted on the same validation split.
 | Precision for "correct" | — | — | 0.73–0.81 | **0.76–0.84** |
 
 - **General NLI kept**: MNLI accuracy on 2,000 validation pairs is 89.4%, against 90.0% before.
-- **Contradiction precision** rose to 0.68–0.85 (zero-shot: 0.42–0.66).
+- **Contradiction precision** rose to 0.68–0.85 (zero-shot in the same run: 0.53–0.67).
 - **Interview threshold**: the model was trained on school science and is more lenient on short
   interview key points. `check_finetuned.py` measures false credit: each rubric point is checked
-  against the question's other points, which are on topic but don't state it (199 points). The app
+  against the question's other points, which are on topic but don't state it (459 points). The app
   uses the lowest threshold at which the fine-tuned model gives no more false credit than the
-  zero-shot model did: 0.6 (11.6% against 13.6%). This threshold is stored in the model's
+  zero-shot model did: 0.6 (12.0% against 13.1%). This threshold is stored in the model's
   `answer_calibration.json`. The test splits were looked at while this rule was developed, so the
   0.6 column is slightly optimistic.
-- **Reproduction**: a CPU run gives the same unseen-answers macro F1 as Colab (0.7454); P(entailment)
-  differs by at most 0.002.
+- **Reproduction**: a CPU run gives almost the same unseen-answers macro F1 as Colab (0.744 against 0.745);
+  P(entailment) differs by at most 0.0022.
 - **Speed**: about 6 s per answer once loaded, the same as before.
 
 Limits: key points are one reference view of a good answer, so correct points phrased very

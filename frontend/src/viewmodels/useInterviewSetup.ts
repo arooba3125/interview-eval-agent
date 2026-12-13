@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ExperienceLevel, InterviewConfig, InterviewType } from "../domain/types";
 import { EXPERIENCE_LEVELS, INTERVIEW_TYPES, JOB_ROLES } from "../domain/options";
+import { interviewApi } from "../services/interviewApi";
 import { setupDraft } from "../services/setupDraft";
 import { getGeneratorStatus, type GeneratorStatus } from "../services/questionGenApi";
 
@@ -28,6 +29,9 @@ export function useInterviewSetup(initialType?: string | null) {
   );
   const [profile, setProfile] = useState(draft?.profile_text ?? "");
   const [useGemini, setUseGemini] = useState(draft?.use_gemini ?? true);
+  const [followUps, setFollowUps] = useState(draft?.follow_ups ?? true);
+  // Sends the text of answers to Google, so it is never on by default.
+  const [geminiFollowUps, setGeminiFollowUps] = useState(draft?.gemini_follow_ups ?? false);
   /** Whether the backend can ask Gemini for questions; null while checking or when unreachable. */
   const [generator, setGenerator] = useState<GeneratorStatus | null>(null);
 
@@ -71,10 +75,12 @@ export function useInterviewSetup(initialType?: string | null) {
       interview_type: type as InterviewType,
       profile_text: profile.trim() || undefined,
       use_gemini: !!generator?.available && useGemini,
+      follow_ups: !!interviewApi.prepareFollowUp && followUps,
+      gemini_follow_ups: !!generator?.available && followUps && geminiFollowUps,
     };
     setupDraft.save(config);
     return config;
-  }, [validate, role, customRole, level, type, profile, generator, useGemini]);
+  }, [validate, role, customRole, level, type, profile, generator, useGemini, followUps, geminiFollowUps]);
 
   // After the first submit, re-validate as the user fixes fields.
   const liveErrors = submitted ? validate() : errors;
@@ -82,6 +88,8 @@ export function useInterviewSetup(initialType?: string | null) {
   return {
     role, setRole, customRole, setCustomRole, level, setLevel, type, setType, profile, setProfile,
     useGemini, setUseGemini, generator,
+    followUps, setFollowUps, geminiFollowUps, setGeminiFollowUps,
+    followUpsSupported: !!interviewApi.prepareFollowUp,
     errors: liveErrors,
     errorCount: Object.keys(liveErrors).length,
     submitted,

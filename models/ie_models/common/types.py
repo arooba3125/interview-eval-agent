@@ -82,7 +82,7 @@ class AnswerScore:
 
     kind: str  # "technical" | "behavioural" | "unknown" (no rubric for this question)
     relevance: float
-    on_topic: bool
+    on_topic: bool | None  # None: not checked (follow-up questions)
     completeness: float | None = None
     depth: float | None = None  # share of advanced key points stated
     correctness: float | None = None  # 1 - share of key points the answer appears to contradict

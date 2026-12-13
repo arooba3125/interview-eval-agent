@@ -59,7 +59,9 @@ function ScoreBody({ r }: { r: AnswerScoreResult }) {
   return (
     <div className="stack-md">
       <div className="score-tiles">
-        <Tile label="Relevance" value={r.on_topic ? "On topic" : "Possibly off topic"} tone={r.on_topic ? "good" : "warn"} />
+        {r.on_topic !== null && (
+          <Tile label="Relevance" value={r.on_topic ? "On topic" : "Possibly off topic"} tone={r.on_topic ? "good" : "warn"} />
+        )}
         {r.kind === "technical" && r.knowledge_level && (
           <Tile label="Knowledge level" value={LEVEL_LABEL[r.knowledge_level]} />
         )}

@@ -6,10 +6,18 @@ export default function QuestionCard({ question, recording }: { question: Questi
   const voice = useSpokenQuestion(question.id, question.text, recording);
   return (
     <section className="card question-card" aria-labelledby="question-text">
-      <p className="eyebrow">{question.topic}</p>
+      <p className="eyebrow">
+        {question.follow_up_to ? "Follow-up · " : ""}
+        {question.topic}
+      </p>
       <h2 id="question-text" className="question-card__text">
         {question.text}
       </h2>
+      {question.follow_up_to && (
+        <p className="question-card__reason">
+          <span className="question-card__reason-label">About your answer to:</span> {question.follow_up_to}
+        </p>
+      )}
       {question.reason && (
         <p className="question-card__reason">
           <span className="question-card__reason-label">
@@ -18,7 +26,7 @@ export default function QuestionCard({ question, recording }: { question: Questi
           “{question.reason}”
         </p>
       )}
-      <p className="question-card__hint">Aim for 1–2 minutes.</p>
+      <p className="question-card__hint">{question.follow_up_to ? "A short answer is fine: 30 seconds to a minute." : "Aim for 1–2 minutes."}</p>
       {voice.available && (
         <div className="question-card__voice">
           <button

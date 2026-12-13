@@ -1,8 +1,12 @@
-"""Controller: questions written by Gemini for a role and CV, and text from an uploaded CV file."""
+"""Controller: questions written by Gemini for a role and CV, follow-up questions, and text from a CV file."""
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
+from app.api.v1.routes import analysis
 from app.core.config import settings
 from app.schemas.question_gen import (
+    FollowUpOut,
+    FollowUpRequest,
+    FollowUpResponse,
     GenerateQuestionsRequest,
     GenerateQuestionsResponse,
     GeneratedQuestionOut,
@@ -10,6 +14,7 @@ from app.schemas.question_gen import (
     ProfileTextResponse,
 )
 from app.services.document_text import DocumentError, extract_text
+from app.services.follow_up import build_follow_up
 from app.services.gemini_questions import GeminiError, GeminiNotConfiguredError, GeminiQuestionGenerator
 
 router = APIRouter()
@@ -43,6 +48,25 @@ def generate_questions(payload: GenerateQuestionsRequest) -> GenerateQuestionsRe
         questions=[GeneratedQuestionOut(text=q.text, topic=q.topic, kind=q.kind, reason=q.reason,
                                         key_points=q.key_points()) for q in questions],
     )
+
+
+@router.post(
+    "/questions/follow-up",
+    response_model=FollowUpResponse,
+    summary="A follow-up question to an analysed answer, made locally or (with use_gemini) by Gemini",
+    responses={404: {"description": "Unknown answer"}, 409: {"description": "The answer is still being analysed"}},
+)
+def follow_up_question(payload: FollowUpRequest) -> FollowUpResponse:
+    found = analysis.jobs.get(payload.job_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="This answer's analysis is no longer available.")
+    job, _ = found
+    if job.status in ("queued", "processing") and job.answer_score is None and "answer_score" not in job.errors:
+        raise HTTPException(status_code=409, detail="This answer is still being analysed.")
+    q = build_follow_up(job, generator if payload.use_gemini and generator.available else None, payload.job_role,
+                        payload.experience_level, payload.kind, payload.asked)
+    return FollowUpResponse(question=None if q is None else FollowUpOut(
+        text=q.text, topic=q.topic, source=q.source, key_points=q.key_points()))
 
 
 @router.post(

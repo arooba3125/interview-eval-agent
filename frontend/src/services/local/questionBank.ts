@@ -12,6 +12,8 @@ export interface PracticeQuestion {
   /** Key points of a question written by Gemini (built-in questions have theirs in rubrics.json). */
   key_points?: KeyPoints;
   source?: "gemini" | "bank";
+  /** Text of the question this one follows up on. */
+  follow_up_to?: string;
 }
 
 import type { KeyPoints } from "../../domain/types";

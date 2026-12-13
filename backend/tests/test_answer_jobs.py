@@ -120,7 +120,7 @@ def test_generated_question_key_points_are_used_for_scoring(monkeypatch) -> None
                       data={"question": "How did you use Redis?", "key_points": json.dumps(points)})
     assert res.status_code == 202
     q.run_pending()
-    assert svc.rubrics == [points]
+    assert svc.rubrics == [{**points, "follow_up": False}]
     bad = client.post(URL, files={"audio": ("answer.webm", b"audio", "audio/webm")},
                       data={"question": "How did you use Redis?", "key_points": '{"kind": "technical", "core": []}'})
     assert bad.status_code == 422

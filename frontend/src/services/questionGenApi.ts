@@ -57,6 +57,37 @@ export async function generateQuestions(body: {
   return data.questions;
 }
 
+export interface FollowUpQuestion {
+  text: string;
+  topic: string;
+  source: "local" | "gemini";
+  key_points: KeyPoints;
+}
+
+/**
+ * A follow-up to an answer whose analysis is ready, or null when there is nothing useful to ask.
+ * With `use_gemini` the backend sends the answer's transcript to Google; otherwise it stays local.
+ */
+export async function getFollowUp(
+  body: {
+    job_id: string;
+    job_role: string;
+    experience_level: string;
+    kind: "technical" | "behavioural";
+    asked: string[];
+    use_gemini: boolean;
+  },
+  signal: AbortSignal,
+): Promise<FollowUpQuestion | null> {
+  const data = await call<{ question: FollowUpQuestion | null }>("/questions/follow-up", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  return data.question;
+}
+
 /** Text of a PDF, Word (.docx) or text CV, read on the local backend (the file is not stored). */
 export async function extractProfileText(file: File): Promise<{ text: string; truncated: boolean; words: number }> {
   const form = new FormData();

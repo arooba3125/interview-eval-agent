@@ -25,6 +25,8 @@ record answer (webm)   ── POST /analysis/answers    ──►  background qu
 CV / job description   ── POST /analysis/question-match ► answer_scoring.question_matcher → questions ranked by fit
 CV file (PDF/.docx)    ── POST /profile/extract ► pypdf / docx XML → plain text (not stored)
 Role + CV (optional)   ── POST /questions/generate ► Google Gemini API → new questions with key points
+analysed answer        ── POST /questions/follow-up ► follow-up from the answer's score (local), or from its
+                                                      transcript by Gemini if the candidate turned that on
 ```
 
 Sessions, questions and history run in the browser by default (`frontend/src/services/local/`, stored in `localStorage`). Recordings and camera frames are processed in memory and never stored.
@@ -73,6 +75,7 @@ Routes: `/` → `/setup` → `/setup/devices` → `/interview/:id` → `/intervi
 | `POST /api/v1/profile/extract` | multipart `file` (PDF, .docx, .txt, .md; up to 10 MB) | `text`, `truncated`, `words`. Read in memory, not stored | 413 too large, 422 .doc, scanned PDF or unreadable file |
 | `GET /api/v1/questions/generator` | — | `available` (whether `GEMINI_API_KEY` is set), `model`, privacy `notice` | — |
 | `POST /api/v1/questions/generate` | `{"job_role", "experience_level", "kinds": ["technical"\|"behavioural"], "profile", "asked"}` | `questions`, each with `text`, `topic`, `kind`, `reason` (the CV detail) and `key_points` (sent back with the answer to `/analysis/answers` for scoring). Role, level and profile are sent to Google | 503 no API key, 502 Gemini error |
+| `POST /api/v1/questions/follow-up` | `{"job_id", "job_role", "experience_level", "kind", "asked", "use_gemini"}` | `question` (`text`, `topic`, `source` `local` or `gemini`, `key_points`), or `null` when there is nothing useful to ask. Made locally from the missing key points or STAR parts. With `use_gemini` (off by default, chosen at setup) the answer's transcript is sent to Google; if Gemini fails, the local follow-up is used | 404 unknown answer, 409 still being analysed |
 
 Every analysis response states that it was processed locally. Gaze responses also confirm that frames were not stored and include the dataset licence notice.
 

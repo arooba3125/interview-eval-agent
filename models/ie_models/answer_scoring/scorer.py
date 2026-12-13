@@ -219,7 +219,10 @@ class AnswerScorer:
     # ---- full score ---------------------------------------------------------------------
     def score(self, question: str, transcript: str, rubric: dict | None = None) -> AnswerScore:
         """`rubric` ({kind, core, advanced}) is used when given, for questions that are not in
-        rubrics.json (for example generated ones); otherwise it is looked up by the question text."""
+        rubrics.json (for example generated ones); otherwise it is looked up by the question text.
+        With `follow_up: true` in it, the STAR structure, the knowledge level and the on-topic check are
+        left out: a follow-up asks for one part of a story or topic, and good short replies to one have
+        about the same similarity to the question (0.34 to 0.53) as unrelated ones (up to 0.36)."""
         answer = " ".join(str(transcript or "").split())[:MAX_CHARS]
         if not answer:
             raise EmptyAnswerError("The transcript is empty: there is no answer to score.")
@@ -232,7 +235,7 @@ class AnswerScorer:
 
         points = [(t, "core") for t in rubric["core"]] + [(t, "advanced") for t in rubric.get("advanced", [])]
         key_points = self.check_points(points, answer)
-        star = self.star_parts(answer) if rubric["kind"] == "behavioural" else []
+        star = self.star_parts(answer) if rubric["kind"] == "behavioural" and not rubric.get("follow_up") else []
 
         core = [k for k in key_points if k.level == "core"]
         adv = [k for k in key_points if k.level == "advanced"]
@@ -243,10 +246,10 @@ class AnswerScorer:
         depth = sum(k.covered for k in adv) / len(adv) if adv else 0.0
         correctness = 1 - sum(k.conflict for k in key_points) / len(key_points)
         level = None
-        if rubric["kind"] == "technical":
+        if rubric["kind"] == "technical" and not rubric.get("follow_up"):
             level = knowledge_level(completeness, depth, on_topic)
         return AnswerScore(
-            kind=rubric["kind"], relevance=round(rel, 3), on_topic=on_topic,
+            kind=rubric["kind"], relevance=round(rel, 3), on_topic=None if rubric.get("follow_up") else on_topic,
             completeness=round(completeness, 3), depth=round(depth, 3), correctness=round(correctness, 3),
             knowledge_level=level, key_points=key_points, star=star, model=self.model_name,
         )
@@ -260,7 +263,10 @@ def valid_rubric(rubric: dict | None) -> dict | None:
     core = clean(rubric.get("core"))
     if not core:
         return None
-    return {"kind": rubric["kind"], "core": core, "advanced": clean(rubric.get("advanced"))}
+    out = {"kind": rubric["kind"], "core": core, "advanced": clean(rubric.get("advanced"))}
+    if rubric.get("follow_up") is True:
+        out["follow_up"] = True
+    return out
 
 
 def knowledge_level(completeness: float, depth: float, on_topic: bool) -> str:

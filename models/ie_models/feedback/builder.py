@@ -12,7 +12,7 @@ STAR_ORDER = ("situation", "task", "action", "result")
 
 def build_suggestions(score: AnswerScore, limit: int = 4) -> list[str]:
     tips: list[str] = []
-    if not score.on_topic:
+    if score.on_topic is False:  # None: not checked (follow-up questions)
         tips.append("Your answer may not address the question directly. Open with a one-sentence answer to it.")
     seen: set[str] = set()
     for kp in score.key_points:

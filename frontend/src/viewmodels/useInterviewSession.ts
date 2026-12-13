@@ -4,8 +4,14 @@ import { historyStore } from "../services/historyStore";
 import { submitAnswerForAnalysis } from "../services/answerJobsApi";
 import type { Question, SessionRecord } from "../domain/types";
 
-/** "saving": the recording is being handed to the backend (a second or two, no analysis yet). */
-export type Phase = "loading" | "answering" | "saving" | "done" | "error";
+/**
+ * "saving": the recording is being handed to the backend (a second or two, no analysis yet).
+ * "considering": waiting for that answer's analysis, to see if there is a follow-up to ask.
+ */
+export type Phase = "loading" | "answering" | "saving" | "considering" | "done" | "error";
+
+/** Longest wait for a follow-up. A two-minute answer takes about 13 s to analyse on a laptop CPU. */
+const FOLLOW_UP_WAIT_MS = 25_000;
 
 /**
  * ViewModel for the interview loop: question -> record -> submit -> next question.
@@ -22,10 +28,12 @@ export function useInterviewSession(sessionId: string) {
   const [justSaved, setJustSaved] = useState<number | null>(null);
   const [answeredCount, setAnsweredCount] = useState(record?.results.length ?? 0);
   const alive = useRef(true);
+  const followUp = useRef<AbortController | null>(null);
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
+      followUp.current?.abort();
     };
   }, []);
 
@@ -54,15 +62,35 @@ export function useInterviewSession(sessionId: string) {
     void loadNext();
   }, [loadNext]);
 
+  /** Gives the interviewer a moment to find a follow-up to the answer; it then comes up as the next question. */
+  const considerFollowUp = useCallback(
+    async (answered: Question, jobId: string) => {
+      const session = historyStore.get(sessionId)?.session;
+      if (!interviewApi.prepareFollowUp || !session?.follow_ups || answered.follow_up_to) return;
+      setPhase("considering");
+      const controller = new AbortController();
+      followUp.current = controller;
+      const timer = setTimeout(() => controller.abort(), FOLLOW_UP_WAIT_MS);
+      await interviewApi.prepareFollowUp(sessionId, answered, jobId, controller.signal);
+      clearTimeout(timer);
+      followUp.current = null;
+    },
+    [sessionId],
+  );
+  const skipFollowUp = useCallback(() => followUp.current?.abort(), []);
+
   const submit = useCallback(
-    async (recording: Blob, durationS: number) => {
-      if (!question) return false;
+    /** `onSaved` runs once the answer is safe, before the next question: the recording can be dropped. */
+    async (recording: Blob, durationS: number, onSaved: () => void) => {
+      if (!question) return;
       setSubmitError(null);
       setPhase("saving");
       try {
-        const job = await submitAnswerForAnalysis(recording, question.text, question.key_points);
+        // A follow-up can be unclear on its own ("What else matters here?"), so it is scored with its question.
+        const asked = question.follow_up_to ? `${question.follow_up_to} ${question.text}`.slice(0, 1000) : question.text;
+        const job = await submitAnswerForAnalysis(recording, asked, question.key_points);
         await interviewApi.submitAnswer(sessionId, question.id, recording);
-        if (!alive.current) return false;
+        if (!alive.current) return;
         historyStore.appendResult(sessionId, {
           question,
           answer_duration_s: durationS,
@@ -72,19 +100,21 @@ export function useInterviewSession(sessionId: string) {
         });
         setAnsweredCount((n) => Math.max(n, question.index));
         setJustSaved(question.index);
+        onSaved();
+        await considerFollowUp(question, job.job_id);
+        if (!alive.current) return;
         await loadNext();
-        return true;
       } catch (e) {
-        if (!alive.current) return false;
+        if (!alive.current) return;
         setSubmitError(e instanceof Error ? e.message : "The answer could not be saved.");
         setPhase("answering");
-        return false;
       }
     },
-    [sessionId, question, loadNext],
+    [sessionId, question, loadNext, considerFollowUp],
   );
 
   const finishEarly = useCallback(() => {
+    followUp.current?.abort();
     historyStore.complete(sessionId);
     void interviewApi.endSession?.(sessionId);
   }, [sessionId]);
@@ -92,6 +122,6 @@ export function useInterviewSession(sessionId: string) {
   return {
     record, phase, question, loadError, submitError, answeredCount, justSaved,
     isLastQuestion: !!question && question.total !== null && question.index >= question.total,
-    submit, loadNext, finishEarly,
+    submit, loadNext, finishEarly, skipFollowUp,
   };
 }

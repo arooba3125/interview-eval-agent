@@ -5,12 +5,14 @@
 // - Gemini (through the backend), written for the role and CV a few at a time, with key points;
 // - the built-in bank, ordered by how well each question matches the CV (or randomly, not asked
 //   before first). The bank is also the fallback when Gemini is unavailable.
+// After an answer, a follow-up question can be put in front of the next one (prepareFollowUp).
 
 import type { InterviewApi } from "../interviewApi";
 import type { Question, Session } from "../../domain/types";
 import { historyStore } from "../historyStore";
 import { matchQuestions } from "../questionMatchApi";
-import { generateQuestions } from "../questionGenApi";
+import { getAnswerJob } from "../answerJobsApi";
+import { generateQuestions, getFollowUp } from "../questionGenApi";
 import { candidateQuestions, nextKinds, orderQuestions, type PickOptions, type PracticeQuestion } from "./questionBank";
 
 interface LocalSessionState {
@@ -29,6 +31,7 @@ const KEY = "ie.mock.sessions.v1";
 const PROFILE_KEY = (id: string) => `ie.profile.${id}`;
 /** Questions requested from Gemini at a time; the next batch is fetched while the candidate answers. */
 const GEMINI_BATCH = 3;
+const FOLLOW_UP_POLL_MS = 500;
 
 function load(): Record<string, LocalSessionState> {
   try {
@@ -95,6 +98,7 @@ function toQuestion(sessionId: string, state: LocalSessionState, i: number): Que
     reason: q.reason,
     key_points: q.key_points,
     source: q.source ?? "bank",
+    follow_up_to: q.follow_up_to,
   };
 }
 
@@ -108,6 +112,14 @@ function askedBefore(): Map<string, number> {
 }
 
 const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+
+const mainQuestions = (state: LocalSessionState) => state.questions.filter((q) => !q.follow_up_to);
+
+const wait = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
+  });
 
 /** Questions Gemini should not repeat: this session's, then the most recent earlier ones. */
 function askedTexts(state: LocalSessionState): string[] {
@@ -150,7 +162,7 @@ function fetchMoreFromGemini(sessionId: string): Promise<void> {
     const before = getState(sessionId);
     if (!before.gemini) return;
     try {
-      const batch = await geminiBatch(before.session, profileStore.get(sessionId), askedTexts(before), before.questions.length);
+      const batch = await geminiBatch(before.session, profileStore.get(sessionId), askedTexts(before), mainQuestions(before).length);
       const state = getState(sessionId); // re-read: the candidate may have answered meanwhile
       const seen = new Set(state.questions.map((q) => norm(q.text)));
       state.questions.push(...batch.filter((q) => !seen.has(norm(q.text))));
@@ -191,6 +203,7 @@ export const localInterviewApi: InterviewApi = {
       consent_video_analysis: body.consent_video_analysis,
       question_source: "bank",
       open_ended: true,
+      follow_ups: !body.follow_ups ? undefined : body.gemini_follow_ups ? "gemini" : "local",
     };
     const state: LocalSessionState = { session, questions: [], answered: 0 };
     const notes: string[] = [];
@@ -229,7 +242,7 @@ export const localInterviewApi: InterviewApi = {
 
   async createRetry(from, question) {
     const id = crypto.randomUUID?.() ?? `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const session: Session = { ...from, id, open_ended: false, is_retry: true, question_note: undefined };
+    const session: Session = { ...from, id, open_ended: false, is_retry: true, question_note: undefined, follow_ups: undefined };
     const repeated: PracticeQuestion = {
       text: question.text,
       topic: question.topic,
@@ -237,6 +250,7 @@ export const localInterviewApi: InterviewApi = {
       reason: question.reason,
       key_points: question.key_points,
       source: question.source,
+      follow_up_to: question.follow_up_to,
     };
     putState(id, { session, questions: [repeated], answered: 0 });
     return session;
@@ -260,6 +274,50 @@ export const localInterviewApi: InterviewApi = {
     // Ask Gemini for the next few while the candidate answers this one.
     if (state.gemini && state.questions.length - state.answered <= 1) void fetchMoreFromGemini(sessionId);
     return toQuestion(sessionId, state, state.answered);
+  },
+
+  async prepareFollowUp(sessionId, question, jobId, signal) {
+    const { session } = getState(sessionId);
+    if (!session.follow_ups || !session.open_ended || question.follow_up_to) return false;
+    try {
+      for (;;) {
+        if (signal.aborted) return false;
+        const job = await getAnswerJob(jobId, signal);
+        if (job.status === "error") return false;
+        if (job.status === "done" || job.answer_score || job.errors.answer_score) break;
+        await wait(FOLLOW_UP_POLL_MS, signal);
+      }
+      const before = getState(sessionId);
+      const at = before.questions.findIndex((_, n) => `${sessionId}-q${n + 1}` === question.id);
+      const parent = before.questions[at];
+      if (!parent) return false;
+      const followUp = await getFollowUp(
+        {
+          job_id: jobId,
+          job_role: session.job_role,
+          experience_level: session.experience_level,
+          kind: parent.kind,
+          asked: before.questions.map((q) => q.text).slice(-200),
+          use_gemini: session.follow_ups === "gemini",
+        },
+        signal,
+      );
+      if (!followUp || signal.aborted) return false;
+      const state = getState(sessionId); // re-read: more Gemini questions may have arrived meanwhile
+      if (state.answered !== at + 1) return false;
+      state.questions.splice(state.answered, 0, {
+        text: followUp.text,
+        topic: followUp.topic || parent.topic,
+        kind: parent.kind,
+        key_points: followUp.key_points,
+        source: followUp.source === "gemini" ? "gemini" : "bank",
+        follow_up_to: parent.text,
+      });
+      putState(sessionId, state);
+      return true;
+    } catch {
+      return false; // a follow-up is optional: the interview goes on with the next question
+    }
   },
 
   async submitAnswer(sessionId, questionId, recording) {

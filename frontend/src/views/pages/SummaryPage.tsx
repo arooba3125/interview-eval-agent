@@ -24,7 +24,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 }
 
 /** Share of the reference key points covered, as a ring. */
-function CoverageRing({ value, fallback }: { value: number | null; fallback: string }) {
+function CoverageRing({ value, note, fallback }: { value: number | null; note: string; fallback: string }) {
   const pct = value === null ? 0 : Math.round(value * 100);
   return (
     <div className="card coverage">
@@ -36,7 +36,7 @@ function CoverageRing({ value, fallback }: { value: number | null; fallback: str
         <span className="coverage__value">{value === null ? "–" : `${pct}%`}</span>
       </div>
       <p className="coverage__label">Key points covered</p>
-      <p className="muted small">{value === null ? fallback : "Average across scored answers"}</p>
+      <p className="muted small">{value === null ? fallback : note}</p>
     </div>
   );
 }
@@ -78,7 +78,10 @@ export default function SummaryPage() {
 
   const totalTime = results.reduce((t, r) => t + r.answer_duration_s, 0);
   const unmeasured = results.length - pending - delivery.measuredAnswers;
+  // Follow-ups ask only for what the first answer missed, so they would pull the average down.
+  const followUps = results.filter((r) => r.question.follow_up_to).length;
   const coverages = results
+    .filter((r) => !r.question.follow_up_to || s.is_retry)
     .map((r) => r.answer_score?.completeness)
     .filter((c): c is number => typeof c === "number");
   const avgCoverage = coverages.length ? coverages.reduce((a, b) => a + b, 0) / coverages.length : null;
@@ -151,9 +154,9 @@ export default function SummaryPage() {
               <h2 id="overview-title">Overview</h2>
             </div>
             <div className="overview">
-              <CoverageRing value={avgCoverage} fallback={pending > 0 ? "Analysing…" : "Not scored"} />
+              <CoverageRing value={avgCoverage} note={followUps > 0 && !s.is_retry ? "Average across scored answers, without follow-ups" : "Average across scored answers"} fallback={pending > 0 ? "Analysing…" : "Not scored"} />
               <div className="stat-grid">
-              <Stat label="Answered" value={vm.totalQuestions ? `${results.length} of ${vm.totalQuestions}` : `${results.length}`} note={`${formatDuration(totalTime)} of recording`} />
+              <Stat label="Answered" value={vm.totalQuestions ? `${results.length} of ${vm.totalQuestions}` : `${results.length}`} note={`${followUps > 0 && !s.is_retry ? `${followUps} follow-up${followUps === 1 ? "" : "s"} · ` : ""}${formatDuration(totalTime)} of recording`} />
               <Stat
                 label="Average pace"
                 value={delivery.averagePace === null ? missing : `${delivery.averagePace} wpm`}
@@ -211,7 +214,10 @@ export default function SummaryPage() {
                     <summary className="review__summary">
                       <span className="review__num">Q{r.question.index}</span>
                       <span className="review__text">
-                        <span className="review__topic">{r.question.topic}</span>
+                        <span className="review__topic">
+                          {r.question.follow_up_to ? "Follow-up · " : ""}
+                          {r.question.topic}
+                        </span>
                         <span className="review__q">{r.question.text}</span>
                       </span>
                       <span className="review__score">
@@ -231,6 +237,9 @@ export default function SummaryPage() {
                       </span>
                     </summary>
                     <div className="review__body stack-lg">
+                      {r.question.follow_up_to && (
+                        <p className="muted small">Follow-up to: {r.question.follow_up_to}</p>
+                      )}
                       {comparison && <AttemptComparison {...comparison} />}
                       {r.analysis_status === "pending" ? (
                         <StatusMessage variant="loading" title={`${state.text} This answer will appear here when it is ready.`} compact />

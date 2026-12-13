@@ -10,6 +10,10 @@ export interface SessionCreate {
   profile_text?: string;
   /** Let Gemini write the questions (role, level and CV text are sent to Google). */
   use_gemini?: boolean;
+  /** Ask a follow-up after an answer when there is something worth asking. */
+  follow_ups?: boolean;
+  /** Let Gemini write the follow-ups: the text of each answer is sent to Google. Off unless chosen. */
+  gemini_follow_ups?: boolean;
 }
 
 export interface Session {
@@ -25,6 +29,8 @@ export interface Session {
   question_source?: "gemini" | "profile" | "bank";
   /** Sessions from this version continue until the candidate ends them (no fixed number of questions). */
   open_ended?: boolean;
+  /** Who writes follow-up questions; absent when they are off. */
+  follow_ups?: "local" | "gemini";
   /** This session repeats one question from an earlier report. */
   is_retry?: boolean;
   /** Why the questions are not personalised although a CV or job description was given. */
@@ -43,6 +49,8 @@ export interface Question {
   /** Reference key points of a generated question (built-in questions have theirs on the server). */
   key_points?: KeyPoints;
   source?: "gemini" | "bank";
+  /** Text of the question this one follows up on. */
+  follow_up_to?: string;
 }
 
 /** Key points a good answer would state, in the backend's rubric format. */
@@ -50,6 +58,8 @@ export interface KeyPoints {
   kind: "technical" | "behavioural";
   core: string[];
   advanced: string[];
+  /** Scored without the STAR, knowledge level and on-topic checks, which need a complete answer. */
+  follow_up?: boolean;
 }
 
 export interface LabelScore {
@@ -104,7 +114,8 @@ export interface AnswerScoreResult {
   notice: string;
   kind: "technical" | "behavioural" | "unknown";
   relevance: number;
-  on_topic: boolean;
+  /** null: not checked (follow-up questions). */
+  on_topic: boolean | null;
   completeness: number | null;
   depth: number | null;
   correctness: number | null;
@@ -188,6 +199,8 @@ export interface InterviewConfig {
   profile_text?: string;
   /** Let Gemini write the questions, when it is set up on the backend. */
   use_gemini?: boolean;
+  follow_ups?: boolean;
+  gemini_follow_ups?: boolean;
 }
 
 /**

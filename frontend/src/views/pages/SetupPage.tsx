@@ -242,8 +242,8 @@ export default function SetupPage() {
                 <span>
                   <strong>Gemini writes new questions for my role{vm.profile.trim() ? " and CV" : ""}</strong>
                   <span className="check__desc">
-                    Your role, experience level and CV text are sent to Google&apos;s Gemini API. Your recorded
-                    answers are not: they are analysed on this computer. Turn this off to use the built-in questions.
+                    Your role, experience level and CV text are sent to Google&apos;s Gemini API. Your recordings
+                    are not: they are analysed on this computer. Turn this off to use the built-in questions.
                   </span>
                 </span>
               </label>
@@ -256,6 +256,37 @@ export default function SetupPage() {
             </p>
           )}
         </fieldset>
+
+        {vm.followUpsSupported && (
+          <fieldset className="field gen-choice">
+            <legend className="field__label">Follow-up questions</legend>
+            <label className="check">
+              <input type="checkbox" checked={vm.followUps} onChange={(e) => vm.setFollowUps(e.target.checked)} />
+              <span>
+                <strong>Ask me follow-up questions</strong>
+                <span className="check__desc">
+                  The interviewer takes about 5 to 15 seconds after an answer to think of one. You can skip the wait.
+                </span>
+              </span>
+            </label>
+            {vm.followUps && vm.generator?.available && (
+              <label className="check gen-choice__sub">
+                <input
+                  type="checkbox"
+                  checked={vm.geminiFollowUps}
+                  onChange={(e) => vm.setGeminiFollowUps(e.target.checked)}
+                />
+                <span>
+                  <strong>Let Gemini write them from what I say</strong>
+                  <span className="check__desc">
+                    More specific questions, but the text of each answer is sent to Google. Your recordings are not.
+                    When this is off, follow-ups are made on this computer.
+                  </span>
+                </span>
+              </label>
+            )}
+          </fieldset>
+        )}
 
         <div className="btn-row">
           <button type="submit" className="btn btn--primary btn--lg">

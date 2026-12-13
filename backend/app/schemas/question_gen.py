@@ -9,8 +9,8 @@ from app.schemas.answer_score import KeyPointsIn
 
 GENERATOR_NOTICE = (
     "Questions are written by Google's Gemini API. Your role, experience level and the CV or job "
-    "description text are sent to Google for this. Your recorded answers are not sent: they are "
-    "analysed on this computer."
+    "description text are sent to Google for this. Your recordings are never sent: they are analysed on "
+    "this computer. The text of an answer is sent only if you let Gemini write follow-up questions."
 )
 
 
@@ -41,6 +41,27 @@ class GenerateQuestionsResponse(BaseModel):
     provider: Literal["gemini"] = "gemini"
     model: str
     questions: list[GeneratedQuestionOut]
+
+
+class FollowUpRequest(BaseModel):
+    job_id: str = Field(min_length=1, max_length=64, description="The analysed answer (POST /analysis/answers)")
+    job_role: str = Field(min_length=2, max_length=80)
+    experience_level: str = Field(min_length=1, max_length=30)
+    kind: Literal["technical", "behavioural"]
+    asked: list[str] = Field(default_factory=list, max_length=200, description="Questions already asked")
+    use_gemini: bool = Field(default=False, description="Send the answer's transcript to Gemini to write the question. "
+                                                        "Only with the candidate's agreement")
+
+
+class FollowUpOut(BaseModel):
+    text: str
+    topic: str = Field(description="Empty for follow-ups made locally")
+    source: Literal["local", "gemini"]
+    key_points: KeyPointsIn
+
+
+class FollowUpResponse(BaseModel):
+    question: FollowUpOut | None = Field(description="null when there is nothing useful to ask")
 
 
 class ProfileTextResponse(BaseModel):

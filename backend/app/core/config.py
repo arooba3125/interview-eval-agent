@@ -48,7 +48,8 @@ class Settings(BaseSettings):
     # slowed by loading them (about 1 to 3 minutes on a laptop CPU).
     warm_up_models: bool = True
     # Optional: questions written by Google's Gemini API for the role and CV (app/services/gemini_questions.py).
-    # Without a key, questions come from the built-in bank. "auto" picks the newest Gemini Flash model.
+    # Without a key, questions come from the built-in bank. "auto" picks the newest
+    # Gemini Flash-Lite model (fast), with other Flash models as fallbacks. The timeout covers all attempts.
     gemini_api_key: str = ""
     gemini_model: str = "auto"
     gemini_timeout_s: float = 45.0

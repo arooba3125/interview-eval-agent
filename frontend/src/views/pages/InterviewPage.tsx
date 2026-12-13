@@ -75,8 +75,7 @@ export default function InterviewPage() {
 
   async function submit() {
     if (!media.recording) return;
-    const saved = await vm.submit(media.recording.blob, media.recording.durationS);
-    if (saved) media.discard(); // ready for the next question
+    await vm.submit(media.recording.blob, media.recording.durationS, media.discard);
   }
 
   function endInterview() {
@@ -133,6 +132,20 @@ export default function InterviewPage() {
           variant="loading"
           title={s.question_source === "gemini" ? "Gemini is writing your next question…" : "Loading the next question…"}
         />
+      )}
+
+      {vm.phase === "considering" && (
+        <StatusMessage
+          variant="loading"
+          title="The interviewer is thinking about your answer…"
+          actions={
+            <button type="button" className="btn btn--secondary" onClick={vm.skipFollowUp}>
+              Skip to the next question
+            </button>
+          }
+        >
+          Your answer is saved. If there is a follow-up question, it comes next.
+        </StatusMessage>
       )}
 
       {vm.phase === "error" && (
@@ -205,7 +218,7 @@ export default function InterviewPage() {
                     maxSeconds={MAX_ANSWER_SECONDS}
                     recording={media.recording}
                     hasVideo={cameraOn}
-                    submitLabel={vm.isLastQuestion ? "Submit and finish" : "Submit and next question"}
+                    submitLabel={vm.isLastQuestion ? "Submit and finish" : s.follow_ups ? "Submit answer" : "Submit and next question"}
                     onRecord={() => void media.start()}
                     onStop={media.stop}
                     onDiscard={media.discard}

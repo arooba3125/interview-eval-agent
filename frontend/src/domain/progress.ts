@@ -57,9 +57,11 @@ const analysed = (r: QuestionResult) => !!(r.answer_score || r.measured_delivery
 /** This answer and the latest earlier analysed answer to the same question, or null when there is none. */
 export function compareWithPrevious(records: SessionRecord[], current: QuestionResult): AttemptPair | null {
   if (!analysed(current)) return null;
+  // Follow-ups share wordings ("What else matters here?"), so the question they follow must match too.
+  const key = (r: QuestionResult) => norm(`${r.question.follow_up_to ?? ""}|${r.question.text}`);
   const earlier = records
     .flatMap((r) => r.results)
-    .filter((r) => norm(r.question.text) === norm(current.question.text) && r.answered_at < current.answered_at && analysed(r))
+    .filter((r) => key(r) === key(current) && r.answered_at < current.answered_at && analysed(r))
     .sort((a, b) => b.answered_at.localeCompare(a.answered_at));
   if (!earlier.length) return null;
   return { previous: toAttempt(earlier[0]), current: toAttempt(current), number: earlier.length + 1 };
@@ -77,13 +79,14 @@ export interface ProgressPoint {
 /**
  * One point per session, oldest first. Repeats of a single question are left out: they are compared
  * with the earlier attempt in their own report, and would look like progress across interviews here.
+ * Coverage leaves out follow-ups, which ask only for what the first answer missed.
  */
 export function progressPoints(records: SessionRecord[]): ProgressPoint[] {
   return records
     .filter((r) => !r.session.is_retry)
     .map((r) => {
       const results = r.results.filter(analysed);
-      const c = mean(results.map(coverage).filter((v): v is number => v !== null));
+      const c = mean(results.filter((r) => !r.question.follow_up_to).map(coverage).filter((v): v is number => v !== null));
       const p = mean(measuredValues(results, "speaking_pace"));
       return {
         sessionId: r.session.id,

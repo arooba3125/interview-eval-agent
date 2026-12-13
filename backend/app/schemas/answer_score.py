@@ -25,6 +25,7 @@ class KeyPointsIn(BaseModel):
     kind: Literal["technical", "behavioural"]
     core: list[str] = Field(min_length=1, max_length=8)
     advanced: list[str] = Field(default_factory=list, max_length=8)
+    follow_up: bool = Field(default=False, description="A follow-up question: no STAR, knowledge level or on-topic check")
 
 
 class AnswerScoreRequest(BaseModel):
@@ -49,7 +50,7 @@ class AnswerScoreResponse(BaseModel):
     notice: str = ANSWER_SCORE_NOTICE
     kind: Literal["technical", "behavioural", "unknown"]
     relevance: float = Field(ge=0, le=1)
-    on_topic: bool
+    on_topic: bool | None  # null: not checked (follow-up questions)
     completeness: float | None
     depth: float | None
     correctness: float | None

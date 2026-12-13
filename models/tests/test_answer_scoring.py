@@ -100,6 +100,8 @@ def test_supplied_rubric_is_cleaned() -> None:
     assert valid_rubric({"kind": "other", "core": ["a"]}) is None
     assert valid_rubric({"kind": "behavioural", "core": []}) is None
     assert valid_rubric(None) is None
+    follow_up = valid_rubric({"kind": "behavioural", "core": ["a"], "follow_up": True})
+    assert follow_up["follow_up"] is True and "follow_up" not in r
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -114,3 +116,17 @@ def test_key_points_are_shown_in_the_second_person(text, expected) -> None:
     from ie_models.answer_scoring.scorer import to_second_person
 
     assert to_second_person(text) == expected
+
+
+@pytest.mark.skipif(not HAVE_MODELS, reason="scoring models not downloaded")
+def test_follow_up_is_scored_on_its_points_only() -> None:
+    from ie_models.answer_scoring import score_answer
+
+    rubric = {"kind": "behavioural", "core": ["The speaker describes the outcome."], "advanced": [], "follow_up": True}
+    r = score_answer("What was the result in the end, and how could you tell?",
+                     "We shipped on time and the error rate dropped by half.",
+                     CKPT / "bge-base-en-v1.5", CKPT / "nli-deberta-v3-base", rubric)
+    assert r.completeness == 1 and r.star == [] and r.on_topic is None and r.suggestions == []
+    technical = score_answer("What else matters here?", "Nothing else.", CKPT / "bge-base-en-v1.5",
+                             CKPT / "nli-deberta-v3-base", {**rubric, "kind": "technical"})
+    assert technical.knowledge_level is None and not any("directly" in s for s in technical.suggestions)

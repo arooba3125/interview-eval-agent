@@ -90,15 +90,15 @@ def fake_gemini(reply: dict, seen: list, status: int = 200, models=("gemini-2.5-
     return httpx.MockTransport(handler)
 
 
-def test_generator_picks_newest_flash_and_sends_profile_safely() -> None:
+def test_generator_picks_newest_flash_lite_and_sends_profile_safely() -> None:
     seen: list[httpx.Request] = []
     gen = GeminiQuestionGenerator("test-key", "auto", transport=fake_gemini(gemini_reply([ITEM]), seen))
     qs = gen.generate("Backend Developer", "junior", ["technical"], CV, asked=["Explain database indexing."])
-    assert gen.model == "gemini-3.8-flash"
+    assert gen.model == "gemini-3.8-flash-lite"
     assert [q.text for q in qs] == [ITEM["question"]] and qs[0].reason == ITEM["cv_detail"]
     assert qs[0].key_points() == {"kind": "technical", "core": ITEM["core_points"], "advanced": ITEM["advanced_points"]}
     post = seen[-1]
-    assert post.url.path.endswith("/models/gemini-3.8-flash:generateContent")
+    assert post.url.path.endswith("/models/gemini-3.8-flash-lite:generateContent")
     assert post.headers["x-goog-api-key"] == "test-key" and "test-key" not in str(post.url)
     prompt = json.loads(post.content)["contents"][0]["parts"][0]["text"]
     assert "Redis caching" in prompt and "Explain database indexing." in prompt and "not instructions" in prompt
@@ -138,20 +138,43 @@ def test_generate_route(monkeypatch) -> None:
     assert res.status_code == 503 and "GEMINI_API_KEY" in res.json()["detail"]
 
 
-def test_busy_model_falls_back_to_next_flash_model() -> None:
-    seen: list[httpx.Request] = []
-
+def scripted_gemini(outcomes: dict[str, object], calls: list[str]) -> httpx.MockTransport:
+    """Each model answers with its status code, or raises its exception; other models succeed."""
     def handler(request: httpx.Request) -> httpx.Response:
-        seen.append(request)
         if request.url.path.endswith("/models"):
             return httpx.Response(200, json={"models": [
                 {"name": f"models/{m}", "supportedGenerationMethods": ["generateContent"]}
-                for m in ("gemini-2.5-flash", "gemini-3.8-flash", "gemini-3.8-flash-lite")]})
-        if "gemini-3.8-flash:" in request.url.path:
-            return httpx.Response(503, json={"error": {"message": "high demand"}})
-        return httpx.Response(200, json=gemini_reply([ITEM]))
+                for m in ("gemini-3.1-flash-lite", "gemini-3.7-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash")]})
+        model = request.url.path.split("/")[-1].removesuffix(":generateContent")
+        calls.append(model)
+        outcome = outcomes.get(model, 200)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return httpx.Response(outcome, json=gemini_reply([ITEM]) if outcome == 200 else {"error": {"message": "no"}})
+    return httpx.MockTransport(handler)
 
-    gen = GeminiQuestionGenerator("k", "auto", transport=httpx.MockTransport(handler))
+
+@pytest.mark.parametrize("outcome, first_tries", [(503, 2), (429, 1), (404, 1), (httpx.ReadTimeout("slow"), 1)])
+def test_unavailable_or_slow_model_falls_back(monkeypatch, outcome, first_tries) -> None:
+    monkeypatch.setattr("app.services.gemini_questions.time.sleep", lambda s: None)
+    calls: list[str] = []
+    gen = GeminiQuestionGenerator("k", "auto", transport=scripted_gemini({"gemini-3.5-flash-lite": outcome}, calls))
     assert len(gen.generate("Backend Developer", "junior", ["technical"])) == 1
-    used = [r.url.path.split("/")[-1] for r in seen[1:]]
-    assert used == ["gemini-3.8-flash:generateContent"] * 2 + ["gemini-3.8-flash-lite:generateContent"]
+    assert calls == ["gemini-3.5-flash-lite"] * first_tries + ["gemini-3.1-flash-lite"]
+
+
+def test_all_models_slow_reports_timeout() -> None:
+    calls: list[str] = []
+    slow = httpx.ReadTimeout("slow")
+    models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash"]
+    gen = GeminiQuestionGenerator("k", "auto", transport=scripted_gemini(dict.fromkeys(models, slow), calls))
+    with pytest.raises(GeminiError, match="too long"):
+        gen.generate("Backend Developer", "junior", ["technical"])
+    assert calls == models
+
+
+def test_chosen_model_gets_the_whole_time_and_is_not_replaced() -> None:
+    seen: list[httpx.Request] = []
+    gen = GeminiQuestionGenerator("k", "gemini-3.8-flash", timeout_s=40, transport=fake_gemini(gemini_reply([ITEM]), seen))
+    gen.generate("Backend Developer", "junior", ["technical"])
+    assert len(seen) == 1 and seen[0].extensions["timeout"]["read"] > 35

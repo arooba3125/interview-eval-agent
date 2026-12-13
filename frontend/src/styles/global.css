@@ -2138,6 +2138,9 @@ audio.replay__media {
 .gen-choice .field__label + * {
   clear: both;
 }
+.gen-choice__sub {
+  margin: var(--space-3) 0 0 var(--space-5);
+}
 .file-btn.is-busy {
   cursor: progress;
   opacity: 0.8;

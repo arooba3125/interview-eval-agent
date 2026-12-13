@@ -1,22 +1,25 @@
 import type { AnswerScoreResult, DeliveryMeasurements, DeliveryMetric, TextEmotionResult } from "../../domain/types";
 import AnswerQualitySection from "./AnswerQualitySection";
 import type { AnswerScoreState } from "../../viewmodels/useAnswerScore";
+import PitchContour from "./PitchContour";
 import TextEmotionSection from "./TextEmotionSection";
 import type { TextEmotionState } from "../../viewmodels/useTextEmotion";
 
 // Per-answer feedback. Every value shown comes from a live model or measurement of the actual
 // recording; features that are not implemented say so instead of showing invented values.
 
-const MEASURED_SIGNALS: DeliveryMetric["signal"][] = ["speaking_pace", "long_pauses", "filler_words", "volume"];
+const MEASURED_SIGNALS: DeliveryMetric["signal"][] = ["speaking_pace", "long_pauses", "filler_words", "volume", "pitch"];
 
 const MEASURED_LABEL: Record<DeliveryMetric["signal"], string> = {
   speaking_pace: "Speaking pace",
   long_pauses: "Long pauses",
   filler_words: "Filler words",
   volume: "Relative volume",
+  pitch: "Pitch variation",
 };
 
 const NOT_MEASURED = "Could not calculate: the recording could not be transcribed.";
+const SAVED_EARLIER = "Could not calculate: this answer was saved before the app measured this.";
 
 function measuredValue(m: DeliveryMetric): string {
   if (m.status !== "measured" || m.value === null) return "Could not calculate";
@@ -27,6 +30,8 @@ function measuredValue(m: DeliveryMetric): string {
       return m.value === 1 ? "1 pause of 3 s or more" : `${m.value} pauses of 3 s or more`;
     case "filler_words":
       return m.value === 1 ? "1 filler word" : `${m.value} filler words`;
+    case "pitch":
+      return `${String(m.value).charAt(0).toUpperCase()}${String(m.value).slice(1)} (${m.details.range_st} semitones)`;
     default:
       return `${String(m.value).charAt(0).toUpperCase()}${String(m.value).slice(1)}`;
   }
@@ -50,12 +55,19 @@ function fillerTimes(m: DeliveryMetric): string | null {
   return `Heard at ${shown.join(", ")}${events.length > 8 ? ` and ${events.length - 8} more` : ""}.`;
 }
 
+/** The pitch curve of the answer, when pitch was measured. */
+function pitchContour(m: DeliveryMetric) {
+  const c = (m.details as { contour?: { start_s: number; end_s: number; semitones: (number | null)[] } } | undefined)?.contour;
+  if (m.signal !== "pitch" || m.status !== "measured" || !c) return null;
+  return <PitchContour values={c.semitones} startS={c.start_s} endS={c.end_s} />;
+}
+
 /** Delivery measured from the candidate's actual recording; "could not calculate" when unreliable. */
 function MeasuredDeliverySection({ report, H }: { report: DeliveryMeasurements | null; H: "h3" | "h4" }) {
   const metrics = MEASURED_SIGNALS.map(
     (signal) =>
       report?.metrics.find((m) => m.signal === signal) ??
-      ({ signal, status: "not_available", value: null, unit: "", note: NOT_MEASURED, details: {} } as DeliveryMetric),
+      ({ signal, status: "not_available", value: null, unit: "", note: report ? SAVED_EARLIER : NOT_MEASURED, details: {} } as DeliveryMetric),
   );
   return (
     <section className="feedback__section" aria-label="Delivery observations">
@@ -73,6 +85,7 @@ function MeasuredDeliverySection({ report, H }: { report: DeliveryMeasurements |
                 {m.status === "measured" ? m.note : m.note.replace(/^Could not calculate:\s*/i, "Reason: ")}
               </span>
               {fillerTimes(m) && <span className="observation__note">{fillerTimes(m)}</span>}
+              {pitchContour(m)}
             </dd>
           </div>
         ))}
@@ -94,6 +107,11 @@ function MeasuredDeliverySection({ report, H }: { report: DeliveryMeasurements |
           <li>
             <strong>Relative volume:</strong> the last third of the answer compared with the first; a change of 6 dB
             or more is reported.
+          </li>
+          <li>
+            <strong>Pitch variation:</strong> how far your pitch moves around your own middle pitch, so high and low
+            voices compare fairly. 3.5 to 7 semitones is typical when people speak freely; under 3 is called narrow. Rising
+            phrase endings are counted, not judged: they are normal in questions, lists and many accents.
           </li>
           <li>Not calculated when the answer is too short or the transcript is uncertain.</li>
         </ul>

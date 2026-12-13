@@ -8,6 +8,7 @@ const FOCUS_LABEL: Record<Focus, string> = {
   structure: "Structure",
   fillers: "Filler words",
   pace: "Pace",
+  pitch: "Intonation",
   variety: "Something new",
 };
 

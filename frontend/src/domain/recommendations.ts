@@ -1,12 +1,12 @@
 import type { Question, QuestionResult, SessionRecord } from "./types";
 import { analysed, coverage, fillerRate, questionKey } from "./progress";
-import { measuredValues } from "./scoring";
+import { measuredValues, pitchRange } from "./scoring";
 
 // "Practise this next": a few suggestions from the saved results, made with fixed rules. Every reason
 // quotes the candidate's own numbers, and nothing is suggested from too few answers. Long pauses are
 // left out on purpose: pausing to think is neither good nor bad.
 
-export type Focus = "content" | "structure" | "fillers" | "pace" | "variety";
+export type Focus = "content" | "structure" | "fillers" | "pace" | "pitch" | "variety";
 
 export interface Recommendation {
   focus: Focus;
@@ -30,6 +30,8 @@ const HIGH_FILLER_RATE = 5; // per minute
 /** The reference range is 120 to 160 words per minute; small differences are not worth advice. */
 const SLOW_WPM = 110;
 const FAST_WPM = 170;
+/** Same as PITCH_NARROW_ST in ie_models: rare for people speaking freely. */
+const NARROW_PITCH_ST = 3;
 const MIN_ANSWERS_FOR_VARIETY = 3;
 
 interface Answer {
@@ -137,7 +139,18 @@ export function recommend(records: SessionRecord[]): Recommendation[] {
     }
   }
 
-  // 5. A kind of question never practised.
+  // 5. Pitch that hardly moves.
+  const pitched = answers.filter((a) => pitchRange(a.result) !== null);
+  if (pitched.length >= MIN_DELIVERY_ANSWERS) {
+    const range = pitched.reduce((t, a) => t + pitchRange(a.result)!, 0) / pitched.length;
+    if (range < NARROW_PITCH_ST) {
+      add("pitch", "Let your voice move more",
+        `Your pitch moved about ${range.toFixed(1)} semitones over your last ${pitched.length} answers. 3.5 to 7 is typical.`,
+        pitched.filter((a) => main.includes(a)).sort((a, b) => pitchRange(a.result)! - pitchRange(b.result)!));
+    }
+  }
+
+  // 6. A kind of question never practised.
   const kinds = new Set(records.flatMap((r) => r.results).map(kindOf));
   if (main.length >= MIN_ANSWERS_FOR_VARIETY && kinds.has("technical") !== kinds.has("behavioural")) {
     const other = kinds.has("technical") ? "behavioural" : "technical";

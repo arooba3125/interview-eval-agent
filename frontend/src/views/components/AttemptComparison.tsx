@@ -4,7 +4,7 @@ interface Row {
   label: string;
   key: keyof Attempt;
   unit: string;
-  /** Which direction is an improvement; null when neither is (pace, pausing to think). */
+  /** Which direction is an improvement; null when neither is (pace, pausing to think, pitch). */
   better: "more" | "less" | null;
 }
 
@@ -13,6 +13,7 @@ const ROWS: Row[] = [
   { label: "Fillers per minute", key: "fillerRate", unit: "", better: "less" },
   { label: "Long pauses", key: "longPauses", unit: "", better: null },
   { label: "Speaking pace", key: "pace", unit: " wpm", better: null },
+  { label: "Pitch range", key: "pitchRange", unit: " semitones", better: null },
 ];
 
 const show = (v: number | null, unit: string) => (v === null ? "Not measured" : `${v}${unit}`);

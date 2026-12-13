@@ -1,4 +1,4 @@
-"""Delivery measurements from one recorded answer: pace, long pauses, filler words, volume change.
+"""Delivery measurements from one recorded answer: pace, long pauses, filler words, volume change, pitch.
 
 Inputs are the decoded audio (16 kHz mono float32) and the Whisper transcript with word
 timestamps from speech_to_text. Every value is an observable measurement of how the answer was
@@ -17,6 +17,13 @@ Thresholds (also documented in docs/MODELS.md):
   - Volume: loudness (RMS, dBFS) of 250 ms windows inside recognised words; the median of the
     last third of speaking time is compared with the first third. A change of >= VOLUME_CHANGE_DB
     (about half / double the amplitude) is reported as "lower" / "higher", otherwise "steady".
+  - Pitch: semitones between the 10th and 90th percentile of the pitch inside recognised words, so high
+    and low voices compare fairly. Frames more than PITCH_TRIM_ST from the median are left out: they are
+    mostly tracking errors or other voices. Answer-length samples of 16 people speaking freely in
+    meetings (AMI corpus) were mostly 3.5 to 7 semitones; below PITCH_NARROW_ST is called "narrow", from
+    PITCH_WIDE_ST "wide". The limits sit outside that range because single answers vary.
+  - Phrase endings: a phrase ends at a gap of >= PHRASE_GAP_S between words; it ends "rising" when the
+    pitch climbs by >= RISE_ST over its last 0.3 s. An observation only: many accents and lists rise.
   - Transcript-based measurements are withheld when the mean word confidence is below
     MIN_MEAN_WORD_PROB (the recogniser was unsure, e.g. noise or mumbling).
 """
@@ -27,6 +34,8 @@ import re
 import numpy as np
 
 from ie_models.common.types import DeliveryMetric, DeliveryReport, Transcript
+
+from .pitch import HOP_S, track_pitch
 
 SAMPLE_RATE = 16_000
 
@@ -46,6 +55,19 @@ VOLUME_WINDOW_S = 0.25
 VOLUME_CHANGE_DB = 6.0
 MIN_VOLUME_SPEECH_S = 6.0
 SILENCE_DBFS = -60.0  # speech quieter than this is treated as no usable signal
+
+MIN_VOICED_S = 4.0
+PITCH_TRIM_ST = 10.0
+PITCH_NARROW_ST = 3.0
+PITCH_WIDE_ST = 9.0
+PHRASE_GAP_S = 0.3
+PHRASE_MIN_S = 1.0
+ENDING_S = 0.3
+RISE_ST = 1.5
+MIN_PHRASES = 3
+CONTOUR_POINTS = 120
+
+SIGNALS = ("speaking_pace", "long_pauses", "filler_words", "volume", "pitch")
 
 _WORD_RE = re.compile(r"[a-z']+")
 
@@ -226,14 +248,80 @@ def measure_volume(audio: np.ndarray, words: list[tuple[str, float, float]], spe
     )
 
 
+def _phrases(words: list[tuple[str, float, float]]) -> list[tuple[float, float]]:
+    """(start, end) of stretches of words without a gap of PHRASE_GAP_S."""
+    out = [[words[0][1], words[0][2]]]
+    for _, start, end in words[1:]:
+        if start - out[-1][1] >= PHRASE_GAP_S:
+            out.append([start, end])
+        else:
+            out[-1][1] = max(out[-1][1], end)
+    return [(a, b) for a, b in out if b - a >= PHRASE_MIN_S]
+
+
+def _ending_change(times: np.ndarray, semitones: np.ndarray) -> float | None:
+    """Pitch change in semitones over the last ENDING_S of voice, or None when too little was voiced."""
+    voiced = ~np.isnan(semitones)
+    if not voiced.any():
+        return None
+    tail = semitones[voiced & (times > times[voiced][-1] - ENDING_S)]
+    if len(tail) < 10:
+        return None
+    n = max(3, len(tail) // 4)
+    return float(np.median(tail[-n:]) - np.median(tail[:n]))
+
+
+def measure_pitch(audio: np.ndarray, words: list[tuple[str, float, float]]) -> DeliveryMetric:
+    """How much the pitch moved and how phrases ended. Relative to the speaker's own voice only: the
+    pitch itself (high or low) is not reported."""
+    times, hz = track_pitch(audio)
+    spoken = np.zeros(len(times), dtype=bool)
+    for _, start, end in words:
+        spoken |= (times >= start) & (times <= end)
+    hz = np.where(spoken, hz, np.nan)
+    if np.count_nonzero(~np.isnan(hz)) * HOP_S < MIN_VOICED_S:
+        return _not_available("pitch", f"needs at least {MIN_VOICED_S:.0f} seconds of clear voice (usually about 10 seconds of talking).")
+    semitones = 12 * np.log2(hz)
+    semitones -= np.nanmedian(semitones)
+    semitones[np.abs(semitones) > PITCH_TRIM_ST] = np.nan
+    low, high = np.nanpercentile(semitones, [10, 90])
+    spread = round(float(high - low), 1)
+
+    value = "narrow" if spread < PITCH_NARROW_ST else "wide" if spread >= PITCH_WIDE_ST else "typical"
+    compared = {
+        "narrow": "less movement than most people have when they speak freely",
+        "typical": "a typical amount of movement for someone speaking freely",
+        "wide": "more movement than most people have when they speak freely",
+    }[value]
+    note = f"Your pitch moved over about {spread} semitones, {compared}."
+
+    changes = [c for a, b in _phrases(words)
+               if (c := _ending_change(times[(times >= a) & (times <= b)], semitones[(times >= a) & (times <= b)])) is not None]
+    details: dict = {"range_st": spread, "narrow_below_st": PITCH_NARROW_ST, "wide_from_st": PITCH_WIDE_ST}
+    if len(changes) >= MIN_PHRASES:
+        rising = sum(c >= RISE_ST for c in changes)
+        details |= {"phrases": len(changes), "rising_endings": rising}
+        note += f" {rising or 'None'} of {len(changes)} phrases ended on a rising pitch."
+
+    start, end = words[0][1], words[-1][2]
+    contour: list[float | None] = []
+    edges = np.linspace(start, end, CONTOUR_POINTS + 1)
+    for a, b in zip(edges, edges[1:]):
+        part = semitones[(times >= a) & (times < b)]
+        part = part[~np.isnan(part)]
+        contour.append(round(float(np.median(part)), 1) if len(part) else None)
+    details["contour"] = {"start_s": round(start, 1), "end_s": round(end, 1), "semitones": contour}
+    return DeliveryMetric(signal="pitch", status="measured", value=value, note=note, details=details)
+
+
 def measure_delivery(audio: np.ndarray, transcript: Transcript, filler_events: list | None = None) -> DeliveryReport:
-    """All four measurements; each is either measured or "not_available" with a reason.
+    """All five measurements; each is either measured or "not_available" with a reason.
     filler_events: from the audio filler model when it is installed (else fillers come from the transcript)."""
     words = [w for w in transcript.words if w[0].strip()]
     if not words:
         reason = "no speech was recognised in the recording."
         return DeliveryReport(
-            metrics=[_not_available(s, reason) for s in ("speaking_pace", "long_pauses", "filler_words", "volume")],
+            metrics=[_not_available(s, reason) for s in SIGNALS],
             speaking_s=0.0,
         )
     speaking_s = max(0.0, words[-1][2] - words[0][1])
@@ -249,7 +337,7 @@ def measure_delivery(audio: np.ndarray, transcript: Transcript, filler_events: l
             measure_fillers(transcript, speaking_s, filler_events),
         ]
     return DeliveryReport(
-        metrics=[*text_metrics, measure_volume(audio, words, speaking_s)],
+        metrics=[*text_metrics, measure_volume(audio, words, speaking_s), measure_pitch(audio, words)],
         speaking_s=round(speaking_s, 1),
         mean_word_confidence=round(mean_prob, 3),
     )

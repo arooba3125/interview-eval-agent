@@ -110,7 +110,7 @@ class AnalysisService:
             note = "Could not calculate: the measurement failed for this recording."
             delivery = DeliveryReport(
                 metrics=[DeliveryMetric(s, "not_available", note=note)
-                         for s in ("speaking_pace", "long_pauses", "filler_words", "volume")]
+                         for s in vocal_analysis.SIGNALS]
             )
         return transcript, delivery
 

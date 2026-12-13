@@ -127,7 +127,7 @@ export interface AnswerScoreResult {
 }
 
 export interface DeliveryMetric {
-  signal: "speaking_pace" | "long_pauses" | "filler_words" | "volume";
+  signal: "speaking_pace" | "long_pauses" | "filler_words" | "volume" | "pitch";
   status: "measured" | "not_available";
   /** Null when status is "not_available": never an estimate. */
   value: number | string | null;

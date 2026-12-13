@@ -7,7 +7,7 @@ model can be tested or replaced on its own. Download commands are in the main RE
 ```
 models/ie_models/
   speech_to_text/    audio -> transcript and word timings        Whisper small.en (faster-whisper, int8, CPU)
-  vocal_analysis/    audio + transcript -> pace, pauses, fillers, volume
+  vocal_analysis/    audio + transcript -> pace, pauses, fillers, volume, pitch
   visual_analysis/   camera frames -> approximate gaze direction  MPIIFaceGaze ResNet + ETH-XGaze ResNet-18
   text_emotion/      transcript -> emotions in the wording         RoBERTa-large + BERT ensemble (experimental)
   answer_scoring/    question + transcript -> relevance, key points, conflicts  BGE bi-encoder + DeBERTa-v3 NLI cross-encoder
@@ -53,11 +53,41 @@ the decoded recording (16 kHz mono) and the Whisper word timestamps. Each metric
 | Long pauses | gaps between consecutive recognised words | gap ≥ 3.0 s; word timings are accurate to roughly ±0.25 s |
 | Filler words | "uh"/"um" from the audio filler model when installed (see below); otherwise token match on the transcript. "You know" and "I mean" always from the transcript | Transcript fallback: `um umm uh uhh uhm er erm ah hmm hm mm mhm`. "like", "so", "basically", "actually", "well", "right" are **not** counted (often meaningful). Whisper often drops hesitations, so the transcript count undercounts |
 | Relative volume | RMS dBFS of 250 ms windows inside recognised words; median of last third vs first third of speaking time | ≥ 6 dB change (≈ half/double amplitude) → "lower"/"higher", else "steady"; needs ≥ 6 s of speech; not calculated if speech median < −60 dBFS |
+| Pitch variation | semitones between the 10th and 90th percentile of the pitch inside recognised words, around the speaker's own median (see below) | < 3 → "narrow", ≥ 9 → "wide", else "typical"; needs ≥ 4 s of voiced sound |
+| Phrase endings | phrases split at gaps ≥ 0.3 s; pitch change over the last 0.3 s of voice | ≥ 1.5 semitones up counts as rising; shown as a count for ≥ 3 phrases, never as good or bad |
 
 Pace, pauses and fillers are withheld when the mean word confidence is below 50%. Volume is
 relative to the speaker's own start (the browser records with automatic gain control off so
 real changes are kept). None of these indicates confidence, anxiety, honesty, passion or job
 suitability.
+
+### Pitch tracker (vocal_analysis/pitch.py)
+
+YIN with several candidates per 10 ms frame and a Viterbi search for the smoothest path (numpy only, about
+0.4 s for 90 s of audio). Checked with `model-training/speech/evaluate_pitch.py` on the FDA database
+(one man, one woman, pitch measured by a larynx sensor). Two settings were tuned on the odd-numbered
+sentences; these are the 50 even-numbered ones:
+
+| Tracker | Gross errors (> 20%), man / woman | Voiced frames missed, man / woman | Pitch-range error (median, semitones), man / woman |
+|---|---|---|---|
+| **This one** | 0.33% / 1.67% | 16.3% / 5.6% | 0.27 / 0.30 |
+| Praat (autocorrelation) | 0.37% / 0.99% | 9.6% / 5.1% | 0.46 / 0.19 |
+| librosa pYIN | 1.01% / 1.47% | 15.6% / 5.0% | 5.60 / 0.34 |
+
+- **Why 3 and 9 semitones**: measured on 16 people speaking freely in meetings (AMI corpus, headset
+  microphones, Whisper word times), cut to answer length. Short answers vary more, so the limits sit
+  outside the typical range of 3.5 to 7. It is a small sample, so the labels are a guide.
+
+  | Length | Samples | 10th / 50th / 90th percentile | Called narrow | Called wide |
+  |---|---|---|---|---|
+  | about 15 s | 60 | 3.6 / 4.6 / 6.4 | 5% | 2% |
+  | about 30 s | 32 | 4.0 / 4.8 / 6.9 | 0% | 0% |
+- **Trimming**: frames more than 10 semitones from the median are dropped. Without this, background
+  voices and octave errors pushed some of those speakers above 12 semitones.
+- **High and low voices**: on 38 LibriSpeech readers the range did not depend on median pitch (r = 0.04).
+  The pitch itself is not reported.
+- **Rising endings**: on the FDA sentences 7 of 8 detected rises matched the sensor and 7 of 9 real rises
+  were found. Clean read speech only; expect more errors in spontaneous speech.
 
 ### Filler model (vocal_analysis/fillers.py)
 

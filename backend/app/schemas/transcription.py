@@ -9,8 +9,8 @@ if TYPE_CHECKING:
     from ie_models.common.types import DeliveryReport, Transcript
 
 DELIVERY_NOTICE = (
-    "Observable delivery measurements from this recording: pace, long pauses, filler words and "
-    "relative volume. They describe how the answer was delivered, not the person: they do not "
+    "Observable delivery measurements from this recording: pace, long pauses, filler words, "
+    "relative volume and pitch variation. They describe how the answer was delivered, not the person: they do not "
     "indicate confidence, anxiety, honesty, passion or job suitability."
 )
 
@@ -28,7 +28,7 @@ class TranscriptWord(BaseModel):
 
 
 class DeliveryMetricResponse(BaseModel):
-    signal: Literal["speaking_pace", "long_pauses", "filler_words", "volume"]
+    signal: Literal["speaking_pace", "long_pauses", "filler_words", "volume", "pitch"]
     status: Literal["measured", "not_available"]
     value: float | str | None = Field(description="Null when status is not_available.")
     unit: str
@@ -67,7 +67,7 @@ class TranscriptionResponse(BaseModel):
     processed_locally: bool = True
     notice: str = TRANSCRIPTION_NOTICE
     delivery: DeliveryResponse | None = Field(
-        None, description="Delivery measurements from the same recording (pace, pauses, fillers, volume)."
+        None, description="Delivery measurements from the same recording (pace, pauses, fillers, volume, pitch)."
     )
 
     @classmethod

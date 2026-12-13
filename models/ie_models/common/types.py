@@ -16,7 +16,7 @@ class Transcript:
 class DeliveryMetric:
     """One delivery measurement, or "not_available" with the reason in `note`. Never a verdict."""
 
-    signal: str  # speaking_pace | long_pauses | filler_words | volume
+    signal: str  # speaking_pace | long_pauses | filler_words | volume | pitch
     status: str  # measured | not_available
     value: float | str | None = None
     unit: str = ""

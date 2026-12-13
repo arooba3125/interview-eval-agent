@@ -15,6 +15,13 @@ export function measuredValues(results: QuestionResult[], signal: DeliveryMetric
     .filter((v): v is number => typeof v === "number");
 }
 
+/** Pitch range of one answer in semitones, or null when it was not measured. */
+export function pitchRange(r: QuestionResult): number | null {
+  const m = r.measured_delivery?.metrics.find((x) => x.signal === "pitch" && x.status === "measured");
+  const range = m?.details.range_st;
+  return typeof range === "number" ? range : null;
+}
+
 export interface DeliveryOverview {
   measuredAnswers: number;
   averagePace: number | null;

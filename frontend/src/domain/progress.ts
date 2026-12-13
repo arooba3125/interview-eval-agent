@@ -1,5 +1,5 @@
 import type { DeliveryMetric, QuestionResult, SessionRecord } from "./types";
-import { measuredValues } from "./scoring";
+import { measuredValues, pitchRange } from "./scoring";
 
 // Comparisons between attempts and across sessions. Only measured or scored values are used; a value
 // that is missing stays null and is never filled in.
@@ -36,6 +36,7 @@ export interface Attempt {
   pace: number | null;
   longPauses: number | null;
   fillerRate: number | null;
+  pitchRange: number | null;
 }
 
 export interface AttemptPair {
@@ -50,6 +51,7 @@ const toAttempt = (r: QuestionResult): Attempt => ({
   pace: metricValue(r, "speaking_pace"),
   longPauses: metricValue(r, "long_pauses"),
   fillerRate: fillerRate([r]),
+  pitchRange: pitchRange(r),
 });
 
 export const analysed = (r: QuestionResult) => !!(r.answer_score || r.measured_delivery) && r.analysis_status !== "error";
@@ -78,6 +80,7 @@ export interface ProgressPoint {
   coverage: number | null;
   pace: number | null;
   fillerRate: number | null;
+  pitchRange: number | null;
 }
 
 /**
@@ -92,6 +95,7 @@ export function progressPoints(records: SessionRecord[]): ProgressPoint[] {
       const results = r.results.filter(analysed);
       const c = mean(results.filter((r) => !r.question.follow_up_to).map(coverage).filter((v): v is number => v !== null));
       const p = mean(measuredValues(results, "speaking_pace"));
+      const pitch = mean(results.map(pitchRange).filter((v): v is number => v !== null));
       return {
         sessionId: r.session.id,
         date: r.started_at,
@@ -99,8 +103,9 @@ export function progressPoints(records: SessionRecord[]): ProgressPoint[] {
         coverage: c === null ? null : Math.round(c),
         pace: p === null ? null : Math.round(p),
         fillerRate: fillerRate(results),
+        pitchRange: pitch === null ? null : Math.round(pitch * 10) / 10,
       };
     })
-    .filter((p) => p.coverage !== null || p.pace !== null || p.fillerRate !== null)
+    .filter((p) => p.coverage !== null || p.pace !== null || p.fillerRate !== null || p.pitchRange !== null)
     .sort((a, b) => a.date.localeCompare(b.date));
 }

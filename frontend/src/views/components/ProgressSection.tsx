@@ -3,7 +3,7 @@ import TrendChart, { type TrendPoint } from "./TrendChart";
 
 const dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
-function series(points: ProgressPoint[], key: "coverage" | "pace" | "fillerRate"): TrendPoint[] {
+function series(points: ProgressPoint[], key: "coverage" | "pace" | "fillerRate" | "pitchRange"): TrendPoint[] {
   return points.flatMap((p) => {
     const value = p[key];
     return value === null ? [] : [{ id: p.sessionId, date: p.date, label: p.role, value }];
@@ -16,11 +16,12 @@ export default function ProgressSection({ points }: { points: ProgressPoint[] })
   const coverage = series(points, "coverage");
   const fillers = series(points, "fillerRate");
   const pace = series(points, "pace");
+  const pitch = series(points, "pitchRange");
 
   return (
     <section className="stack-md" aria-labelledby="progress-title">
       <h2 id="progress-title">Your progress</h2>
-      {![coverage, fillers, pace].some((s) => s.length >= 2) ? (
+      {![coverage, fillers, pace, pitch].some((s) => s.length >= 2) ? (
         <p className="muted">Finish one more interview to see how your results change.</p>
       ) : (
         <>
@@ -35,6 +36,14 @@ export default function ProgressSection({ points }: { points: ProgressPoint[] })
                 band={{ from: 120, to: 160, label: "Shaded: 120–160 wpm, a common comfortable range." }}
               />
             )}
+            {pitch.length >= 2 && (
+              <TrendChart
+                title="Pitch range"
+                unit=" semitones"
+                points={pitch}
+                band={{ from: 3.5, to: 7, label: "Shaded: 3.5–7 semitones, typical when people speak freely." }}
+              />
+            )}
           </div>
           <details className="transcript">
             <summary>Show as a table</summary>
@@ -46,6 +55,7 @@ export default function ProgressSection({ points }: { points: ProgressPoint[] })
                     <th scope="col">Key points</th>
                     <th scope="col">Fillers per minute</th>
                     <th scope="col">Pace</th>
+                    <th scope="col">Pitch range</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -57,6 +67,7 @@ export default function ProgressSection({ points }: { points: ProgressPoint[] })
                       <td>{p.coverage === null ? "Not scored" : `${p.coverage}%`}</td>
                       <td>{p.fillerRate ?? "Not measured"}</td>
                       <td>{p.pace === null ? "Not measured" : `${p.pace} wpm`}</td>
+                      <td>{p.pitchRange === null ? "Not measured" : `${p.pitchRange} semitones`}</td>
                     </tr>
                   ))}
                 </tbody>

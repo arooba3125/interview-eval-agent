@@ -1,6 +1,6 @@
-"""Speaking-style measurements: pace (words per minute), long pauses, filler words, volume change.
+"""Speaking-style measurements: pace (words per minute), long pauses, filler words, volume change, pitch variation.
 
-See delivery.py for the measurements and their thresholds. Pitch variation is not implemented.
+See delivery.py for the measurements and their thresholds, and pitch.py for the pitch tracker.
 """
 from ie_models.common.types import DeliveryReport, Observation, Transcript
 

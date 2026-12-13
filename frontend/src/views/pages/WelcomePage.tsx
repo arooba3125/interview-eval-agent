@@ -34,7 +34,7 @@ const FEATURES = [
   { icon: "quality", title: "Answer quality", text: "Key points you covered and missed, and STAR structure for behavioural answers." },
   { icon: "transcript", title: "Transcript", text: "Speech-to-text with Whisper, on your own computer." },
   { icon: "fillers", title: "Filler sounds", text: "Every \"uh\" and \"um\", heard in the audio and shown with its time." },
-  { icon: "delivery", title: "Delivery", text: "Speaking pace, long pauses and volume changes." },
+  { icon: "delivery", title: "Delivery", text: "Speaking pace, long pauses, pitch variation and volume changes." },
   { icon: "emotion", title: "Text emotion", text: "Emotional tone of the wording. Experimental." },
   { icon: "gaze", title: "Gaze direction", text: "An approximate visual observation from your camera. Optional." },
 ];

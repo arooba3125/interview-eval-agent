@@ -2100,6 +2100,16 @@ audio.replay__media {
   stroke: var(--c-surface);
   stroke-width: 2;
 }
+.contour {
+  margin: var(--space-2) 0 0;
+}
+.contour svg {
+  display: block;
+  width: 100%;
+}
+.contour__line {
+  stroke-linecap: round;
+}
 .trend__note {
   margin-top: var(--space-2);
 }

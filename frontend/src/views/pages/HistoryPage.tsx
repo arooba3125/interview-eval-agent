@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useSessionHistory } from "../../viewmodels/useSessionHistory";
+import PracticeNext from "../components/PracticeNext";
 import ProgressSection from "../components/ProgressSection";
 import SessionCard from "../components/SessionCard";
 import StatusMessage from "../components/StatusMessage";
@@ -54,6 +55,7 @@ export default function HistoryPage() {
           <p className="visually-hidden" role="status">
             {vm.items.length} session{vm.items.length === 1 ? "" : "s"} shown
           </p>
+          <PracticeNext records={vm.shown} />
           <ProgressSection points={vm.progress} />
           <h2>Sessions</h2>
           <div className="session-grid">

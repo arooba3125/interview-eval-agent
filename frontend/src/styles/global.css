@@ -1809,6 +1809,37 @@ audio.replay__media {
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: var(--space-4);
 }
+.next-grid {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-4);
+}
+.next-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.next-card > * {
+  margin: 0;
+}
+.next-card > .btn {
+  margin-top: auto;
+}
+.next-card__question {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--c-primary-soft);
+  font-size: 0.92rem;
+}
+.next-card--clear {
+  gap: var(--space-4);
+}
 .session-card {
   display: grid;
   gap: var(--space-3);

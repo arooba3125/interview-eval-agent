@@ -7,6 +7,7 @@ import { EXPERIENCE_LEVELS, INTERVIEW_TYPES, labelFor } from "../../domain/optio
 import { formatDuration } from "../../domain/scoring";
 import AttemptComparison from "../components/AttemptComparison";
 import FeedbackPanel from "../components/FeedbackPanel";
+import PracticeNext from "../components/PracticeNext";
 import StatusMessage from "../components/StatusMessage";
 import StepIndicator from "../components/StepIndicator";
 import { analysisLabel } from "../components/AnalysisQueue";
@@ -201,6 +202,8 @@ export default function SummaryPage() {
               </p>
             )}
           </section>
+
+          {pending === 0 && <PracticeNext records={vm.allRecords} />}
 
           <section aria-labelledby="review-title" className="stack-md">
             <h2 id="review-title">Answers</h2>

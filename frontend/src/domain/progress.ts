@@ -12,13 +12,13 @@ function metricValue(r: QuestionResult, signal: DeliveryMetric["signal"]): numbe
 }
 
 /** Share of core key points covered (0..100), or null when the answer was not scored. */
-function coverage(r: QuestionResult): number | null {
+export function coverage(r: QuestionResult): number | null {
   const c = r.answer_score?.completeness;
   return typeof c === "number" ? Math.round(c * 100) : null;
 }
 
 /** Fillers per minute of speech over several answers, so long and short answers compare fairly. */
-function fillerRate(results: QuestionResult[]): number | null {
+export function fillerRate(results: QuestionResult[]): number | null {
   let fillers = 0;
   let seconds = 0;
   for (const r of results) {
@@ -52,16 +52,20 @@ const toAttempt = (r: QuestionResult): Attempt => ({
   fillerRate: fillerRate([r]),
 });
 
-const analysed = (r: QuestionResult) => !!(r.answer_score || r.measured_delivery) && r.analysis_status !== "error";
+export const analysed = (r: QuestionResult) => !!(r.answer_score || r.measured_delivery) && r.analysis_status !== "error";
+
+/**
+ * Identifies a question across sessions. Follow-ups share wordings ("What else matters here?"), so the
+ * question they follow is part of it.
+ */
+export const questionKey = (r: QuestionResult) => norm(`${r.question.follow_up_to ?? ""}|${r.question.text}`);
 
 /** This answer and the latest earlier analysed answer to the same question, or null when there is none. */
 export function compareWithPrevious(records: SessionRecord[], current: QuestionResult): AttemptPair | null {
   if (!analysed(current)) return null;
-  // Follow-ups share wordings ("What else matters here?"), so the question they follow must match too.
-  const key = (r: QuestionResult) => norm(`${r.question.follow_up_to ?? ""}|${r.question.text}`);
   const earlier = records
     .flatMap((r) => r.results)
-    .filter((r) => key(r) === key(current) && r.answered_at < current.answered_at && analysed(r))
+    .filter((r) => questionKey(r) === questionKey(current) && r.answered_at < current.answered_at && analysed(r))
     .sort((a, b) => b.answered_at.localeCompare(a.answered_at));
   if (!earlier.length) return null;
   return { previous: toAttempt(earlier[0]), current: toAttempt(current), number: earlier.length + 1 };

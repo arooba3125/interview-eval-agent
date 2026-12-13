@@ -31,7 +31,8 @@ export function useSessionHistory() {
     [records, roleFilter],
   );
 
-  const progress = useMemo(() => progressPoints(items.map((i) => i.record)), [items]);
+  const shown = useMemo(() => items.map((i) => i.record), [items]);
+  const progress = useMemo(() => progressPoints(shown), [shown]);
 
   const roles = useMemo(() => Array.from(new Set(records.map((r) => r.session.job_role))).sort(), [records]);
 
@@ -40,5 +41,5 @@ export function useSessionHistory() {
     setRecords(historyStore.list());
   }, []);
 
-  return { items, progress, roles, roleFilter, setRoleFilter, remove, totalCount: records.length };
+  return { items, shown, progress, roles, roleFilter, setRoleFilter, remove, totalCount: records.length };
 }

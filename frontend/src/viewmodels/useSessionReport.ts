@@ -14,14 +14,17 @@ export function useSessionReport(sessionId: string) {
   const { record, results } = jobs;
   const finished = useMemo(() => results.filter((r) => r.analysis_status !== "pending"), [results]);
   const delivery = useMemo(() => deliveryOverview(finished), [finished]);
-  const comparisons = useMemo(() => {
-    const records = historyStore.list();
-    return new Map(finished.map((r) => [r.question.id, compareWithPrevious(records, r)]));
-  }, [finished]);
+  // Every saved session, read again whenever another answer of this one is ready.
+  const allRecords = useMemo(() => historyStore.list(), [finished]); // eslint-disable-line react-hooks/exhaustive-deps
+  const comparisons = useMemo(
+    () => new Map(finished.map((r) => [r.question.id, compareWithPrevious(allRecords, r)])),
+    [finished, allRecords],
+  );
   return {
     comparisonFor: (questionId: string) => comparisons.get(questionId) ?? null,
     status: record ? ("ready" as const) : ("not-found" as const),
     record,
+    allRecords,
     results,
     delivery,
     pending: jobs.pending,

@@ -42,7 +42,7 @@ Sessions, questions and history run in the browser by default (`frontend/src/ser
 
 | Layer | Folder | Contents |
 |---|---|---|
-| Model | `src/domain/` | Types mirroring the backend schemas, display rules (`emotionFeedback.ts`) |
+| Model | `src/domain/` | Types mirroring the backend schemas, display rules (`emotionFeedback.ts`), progress (`progress.ts`) and the rules behind "Practise this next" (`recommendations.ts`) |
 | Services | `src/services/` | API clients, media access, local session store. No React |
 | ViewModel | `src/viewmodels/` | Hooks that own state and actions (`useInterviewSession`, `useMediaRecorder`, `useTranscription`, …) |
 | View | `src/views/` | Pages, components and layout. No fetch or media code |

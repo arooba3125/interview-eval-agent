@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { useSessionHistory } from "../../viewmodels/useSessionHistory";
+import PracticeNext from "../components/PracticeNext";
 import SessionCard from "../components/SessionCard";
 
 const STEPS = [
@@ -94,6 +95,8 @@ export default function WelcomePage() {
           </span>
         </div>
       </section>
+
+      <PracticeNext records={history.shown} />
 
       <section aria-labelledby="scenario-title">
         <h2 id="scenario-title">What do you want to practise?</h2>

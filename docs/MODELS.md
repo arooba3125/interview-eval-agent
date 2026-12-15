@@ -285,6 +285,31 @@ the same run, with thresholds fitted on the same validation split. Results are f
   P(entailment) differs by at most 0.0022.
 - **Speed**: about 6 s per answer once loaded, the same as before.
 
+### Check on computer science answers (Mohler dataset)
+
+`model-training/answer-scoring/evaluate_mohler.py` tests the models on data none of them was trained or tuned on:
+2,273 student answers to 81 questions from a university data structures course, marked 0-5 by two graders.
+The thresholds are the app's own. Main measure: Pearson correlation with the average mark (95% interval from
+a bootstrap over questions).
+
+| Method | Pearson | 95% interval | RMSE (marks, cross-validated) |
+|---|---|---|---|
+| Word overlap | 0.485 | 0.433-0.539 | 0.956 |
+| Zero-shot NLI | 0.466 | 0.415-0.515 | 0.961 |
+| BGE cosine similarity | 0.549 | 0.498-0.600 | 0.913 |
+| **Fine-tuned NLI** | **0.583** | 0.539-0.625 | **0.879** |
+| Fine-tuned NLI, app pipeline | 0.580 | 0.534-0.629 | 0.885 |
+| Grader 1 against grader 2 | 0.597 | 0.541-0.653 | - |
+
+- Fine-tuning on school science carried over to computer science: +0.117 over the zero-shot model (95% interval 0.086-0.151).
+- The lead over BGE cosine similarity is small and not certain: +0.034 (95% interval -0.020 to 0.089).
+- **Strict, not lenient**: counting an average mark of 4 or more as correct, the app pipeline is right 92.5% of the time
+  when it gives credit (72.1% of all answers are correct), but it credits only 64.0% of the correct answers.
+  Accuracy is 70.3%, below the 72.1% of always saying "correct"; balanced accuracy is 0.753 against 0.5.
+- Typical misses are correct answers in other words, such as "Left Child -> Parent -> Right Child" for an inorder traversal.
+- The grader row compares two single graders, while the models are compared with the average of both, which is less
+  noisy. Against each grader alone the fine-tuned model reaches 0.494 and 0.549, below the 0.597 between the graders.
+
 Limits: key points are one reference view of a good answer, so correct points phrased very
 differently, or a valid different approach, can be missed. Conflict detection is the least
 reliable part (contradiction precision 0.68–0.85 on SciEntsBank with the fine-tuned model), so the app says "double-check"
@@ -333,6 +358,7 @@ interview answers may differ.
 | PodcastFillers audio | [ylacombe/podcast_fillers](https://huggingface.co/datasets/ylacombe/podcast_fillers) (from SoundCloud) | CC BY 3.0 / CC BY-SA 3.0 / CC BY-ND 3.0 per episode |
 | WavLM-base-plus | [microsoft/wavlm-base-plus](https://huggingface.co/microsoft/wavlm-base-plus) | MIT |
 | SciEntsBank (fine-tuning and evaluation) | [nkazi/SciEntsBank](https://huggingface.co/datasets/nkazi/SciEntsBank), SemEval-2013 Task 7 | CC BY 4.0 (attribution) |
+| Mohler ASAG (evaluation only) | [nkazi/MohlerASAG](https://huggingface.co/datasets/nkazi/MohlerASAG), Mohler, Bunescu and Mihalcea, ACL 2011 | CC BY 4.0 (attribution) |
 | MNLI (4,000 training pairs mixed into fine-tuning) | [nyu-mll/multi_nli](https://huggingface.co/datasets/nyu-mll/multi_nli) | Mostly OANC / CC BY-SA 3.0; see the dataset card |
 | Speech model (Whisper small.en) | OpenAI Whisper via Systran/faster-whisper | MIT |
 

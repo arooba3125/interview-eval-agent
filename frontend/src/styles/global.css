@@ -1,2450 +1,2450 @@
 /* Global styles. Text colours are chosen for WCAG AA contrast on their backgrounds. */
 
-:root {
-  --c-bg: #f7f8ff;
-  --c-surface: #ffffff;
-  --c-surface-2: #f3f3ff;
-  --c-border: #e2e2f5;
+:root { /* style for the page settings */
+  --c-bg: #f7f8ff; /* page background (reused by name) */
+  --c-surface: #ffffff; /* white card colour (reused by name) */
+  --c-surface-2: #f3f3ff; /* light lavender (reused by name) */
+  --c-border: #e2e2f5; /* light border colour (reused by name) */
   --c-control: #8584ab; /* input borders, 3:1 on white */
-  --c-text: #0b0a3d;
-  --c-muted: #55557a;
+  --c-text: #0b0a3d; /* main dark text colour (reused by name) */
+  --c-muted: #55557a; /* muted grey (reused by name) */
   --c-primary: #524ffc; /* 5.4:1 on white */
-  --c-primary-hover: #3d3ad6;
-  --c-primary-soft: #eeeeff;
-  --c-navy: #07063f;
-  --c-success: #0b6b4a;
-  --c-success-soft: #e3f7ef;
-  --c-warning: #8a4b00;
-  --c-warning-soft: #fff4d9;
-  --c-danger: #c0263a;
-  --c-danger-soft: #ffeef0;
-  --c-info: #0b5d87;
-  --c-info-soft: #e4f4fd;
-  --c-focus: #524ffc;
+  --c-primary-hover: #3d3ad6; /* darker main violet (reused by name) */
+  --c-primary-soft: #eeeeff; /* very light violet (reused by name) */
+  --c-navy: #07063f; /* dark navy (reused by name) */
+  --c-success: #0b6b4a; /* green (reused by name) */
+  --c-success-soft: #e3f7ef; /* light green (reused by name) */
+  --c-warning: #8a4b00; /* amber brown (reused by name) */
+  --c-warning-soft: #fff4d9; /* light yellow (reused by name) */
+  --c-danger: #c0263a; /* red (reused by name) */
+  --c-danger-soft: #ffeef0; /* light red (reused by name) */
+  --c-info: #0b5d87; /* blue (reused by name) */
+  --c-info-soft: #e4f4fd; /* light blue (reused by name) */
+  --c-focus: #524ffc; /* focus outline colour (reused by name) */
 
-  --radius: 20px;
-  --radius-sm: 12px;
-  --shadow: 0 1px 2px rgb(7 6 63 / 4%), 0 12px 32px -16px rgb(7 6 63 / 14%);
-  --shadow-lift: 0 2px 4px rgb(7 6 63 / 5%), 0 20px 40px -16px rgb(82 79 252 / 32%);
-  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-}
+  --radius: 20px; /* large rounding (reused by name) */
+  --radius-sm: 12px; /* small rounding (reused by name) */
+  --shadow: 0 1px 2px rgb(7 6 63 / 4%), 0 12px 32px -16px rgb(7 6 63 / 14%); /* soft shadow (reused by name) */
+  --shadow-lift: 0 2px 4px rgb(7 6 63 / 5%), 0 20px 40px -16px rgb(82 79 252 / 32%); /* raised shadow (reused by name) */
+  --font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; /* the app font (reused by name) */
+  --space-1: 4px; /* spacing size (reused by name) */
+  --space-2: 8px; /* spacing size (reused by name) */
+  --space-3: 12px; /* spacing size (reused by name) */
+  --space-4: 16px; /* spacing size (reused by name) */
+  --space-5: 24px; /* spacing size (reused by name) */
+  --space-6: 32px; /* spacing size (reused by name) */
+  --space-7: 48px; /* spacing size (reused by name) */
+} /* end of the style for the page settings */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+*, /* same style also for every element */
+*::before, /* same style also for the extra drawn part (before) of every element */
+*::after { /* style for the extra drawn part (after) of every element */
+  box-sizing: border-box; /* count padding and border inside the width */
+} /* end of the style for the extra drawn part (after) of every element */
 
-html {
-  -webkit-text-size-adjust: 100%;
-}
+html { /* style for the whole document */
+  -webkit-text-size-adjust: 100%; /* stop phones from changing the text size */
+} /* end of the style for the whole document */
 
-body {
-  margin: 0;
-  font-family: var(--font);
-  font-size: 0.975rem;
-  line-height: 1.6;
-  color: var(--c-text);
-  background: var(--c-bg);
-}
+body { /* style for the page body */
+  margin: 0; /* no space outside the edges */
+  font-family: var(--font); /* font: the app font */
+  font-size: 0.975rem; /* text size: 0.975rem */
+  line-height: 1.6; /* space between text lines: 1.6 */
+  color: var(--c-text); /* text colour: main dark text colour */
+  background: var(--c-bg); /* background: page background */
+} /* end of the style for the page body */
 
-h1,
-h2,
-h3,
-h4 {
-  line-height: 1.25;
-  margin: 0 0 var(--space-2);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-h1 {
-  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
-}
-h2,
-.h2 {
-  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem);
-}
-h3,
-.h3 {
-  font-size: 1.2rem;
-}
-h4,
-.h4 {
-  font-size: 1.05rem;
-}
-p {
-  margin: 0 0 var(--space-3);
-}
-p:last-child {
-  margin-bottom: 0;
-}
-a {
-  color: var(--c-primary);
-  text-underline-offset: 2px;
-}
-a:hover {
-  color: var(--c-primary-hover);
-}
-ul,
-ol {
-  margin: 0;
-  padding-left: 1.25rem;
-}
+h1, /* same style also for main headings */
+h2, /* same style also for section headings */
+h3, /* same style also for small headings */
+h4 { /* style for smallest headings */
+  line-height: 1.25; /* space between text lines: 1.25 */
+  margin: 0 0 var(--space-2); /* space outside the edges: 0 0 8px */
+  font-weight: 600; /* semi-bold text */
+  letter-spacing: -0.02em; /* space between letters: -0.02em */
+} /* end of the style for smallest headings */
+h1 { /* style for main headings */
+  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem); /* text size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem) */
+} /* end of the style for main headings */
+h2, /* same style also for section headings */
+.h2 { /* style for h2 */
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem); /* text size: clamp(1.3rem, 1.1rem + 0.8vw, 1.6rem) */
+} /* end of the style for h2 */
+h3, /* same style also for small headings */
+.h3 { /* style for h3 */
+  font-size: 1.2rem; /* text size: 1.2rem */
+} /* end of the style for h3 */
+h4, /* same style also for smallest headings */
+.h4 { /* style for h4 */
+  font-size: 1.05rem; /* text size: 1.05rem */
+} /* end of the style for h4 */
+p { /* style for paragraphs */
+  margin: 0 0 var(--space-3); /* space outside the edges: 0 0 12px */
+} /* end of the style for paragraphs */
+p:last-child { /* style for paragraphs when it is the last item */
+  margin-bottom: 0; /* space below: 0 */
+} /* end of the style for paragraphs when it is the last item */
+a { /* style for links */
+  color: var(--c-primary); /* text colour: main violet */
+  text-underline-offset: 2px; /* gap between text and underline: 2px */
+} /* end of the style for links */
+a:hover { /* style for links when the mouse is over it */
+  color: var(--c-primary-hover); /* text colour: darker main violet */
+} /* end of the style for links when the mouse is over it */
+ul, /* same style also for bullet lists */
+ol { /* style for numbered lists */
+  margin: 0; /* no space outside the edges */
+  padding-left: 1.25rem; /* space inside on the left: 1.25rem */
+} /* end of the style for numbered lists */
 
-h1[tabindex="-1"]:focus,
-h2[tabindex="-1"]:focus,
-main:focus {
-  outline: none;
-}
+h1[tabindex="-1"]:focus, /* same style also for main headings with tabindex="-1" when selected */
+h2[tabindex="-1"]:focus, /* same style also for section headings with tabindex="-1" when selected */
+main:focus { /* style for main when selected */
+  outline: none; /* no outline */
+} /* end of the style for main when selected */
 
-:focus-visible {
-  outline: 3px solid var(--c-focus);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
+:focus-visible { /* style for any element when selected with the keyboard */
+  outline: 3px solid var(--c-focus); /* outline around it: 3px solid focus outline colour */
+  outline-offset: 2px; /* gap between the item and its outline: 2px */
+  border-radius: 4px; /* rounded corners: 4px */
+} /* end of the style for any element when selected with the keyboard */
 
-.visually-hidden {
-  position: absolute !important;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
+.visually-hidden { /* style for visually hidden */
+  position: absolute !important; /* position: absolute (always wins over other rules) */
+  width: 1px; /* width: 1px */
+  height: 1px; /* height: 1px */
+  padding: 0; /* no space inside the edges */
+  margin: -1px; /* space outside the edges: -1px */
+  overflow: hidden; /* cut off anything outside the box */
+  clip: rect(0 0 0 0); /* visible area: rect(0 0 0 0) */
+  white-space: nowrap; /* keep the text on one line */
+  border: 0; /* no border */
+} /* end of the style for visually hidden */
 
-.skip-link {
-  position: absolute;
-  left: var(--space-4);
-  top: -100px;
-  z-index: 100;
-  background: var(--c-text);
-  color: #fff;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-sm);
-}
-.skip-link:focus {
-  top: var(--space-3);
-  color: #fff;
-}
+.skip-link { /* style for skip link */
+  position: absolute; /* place it freely inside its parent */
+  left: var(--space-4); /* distance from the left: 16px */
+  top: -100px; /* distance from the top: -100px */
+  z-index: 100; /* stacking order (higher is in front): 100 */
+  background: var(--c-text); /* background: main dark text colour */
+  color: #fff; /* text colour: white */
+  padding: var(--space-2) var(--space-4); /* space inside the edges: 8px 16px */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+} /* end of the style for skip link */
+.skip-link:focus { /* style for skip link when selected */
+  top: var(--space-3); /* distance from the top: 12px */
+  color: #fff; /* text colour: white */
+} /* end of the style for skip link when selected */
 
 /* ---------- Layout ---------- */
 
-.container {
-  width: 100%;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding-inline: var(--space-5);
-}
-.narrow {
-  max-width: 760px;
-  margin: 0 auto;
-}
-.app {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-.app-main {
-  flex: 1;
-  padding-top: var(--space-6);
-  padding-bottom: var(--space-7);
-}
-.stack-sm > * + * {
-  margin-top: var(--space-2);
-}
-.stack-md > * + * {
-  margin-top: var(--space-4);
-}
-.stack-lg > * + * {
-  margin-top: var(--space-5);
-}
-.stack-xl > * + * {
-  margin-top: var(--space-7);
-}
+.container { /* style for container */
+  width: 100%; /* width: 100% */
+  max-width: 1160px; /* never wider than: 1160px */
+  margin: 0 auto; /* space outside the edges: 0 auto */
+  padding-inline: var(--space-5); /* space inside on the left and right: 24px */
+} /* end of the style for container */
+.narrow { /* style for narrow */
+  max-width: 760px; /* never wider than: 760px */
+  margin: 0 auto; /* space outside the edges: 0 auto */
+} /* end of the style for narrow */
+.app { /* style for app */
+  min-height: 100vh; /* never shorter than: 100vh */
+  display: flex; /* place the children in a flexible row or column */
+  flex-direction: column; /* stack the items from top to bottom */
+} /* end of the style for app */
+.app-main { /* style for app main */
+  flex: 1; /* how it grows and shrinks in the row: 1 */
+  padding-top: var(--space-6); /* space inside at the top: 32px */
+  padding-bottom: var(--space-7); /* space inside at the bottom: 48px */
+} /* end of the style for app main */
+.stack-sm > * + * { /* style for every element inside every element */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for every element inside every element */
+.stack-md > * + * { /* style for every element inside every element */
+  margin-top: var(--space-4); /* space above: 16px */
+} /* end of the style for every element inside every element */
+.stack-lg > * + * { /* style for every element inside every element */
+  margin-top: var(--space-5); /* space above: 24px */
+} /* end of the style for every element inside every element */
+.stack-xl > * + * { /* style for every element inside every element */
+  margin-top: var(--space-7); /* space above: 48px */
+} /* end of the style for every element inside every element */
 
-.app-header {
-  background: rgb(255 255 255 / 88%);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--c-border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-.app-header__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: 76px;
-  flex-wrap: wrap;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  text-decoration: none;
-  color: var(--c-text);
-  font-weight: 700;
-}
-.brand:hover {
-  color: var(--c-text);
-}
-.brand__mark {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px 14px 14px 4px;
-  background: var(--c-primary);
-  color: #fff;
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-}
-.nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.nav a {
-  display: block;
-  padding: var(--space-2) var(--space-4);
-  border-radius: 999px;
-  color: var(--c-muted);
-  text-decoration: none;
-  font-weight: 500;
-}
-.nav a:hover {
-  background: var(--c-surface-2);
-  color: var(--c-text);
-}
-.nav a.active {
-  color: var(--c-primary);
-  background: var(--c-primary-soft);
-}
-.nav a.nav__cta,
-.nav a.nav__cta.active {
-  background: var(--c-primary);
-  color: #fff;
-  font-weight: 600;
-}
-.nav a.nav__cta:hover {
-  background: var(--c-primary-hover);
-}
+.app-header { /* style for app header */
+  background: rgb(255 255 255 / 88%); /* background: rgb(255 255 255 / 88%) */
+  backdrop-filter: blur(12px); /* effect on what is behind it: blur(12px) */
+  border-bottom: 1px solid var(--c-border); /* line along the bottom: 1px solid light border colour */
+  position: sticky; /* stay on screen while scrolling */
+  top: 0; /* distance from the top: 0 */
+  z-index: 10; /* stacking order (higher is in front): 10 */
+} /* end of the style for app header */
+.app-header__inner { /* style for app header inner */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  justify-content: space-between; /* push the items to opposite ends */
+  gap: var(--space-4); /* space between the items: 16px */
+  min-height: 76px; /* never shorter than: 76px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for app header inner */
+.brand { /* style for brand */
+  display: inline-flex; /* small flexible row that sits inside text */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-3); /* space between the items: 12px */
+  text-decoration: none; /* remove the underline */
+  color: var(--c-text); /* text colour: main dark text colour */
+  font-weight: 700; /* bold text */
+} /* end of the style for brand */
+.brand:hover { /* style for brand when the mouse is over it */
+  color: var(--c-text); /* text colour: main dark text colour */
+} /* end of the style for brand when the mouse is over it */
+.brand__mark { /* style for brand mark */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  width: 40px; /* width: 40px */
+  height: 40px; /* height: 40px */
+  border-radius: 14px 14px 14px 4px; /* rounded corners: 14px 14px 14px 4px */
+  background: var(--c-primary); /* background: main violet */
+  color: #fff; /* text colour: white */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  letter-spacing: 0.04em; /* space between letters: 0.04em */
+} /* end of the style for brand mark */
+.nav { /* style for nav */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-2); /* space between the items: 8px */
+  list-style: none; /* remove the list bullets */
+  padding: 0; /* no space inside the edges */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for nav */
+.nav a { /* style for links inside nav */
+  display: block; /* take the full line */
+  padding: var(--space-2) var(--space-4); /* space inside the edges: 8px 16px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  color: var(--c-muted); /* text colour: muted grey */
+  text-decoration: none; /* remove the underline */
+  font-weight: 500; /* medium bold text */
+} /* end of the style for links inside nav */
+.nav a:hover { /* style for links when the mouse is over it inside nav */
+  background: var(--c-surface-2); /* background: light lavender */
+  color: var(--c-text); /* text colour: main dark text colour */
+} /* end of the style for links when the mouse is over it inside nav */
+.nav a.active { /* style for links of type "active" inside nav */
+  color: var(--c-primary); /* text colour: main violet */
+  background: var(--c-primary-soft); /* background: very light violet */
+} /* end of the style for links of type "active" inside nav */
+.nav a.nav__cta, /* same style also for links of type "nav cta" inside nav */
+.nav a.nav__cta.active { /* style for links of type "nav cta / active" inside nav */
+  background: var(--c-primary); /* background: main violet */
+  color: #fff; /* text colour: white */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for links of type "nav cta / active" inside nav */
+.nav a.nav__cta:hover { /* style for links of type "nav cta" when the mouse is over it inside nav */
+  background: var(--c-primary-hover); /* background: darker main violet */
+} /* end of the style for links of type "nav cta" when the mouse is over it inside nav */
 
-.app-footer {
-  border-top: 1px solid var(--c-border);
-  background: var(--c-surface);
-  color: var(--c-muted);
-  font-size: 0.875rem;
-  padding: var(--space-4) 0;
-}
-.app-footer__inner {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
+.app-footer { /* style for app footer */
+  border-top: 1px solid var(--c-border); /* line along the top: 1px solid light border colour */
+  background: var(--c-surface); /* background: white card colour */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.875rem; /* text size: 0.875rem */
+  padding: var(--space-4) 0; /* space inside the edges: 16px 0 */
+} /* end of the style for app footer */
+.app-footer__inner { /* style for app footer inner */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  gap: var(--space-4); /* space between the items: 16px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for app footer inner */
 
 /* ---------- Generic pieces ---------- */
 
-.card {
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: var(--space-5);
-}
-.eyebrow {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--c-primary);
-  margin-bottom: var(--space-2);
-}
-.lead {
-  font-size: 1.1rem;
-  color: var(--c-muted);
-  max-width: 62ch;
-}
-.muted {
-  color: var(--c-muted);
-}
-.small {
-  font-size: 0.875rem;
-}
-.text-right {
-  text-align: right;
-}
-.nowrap {
-  white-space: nowrap;
-}
-.section-head,
-.page-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-.section-head h2 {
-  margin: 0;
-}
+.card { /* style for card */
+  background: var(--c-surface); /* background: white card colour */
+  border: 1px solid var(--c-border); /* border line: 1px solid light border colour */
+  border-radius: var(--radius); /* rounded corners: large rounding */
+  box-shadow: var(--shadow); /* shadow: soft shadow */
+  padding: var(--space-5); /* space inside the edges: 24px */
+} /* end of the style for card */
+.eyebrow { /* style for eyebrow */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  font-weight: 600; /* semi-bold text */
+  color: var(--c-primary); /* text colour: main violet */
+  margin-bottom: var(--space-2); /* space below: 8px */
+} /* end of the style for eyebrow */
+.lead { /* style for lead */
+  font-size: 1.1rem; /* text size: 1.1rem */
+  color: var(--c-muted); /* text colour: muted grey */
+  max-width: 62ch; /* never wider than: 62ch */
+} /* end of the style for lead */
+.muted { /* style for muted */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for muted */
+.small { /* style for small */
+  font-size: 0.875rem; /* text size: 0.875rem */
+} /* end of the style for small */
+.text-right { /* style for text right */
+  text-align: right; /* align the text to the right */
+} /* end of the style for text right */
+.nowrap { /* style for nowrap */
+  white-space: nowrap; /* keep the text on one line */
+} /* end of the style for nowrap */
+.section-head, /* same style also for section head */
+.page-head { /* style for page head */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  align-items: flex-end; /* line the items up at the end */
+  gap: var(--space-4); /* space between the items: 16px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for page head */
+.section-head h2 { /* style for section headings inside section head */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for section headings inside section head */
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
+.btn { /* style for button */
+  display: inline-flex; /* small flexible row that sits inside text */
+  align-items: center; /* centre the items vertically */
+  justify-content: center; /* centre the items across */
+  gap: var(--space-2); /* space between the items: 8px */
   min-height: 44px; /* touch target */
-  padding: var(--space-2) var(--space-5);
-  border-radius: 999px;
-  border: 1.5px solid transparent;
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
-}
-.btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-.btn--primary {
-  background: var(--c-primary);
-  color: #fff;
-}
-.btn--primary:hover:not(:disabled) {
-  background: var(--c-primary-hover);
-  color: #fff;
-}
-.btn--secondary {
-  background: var(--c-surface);
-  color: var(--c-primary);
-  border-color: var(--c-primary);
-}
-.btn--secondary:hover:not(:disabled) {
-  background: var(--c-primary-soft);
-}
-.btn--ghost {
-  background: transparent;
-  color: var(--c-text);
-  border-color: var(--c-border);
-}
-.btn--ghost:hover:not(:disabled) {
-  background: var(--c-surface-2);
-  color: var(--c-text);
-}
-.btn--danger {
-  background: var(--c-danger);
-  color: #fff;
-}
-.btn--danger:hover:not(:disabled) {
-  background: #991b1b;
-  color: #fff;
-}
-.btn--lg {
-  min-height: 50px;
-  padding: var(--space-3) var(--space-6);
-  font-size: 1.05rem;
-}
-.btn--sm {
-  min-height: 36px;
-  padding: var(--space-1) var(--space-3);
-  font-size: 0.9rem;
-}
-.btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: flex-end;
-  align-items: center;
-}
-.btn-row--start {
-  justify-content: flex-start;
-}
+  padding: var(--space-2) var(--space-5); /* space inside the edges: 8px 24px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  border: 1.5px solid transparent; /* border line: 1.5px solid transparent */
+  font: inherit; /* font settings: inherit */
+  font-weight: 600; /* semi-bold text */
+  text-decoration: none; /* remove the underline */
+  cursor: pointer; /* show a hand pointer */
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s; /* smooth change of: background-color 0.15s, border-color 0.15s, color 0.15s */
+} /* end of the style for button */
+.btn:disabled { /* style for button when disabled */
+  cursor: not-allowed; /* show a "not allowed" pointer */
+  opacity: 0.6; /* how solid it looks (0 hidden, 1 solid): 0.6 */
+} /* end of the style for button when disabled */
+.btn--primary { /* style for button (variant: primary) */
+  background: var(--c-primary); /* background: main violet */
+  color: #fff; /* text colour: white */
+} /* end of the style for button (variant: primary) */
+.btn--primary:hover:not(:disabled) { /* style for button (variant: primary) (not when disabled) when the mouse is over it */
+  background: var(--c-primary-hover); /* background: darker main violet */
+  color: #fff; /* text colour: white */
+} /* end of the style for button (variant: primary) (not when disabled) when the mouse is over it */
+.btn--secondary { /* style for button (variant: secondary) */
+  background: var(--c-surface); /* background: white card colour */
+  color: var(--c-primary); /* text colour: main violet */
+  border-color: var(--c-primary); /* border colour: main violet */
+} /* end of the style for button (variant: secondary) */
+.btn--secondary:hover:not(:disabled) { /* style for button (variant: secondary) (not when disabled) when the mouse is over it */
+  background: var(--c-primary-soft); /* background: very light violet */
+} /* end of the style for button (variant: secondary) (not when disabled) when the mouse is over it */
+.btn--ghost { /* style for button (variant: ghost) */
+  background: transparent; /* background: transparent */
+  color: var(--c-text); /* text colour: main dark text colour */
+  border-color: var(--c-border); /* border colour: light border colour */
+} /* end of the style for button (variant: ghost) */
+.btn--ghost:hover:not(:disabled) { /* style for button (variant: ghost) (not when disabled) when the mouse is over it */
+  background: var(--c-surface-2); /* background: light lavender */
+  color: var(--c-text); /* text colour: main dark text colour */
+} /* end of the style for button (variant: ghost) (not when disabled) when the mouse is over it */
+.btn--danger { /* style for button (variant: danger) */
+  background: var(--c-danger); /* background: red */
+  color: #fff; /* text colour: white */
+} /* end of the style for button (variant: danger) */
+.btn--danger:hover:not(:disabled) { /* style for button (variant: danger) (not when disabled) when the mouse is over it */
+  background: #991b1b; /* background: #991b1b */
+  color: #fff; /* text colour: white */
+} /* end of the style for button (variant: danger) (not when disabled) when the mouse is over it */
+.btn--lg { /* style for button (variant: lg) */
+  min-height: 50px; /* never shorter than: 50px */
+  padding: var(--space-3) var(--space-6); /* space inside the edges: 12px 32px */
+  font-size: 1.05rem; /* text size: 1.05rem */
+} /* end of the style for button (variant: lg) */
+.btn--sm { /* style for button (variant: sm) */
+  min-height: 36px; /* never shorter than: 36px */
+  padding: var(--space-1) var(--space-3); /* space inside the edges: 4px 12px */
+  font-size: 0.9rem; /* text size: 0.9rem */
+} /* end of the style for button (variant: sm) */
+.btn-row { /* style for button row */
+  display: flex; /* place the children in a flexible row or column */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+  gap: var(--space-3); /* space between the items: 12px */
+  justify-content: flex-end; /* move the items to the right */
+  align-items: center; /* centre the items vertically */
+} /* end of the style for button row */
+.btn-row--start { /* style for button row (variant: start) */
+  justify-content: flex-start; /* move the items to the left */
+} /* end of the style for button row (variant: start) */
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-  border: 1px solid transparent;
-}
+.badge { /* style for badge */
+  display: inline-flex; /* small flexible row that sits inside text */
+  align-items: center; /* centre the items vertically */
+  gap: 4px; /* space between the items: 4px */
+  padding: 2px 10px; /* space inside the edges: 2px 10px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  font-size: 0.78rem; /* text size: 0.78rem */
+  font-weight: 600; /* semi-bold text */
+  white-space: nowrap; /* keep the text on one line */
+  border: 1px solid transparent; /* border line: 1px solid transparent */
+} /* end of the style for badge */
 /* A feature that is not implemented yet: neutral, so it is not mistaken for a result. */
-.badge--unavailable {
-  background: var(--c-surface-2);
-  color: var(--c-muted);
-  border-color: currentColor;
-}
-.suggestions--plain {
-  margin: 0;
-  padding-left: 1.2rem;
-  display: grid;
-  gap: var(--space-2);
-}
-.badge--experimental {
-  background: var(--c-info-soft);
-  color: var(--c-info);
-  border-color: currentColor;
-}
-.badge--progress {
-  background: var(--c-info-soft);
-  color: var(--c-info);
-}
-.badge--device-idle {
-  background: var(--c-surface-2);
-  color: var(--c-muted);
-}
-.badge--device-checking {
-  background: var(--c-info-soft);
-  color: var(--c-info);
-}
-.badge--device-ready {
-  background: var(--c-success-soft);
-  color: var(--c-success);
-}
-.badge--device-blocked,
-.badge--device-error {
-  background: var(--c-danger-soft);
-  color: var(--c-danger);
-}
-.required-tag,
-.optional-tag {
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 1px 8px;
-  border-radius: 999px;
-  vertical-align: middle;
-  margin-left: 4px;
-}
-.required-tag {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-.optional-tag {
-  background: var(--c-surface-2);
-  color: var(--c-muted);
-}
-.required {
-  color: var(--c-danger);
-}
+.badge--unavailable { /* style for badge (variant: unavailable) */
+  background: var(--c-surface-2); /* background: light lavender */
+  color: var(--c-muted); /* text colour: muted grey */
+  border-color: currentColor; /* border colour: currentColor */
+} /* end of the style for badge (variant: unavailable) */
+.suggestions--plain { /* style for suggestions (variant: plain) */
+  margin: 0; /* no space outside the edges */
+  padding-left: 1.2rem; /* space inside on the left: 1.2rem */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for suggestions (variant: plain) */
+.badge--experimental { /* style for badge (variant: experimental) */
+  background: var(--c-info-soft); /* background: light blue */
+  color: var(--c-info); /* text colour: blue */
+  border-color: currentColor; /* border colour: currentColor */
+} /* end of the style for badge (variant: experimental) */
+.badge--progress { /* style for badge (variant: progress) */
+  background: var(--c-info-soft); /* background: light blue */
+  color: var(--c-info); /* text colour: blue */
+} /* end of the style for badge (variant: progress) */
+.badge--device-idle { /* style for badge (variant: device idle) */
+  background: var(--c-surface-2); /* background: light lavender */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for badge (variant: device idle) */
+.badge--device-checking { /* style for badge (variant: device checking) */
+  background: var(--c-info-soft); /* background: light blue */
+  color: var(--c-info); /* text colour: blue */
+} /* end of the style for badge (variant: device checking) */
+.badge--device-ready { /* style for badge (variant: device ready) */
+  background: var(--c-success-soft); /* background: light green */
+  color: var(--c-success); /* text colour: green */
+} /* end of the style for badge (variant: device ready) */
+.badge--device-blocked, /* same style also for badge (variant: device blocked) */
+.badge--device-error { /* style for badge (variant: device error) */
+  background: var(--c-danger-soft); /* background: light red */
+  color: var(--c-danger); /* text colour: red */
+} /* end of the style for badge (variant: device error) */
+.required-tag, /* same style also for required tag */
+.optional-tag { /* style for optional tag */
+  font-size: 0.72rem; /* text size: 0.72rem */
+  font-weight: 600; /* semi-bold text */
+  padding: 1px 8px; /* space inside the edges: 1px 8px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  vertical-align: middle; /* vertical position in the line: middle */
+  margin-left: 4px; /* space on the left: 4px */
+} /* end of the style for optional tag */
+.required-tag { /* style for required tag */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-primary); /* text colour: main violet */
+} /* end of the style for required tag */
+.optional-tag { /* style for optional tag */
+  background: var(--c-surface-2); /* background: light lavender */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for optional tag */
+.required { /* style for required */
+  color: var(--c-danger); /* text colour: red */
+} /* end of the style for required */
 
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.pill--rec {
-  background: var(--c-danger-soft);
-  color: var(--c-danger);
-}
-.rec-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--c-danger);
-  display: inline-block;
-  animation: pulse 1.2s ease-in-out infinite;
-}
-.rec-dot--light {
-  background: #fff;
-  animation: none;
-}
-.stop-icon {
-  width: 12px;
-  height: 12px;
-  background: #fff;
-  border-radius: 2px;
-  display: inline-block;
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
+.pill { /* style for pill */
+  display: inline-flex; /* small flexible row that sits inside text */
+  align-items: center; /* centre the items vertically */
+  gap: 6px; /* space between the items: 6px */
+  padding: 4px 12px; /* space inside the edges: 4px 12px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for pill */
+.pill--rec { /* style for pill (variant: rec) */
+  background: var(--c-danger-soft); /* background: light red */
+  color: var(--c-danger); /* text colour: red */
+} /* end of the style for pill (variant: rec) */
+.rec-dot { /* style for rec dot */
+  width: 10px; /* width: 10px */
+  height: 10px; /* height: 10px */
+  border-radius: 50%; /* rounded corners: a circle */
+  background: var(--c-danger); /* background: red */
+  display: inline-block; /* sits in the text line but can have a size */
+  animation: pulse 1.2s ease-in-out infinite; /* animation name and timing: pulse 1.2s ease-in-out infinite */
+} /* end of the style for rec dot */
+.rec-dot--light { /* style for rec dot (variant: light) */
+  background: #fff; /* background: white */
+  animation: none; /* no animation */
+} /* end of the style for rec dot (variant: light) */
+.stop-icon { /* style for stop icon */
+  width: 12px; /* width: 12px */
+  height: 12px; /* height: 12px */
+  background: #fff; /* background: white */
+  border-radius: 2px; /* rounded corners: 2px */
+  display: inline-block; /* sits in the text line but can have a size */
+} /* end of the style for stop icon */
+@keyframes pulse { /* animation steps for "pulse" */
+  50% { /* at this point of the animation */
+    opacity: 0.35; /* how solid it looks (0 hidden, 1 solid): 0.35 */
+  } /* end of this animation step */
+} /* end of this animation */
 
-.spinner {
-  width: 20px;
-  height: 20px;
-  border: 3px solid var(--c-primary-soft);
-  border-top-color: var(--c-primary);
-  border-radius: 50%;
-  display: inline-block;
-  animation: spin 0.8s linear infinite;
-}
-.spinner--lg {
-  width: 28px;
-  height: 28px;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+.spinner { /* style for spinner */
+  width: 20px; /* width: 20px */
+  height: 20px; /* height: 20px */
+  border: 3px solid var(--c-primary-soft); /* border line: 3px solid very light violet */
+  border-top-color: var(--c-primary); /* colour of the top border: main violet */
+  border-radius: 50%; /* rounded corners: a circle */
+  display: inline-block; /* sits in the text line but can have a size */
+  animation: spin 0.8s linear infinite; /* animation name and timing: spin 0.8s linear infinite */
+} /* end of the style for spinner */
+.spinner--lg { /* style for spinner (variant: lg) */
+  width: 28px; /* width: 28px */
+  height: 28px; /* height: 28px */
+} /* end of the style for spinner (variant: lg) */
+@keyframes spin { /* animation steps for "spin" */
+  to { /* end of the animation */
+    transform: rotate(360deg); /* move, turn or resize it: rotate(360deg) */
+  } /* end of this animation step */
+} /* end of this animation */
 
 /* Status / empty / error states */
-.status {
-  display: flex;
-  gap: var(--space-4);
-  align-items: flex-start;
-  padding: var(--space-5);
-  border-radius: var(--radius);
-  border: 1px solid var(--c-border);
-  background: var(--c-surface);
-}
-.status--compact {
-  padding: var(--space-3) var(--space-4);
-}
-.status__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  font-weight: 700;
-  background: var(--c-surface-2);
-  color: var(--c-muted);
-}
-.status__title {
-  font-weight: 700;
-  margin-bottom: var(--space-1);
-}
-.status__text {
-  color: var(--c-muted);
-}
-.status__text > * + * {
-  margin-top: var(--space-2);
-}
-.status__actions {
-  margin-top: var(--space-3);
-  display: flex;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-.status--loading .status__icon {
-  background: transparent;
-}
-.status--error {
-  border-color: #f2b8b8;
-  background: var(--c-danger-soft);
-}
-.status--error .status__icon {
-  background: var(--c-danger);
-  color: #fff;
-}
-.status--error .status__text,
-.status--error .status__title {
-  color: #7f1414;
-}
-.status--warning {
-  border-color: #f3d19c;
-  background: var(--c-warning-soft);
-}
-.status--warning .status__icon {
-  background: var(--c-warning);
-  color: #fff;
-}
-.status--info {
-  border-color: #b4dbe8;
-  background: var(--c-info-soft);
-}
-.status--info .status__icon {
-  background: var(--c-info);
-  color: #fff;
-}
-.status--success .status__icon {
-  background: var(--c-success);
-  color: #fff;
-}
-.status--empty {
-  border-style: dashed;
-  box-shadow: none;
-}
+.status { /* style for status */
+  display: flex; /* place the children in a flexible row or column */
+  gap: var(--space-4); /* space between the items: 16px */
+  align-items: flex-start; /* line the items up at the top */
+  padding: var(--space-5); /* space inside the edges: 24px */
+  border-radius: var(--radius); /* rounded corners: large rounding */
+  border: 1px solid var(--c-border); /* border line: 1px solid light border colour */
+  background: var(--c-surface); /* background: white card colour */
+} /* end of the style for status */
+.status--compact { /* style for status (variant: compact) */
+  padding: var(--space-3) var(--space-4); /* space inside the edges: 12px 16px */
+} /* end of the style for status (variant: compact) */
+.status__icon { /* style for status icon */
+  flex: none; /* how it grows and shrinks in the row: none */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  width: 32px; /* width: 32px */
+  height: 32px; /* height: 32px */
+  border-radius: 50%; /* rounded corners: a circle */
+  font-weight: 700; /* bold text */
+  background: var(--c-surface-2); /* background: light lavender */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for status icon */
+.status__title { /* style for status title */
+  font-weight: 700; /* bold text */
+  margin-bottom: var(--space-1); /* space below: 4px */
+} /* end of the style for status title */
+.status__text { /* style for status text */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for status text */
+.status__text > * + * { /* style for every element inside every element */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for every element inside every element */
+.status__actions { /* style for status actions */
+  margin-top: var(--space-3); /* space above: 12px */
+  display: flex; /* place the children in a flexible row or column */
+  gap: var(--space-3); /* space between the items: 12px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for status actions */
+.status--loading .status__icon { /* style for status icon inside status (variant: loading) */
+  background: transparent; /* background: transparent */
+} /* end of the style for status icon inside status (variant: loading) */
+.status--error { /* style for status (variant: error) */
+  border-color: #f2b8b8; /* border colour: #f2b8b8 */
+  background: var(--c-danger-soft); /* background: light red */
+} /* end of the style for status (variant: error) */
+.status--error .status__icon { /* style for status icon inside status (variant: error) */
+  background: var(--c-danger); /* background: red */
+  color: #fff; /* text colour: white */
+} /* end of the style for status icon inside status (variant: error) */
+.status--error .status__text, /* same style also for status text inside status (variant: error) */
+.status--error .status__title { /* style for status title inside status (variant: error) */
+  color: #7f1414; /* text colour: #7f1414 */
+} /* end of the style for status title inside status (variant: error) */
+.status--warning { /* style for status (variant: warning) */
+  border-color: #f3d19c; /* border colour: #f3d19c */
+  background: var(--c-warning-soft); /* background: light yellow */
+} /* end of the style for status (variant: warning) */
+.status--warning .status__icon { /* style for status icon inside status (variant: warning) */
+  background: var(--c-warning); /* background: amber brown */
+  color: #fff; /* text colour: white */
+} /* end of the style for status icon inside status (variant: warning) */
+.status--info { /* style for status (variant: info) */
+  border-color: #b4dbe8; /* border colour: #b4dbe8 */
+  background: var(--c-info-soft); /* background: light blue */
+} /* end of the style for status (variant: info) */
+.status--info .status__icon { /* style for status icon inside status (variant: info) */
+  background: var(--c-info); /* background: blue */
+  color: #fff; /* text colour: white */
+} /* end of the style for status icon inside status (variant: info) */
+.status--success .status__icon { /* style for status icon inside status (variant: success) */
+  background: var(--c-success); /* background: green */
+  color: #fff; /* text colour: white */
+} /* end of the style for status icon inside status (variant: success) */
+.status--empty { /* style for status (variant: empty) */
+  border-style: dashed; /* border line type: dashed */
+  box-shadow: none; /* no box shadow */
+} /* end of the style for status (variant: empty) */
 
-.skeleton-group {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-}
-.skeleton {
-  display: block;
-  height: 12px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, var(--c-surface-2), #e6e5ff, var(--c-surface-2));
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
-}
-.skeleton--title {
-  height: 18px;
-  width: 40%;
-}
-.skeleton--short {
-  width: 60%;
-}
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
-}
+.skeleton-group { /* style for skeleton group */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+  margin-top: var(--space-4); /* space above: 16px */
+} /* end of the style for skeleton group */
+.skeleton { /* style for skeleton */
+  display: block; /* take the full line */
+  height: 12px; /* height: 12px */
+  border-radius: 6px; /* rounded corners: 6px */
+  background: linear-gradient(90deg, var(--c-surface-2), #e6e5ff, var(--c-surface-2)); /* background: linear-gradient(90deg, light lavender, #e6e5ff, light lavender) */
+  background-size: 200% 100%; /* background size: 200% 100% */
+  animation: shimmer 1.4s linear infinite; /* animation name and timing: shimmer 1.4s linear infinite */
+} /* end of the style for skeleton */
+.skeleton--title { /* style for skeleton (variant: title) */
+  height: 18px; /* height: 18px */
+  width: 40%; /* width: 40% */
+} /* end of the style for skeleton (variant: title) */
+.skeleton--short { /* style for skeleton (variant: short) */
+  width: 60%; /* width: 60% */
+} /* end of the style for skeleton (variant: short) */
+@keyframes shimmer { /* animation steps for "shimmer" */
+  to { /* end of the animation */
+    background-position: -200% 0; /* background position: -200% 0 */
+  } /* end of this animation step */
+} /* end of this animation */
 
 /* ---------- Forms ---------- */
 
-.form {
-  padding: var(--space-6);
-}
-.field {
-  border: 0;
-  padding: 0;
-  margin-inline: 0;
-  margin-bottom: 0;
-  min-width: 0;
-}
-.field__label {
-  display: block;
-  font-weight: 600;
-  margin-bottom: var(--space-2);
-  padding: 0;
-}
-.field__hint {
-  color: var(--c-muted);
-  font-size: 0.9rem;
-  margin-bottom: var(--space-2);
-}
-.field__error {
-  color: var(--c-danger);
-  font-weight: 600;
-  font-size: 0.9rem;
-  margin-top: var(--space-2);
-}
-.field__error::before {
-  content: "! ";
-}
-.field--inline {
-  min-width: 220px;
-}
-.input {
-  width: 100%;
-  min-height: 46px;
-  padding: var(--space-2) var(--space-3);
+.form { /* style for form */
+  padding: var(--space-6); /* space inside the edges: 32px */
+} /* end of the style for form */
+.field { /* style for field */
+  border: 0; /* no border */
+  padding: 0; /* no space inside the edges */
+  margin-inline: 0; /* space on the left and right: 0 */
+  margin-bottom: 0; /* space below: 0 */
+  min-width: 0; /* never narrower than: 0 */
+} /* end of the style for field */
+.field__label { /* style for field label */
+  display: block; /* take the full line */
+  font-weight: 600; /* semi-bold text */
+  margin-bottom: var(--space-2); /* space below: 8px */
+  padding: 0; /* no space inside the edges */
+} /* end of the style for field label */
+.field__hint { /* style for field hint */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  margin-bottom: var(--space-2); /* space below: 8px */
+} /* end of the style for field hint */
+.field__error { /* style for field error */
+  color: var(--c-danger); /* text colour: red */
+  font-weight: 600; /* semi-bold text */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for field error */
+.field__error::before { /* style for the extra drawn part (before) of field error */
+  content: "! "; /* text added by CSS (Cascading Style Sheets): "! " */
+} /* end of the style for the extra drawn part (before) of field error */
+.field--inline { /* style for field (variant: inline) */
+  min-width: 220px; /* never narrower than: 220px */
+} /* end of the style for field (variant: inline) */
+.input { /* style for input */
+  width: 100%; /* width: 100% */
+  min-height: 46px; /* never shorter than: 46px */
+  padding: var(--space-2) var(--space-3); /* space inside the edges: 8px 12px */
   border: 1px solid var(--c-control); /* 3:1 against white for non-text contrast */
-  border-radius: var(--radius-sm);
-  font: inherit;
-  background: var(--c-surface);
-  color: var(--c-text);
-}
-.input--textarea {
-  min-height: 120px;
-  resize: vertical;
-  line-height: 1.5;
-}
-.field--invalid .input {
-  border-color: var(--c-danger);
-  border-width: 2px;
-}
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+  font: inherit; /* font settings: inherit */
+  background: var(--c-surface); /* background: white card colour */
+  color: var(--c-text); /* text colour: main dark text colour */
+} /* end of the style for input */
+.input--textarea { /* style for input (variant: textarea) */
+  min-height: 120px; /* never shorter than: 120px */
+  resize: vertical; /* the user may change only the height */
+  line-height: 1.5; /* space between text lines: 1.5 */
+} /* end of the style for input (variant: textarea) */
+.field--invalid .input { /* style for input inside field (variant: invalid) */
+  border-color: var(--c-danger); /* border colour: red */
+  border-width: 2px; /* border thickness: 2px */
+} /* end of the style for input inside field (variant: invalid) */
 
-.option-cards + .field__hint {
-  margin-top: var(--space-2);
-}
-.option-cards__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: var(--space-3);
-}
-.option-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-4);
-  padding-left: calc(var(--space-4) + 28px);
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  background: var(--c-surface);
-}
-.option-card:hover {
-  border-color: var(--c-primary);
-}
-.option-card input {
-  position: absolute;
-  left: var(--space-4);
-  top: calc(var(--space-4) + 3px);
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--c-primary);
-}
-.option-card--selected {
-  border: 2px solid var(--c-primary);
-  background: var(--c-primary-soft);
-  padding: calc(var(--space-4) - 1px);
-  padding-left: calc(var(--space-4) + 27px);
-}
-.option-card--selected input {
-  left: calc(var(--space-4) - 1px);
-  top: calc(var(--space-4) + 2px);
-}
-.option-card:has(input:focus-visible) {
-  outline: 3px solid var(--c-focus);
-  outline-offset: 2px;
-}
-.option-card__label {
-  font-weight: 600;
-}
-.option-card__desc {
-  font-size: 0.875rem;
-  color: var(--c-muted);
-}
-.field--invalid .option-card {
-  border-color: var(--c-danger);
-}
+.option-cards + .field__hint { /* style for field hint inside option cards */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for field hint inside option cards */
+.option-cards__grid { /* style for option cards grid */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* as many equal columns as fit */
+  gap: var(--space-3); /* space between the items: 12px */
+} /* end of the style for option cards grid */
+.option-card { /* style for option card */
+  position: relative; /* base point for items placed inside it */
+  display: flex; /* place the children in a flexible row or column */
+  flex-direction: column; /* stack the items from top to bottom */
+  gap: 2px; /* space between the items: 2px */
+  padding: var(--space-4); /* space inside the edges: 16px */
+  padding-left: calc(var(--space-4) + 28px); /* space inside on the left: calc(16px + 28px) */
+  border: 1px solid var(--c-border); /* border line: 1px solid light border colour */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+  cursor: pointer; /* show a hand pointer */
+  background: var(--c-surface); /* background: white card colour */
+} /* end of the style for option card */
+.option-card:hover { /* style for option card when the mouse is over it */
+  border-color: var(--c-primary); /* border colour: main violet */
+} /* end of the style for option card when the mouse is over it */
+.option-card input { /* style for inputs inside option card */
+  position: absolute; /* place it freely inside its parent */
+  left: var(--space-4); /* distance from the left: 16px */
+  top: calc(var(--space-4) + 3px); /* distance from the top: calc(16px + 3px) */
+  width: 18px; /* width: 18px */
+  height: 18px; /* height: 18px */
+  margin: 0; /* no space outside the edges */
+  accent-color: var(--c-primary); /* colour of ticks and sliders: main violet */
+} /* end of the style for inputs inside option card */
+.option-card--selected { /* style for option card (variant: selected) */
+  border: 2px solid var(--c-primary); /* border line: 2px solid main violet */
+  background: var(--c-primary-soft); /* background: very light violet */
+  padding: calc(var(--space-4) - 1px); /* space inside the edges: calc(16px - 1px) */
+  padding-left: calc(var(--space-4) + 27px); /* space inside on the left: calc(16px + 27px) */
+} /* end of the style for option card (variant: selected) */
+.option-card--selected input { /* style for inputs inside option card (variant: selected) */
+  left: calc(var(--space-4) - 1px); /* distance from the left: calc(16px - 1px) */
+  top: calc(var(--space-4) + 2px); /* distance from the top: calc(16px + 2px) */
+} /* end of the style for inputs inside option card (variant: selected) */
+.option-card:has(input:focus-visible) { /* style for option card when selected with the keyboard */
+  outline: 3px solid var(--c-focus); /* outline around it: 3px solid focus outline colour */
+  outline-offset: 2px; /* gap between the item and its outline: 2px */
+} /* end of the style for option card when selected with the keyboard */
+.option-card__label { /* style for option card label */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for option card label */
+.option-card__desc { /* style for option card desc */
+  font-size: 0.875rem; /* text size: 0.875rem */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for option card desc */
+.field--invalid .option-card { /* style for option card inside field (variant: invalid) */
+  border-color: var(--c-danger); /* border colour: red */
+} /* end of the style for option card inside field (variant: invalid) */
 
-.error-summary {
-  border: 2px solid var(--c-danger);
-  border-radius: var(--radius);
-  background: var(--c-danger-soft);
-  padding: var(--space-4) var(--space-5);
-  color: #7f1414;
-}
-.error-summary:focus {
-  outline: 3px solid var(--c-focus);
-}
-.error-summary__title {
-  font-weight: 700;
-  margin-bottom: var(--space-2);
-}
-.error-summary a {
-  color: #7f1414;
-  font-weight: 600;
-}
+.error-summary { /* style for error summary */
+  border: 2px solid var(--c-danger); /* border line: 2px solid red */
+  border-radius: var(--radius); /* rounded corners: large rounding */
+  background: var(--c-danger-soft); /* background: light red */
+  padding: var(--space-4) var(--space-5); /* space inside the edges: 16px 24px */
+  color: #7f1414; /* text colour: #7f1414 */
+} /* end of the style for error summary */
+.error-summary:focus { /* style for error summary when selected */
+  outline: 3px solid var(--c-focus); /* outline around it: 3px solid focus outline colour */
+} /* end of the style for error summary when selected */
+.error-summary__title { /* style for error summary title */
+  font-weight: 700; /* bold text */
+  margin-bottom: var(--space-2); /* space below: 8px */
+} /* end of the style for error summary title */
+.error-summary a { /* style for links inside error summary */
+  color: #7f1414; /* text colour: #7f1414 */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for links inside error summary */
 
-.check {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-  cursor: pointer;
-}
-.check input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 3px;
-  accent-color: var(--c-primary);
-}
-.check__desc {
-  display: block;
-  color: var(--c-muted);
-  font-size: 0.9rem;
-  margin-top: 2px;
-}
-.check--disabled {
-  cursor: not-allowed;
-  opacity: 0.75;
-}
+.check { /* style for check */
+  display: flex; /* place the children in a flexible row or column */
+  gap: var(--space-3); /* space between the items: 12px */
+  align-items: flex-start; /* line the items up at the top */
+  cursor: pointer; /* show a hand pointer */
+} /* end of the style for check */
+.check input { /* style for inputs inside check */
+  flex: none; /* how it grows and shrinks in the row: none */
+  width: 20px; /* width: 20px */
+  height: 20px; /* height: 20px */
+  margin-top: 3px; /* space above: 3px */
+  accent-color: var(--c-primary); /* colour of ticks and sliders: main violet */
+} /* end of the style for inputs inside check */
+.check__desc { /* style for check desc */
+  display: block; /* take the full line */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  margin-top: 2px; /* space above: 2px */
+} /* end of the style for check desc */
+.check--disabled { /* style for check (variant: disabled) */
+  cursor: not-allowed; /* show a "not allowed" pointer */
+  opacity: 0.75; /* how solid it looks (0 hidden, 1 solid): 0.75 */
+} /* end of the style for check (variant: disabled) */
 
-.switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  cursor: pointer;
-  margin-bottom: var(--space-4);
-  font-weight: 500;
-}
-.switch input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.switch__track {
-  position: relative;
-  width: 44px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--c-control);
-  transition: background-color 0.15s;
-  flex: none;
-}
-.switch__track::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.15s;
-}
-.switch input:checked + .switch__track {
-  background: var(--c-primary);
-}
-.switch input:checked + .switch__track::after {
-  transform: translateX(18px);
-}
-.switch input:focus-visible + .switch__track {
-  outline: 3px solid var(--c-focus);
-  outline-offset: 2px;
-}
+.switch { /* style for switch */
+  display: inline-flex; /* small flexible row that sits inside text */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-3); /* space between the items: 12px */
+  cursor: pointer; /* show a hand pointer */
+  margin-bottom: var(--space-4); /* space below: 16px */
+  font-weight: 500; /* medium bold text */
+} /* end of the style for switch */
+.switch input { /* style for inputs inside switch */
+  position: absolute; /* place it freely inside its parent */
+  opacity: 0; /* how solid it looks (0 hidden, 1 solid): 0 */
+  width: 1px; /* width: 1px */
+  height: 1px; /* height: 1px */
+} /* end of the style for inputs inside switch */
+.switch__track { /* style for switch track */
+  position: relative; /* base point for items placed inside it */
+  width: 44px; /* width: 44px */
+  height: 26px; /* height: 26px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  background: var(--c-control); /* background: input border colour */
+  transition: background-color 0.15s; /* smooth change of: background-color 0.15s */
+  flex: none; /* how it grows and shrinks in the row: none */
+} /* end of the style for switch track */
+.switch__track::after { /* style for the extra drawn part (after) of switch track */
+  content: ""; /* empty text, needed to draw the extra part */
+  position: absolute; /* place it freely inside its parent */
+  top: 3px; /* distance from the top: 3px */
+  left: 3px; /* distance from the left: 3px */
+  width: 20px; /* width: 20px */
+  height: 20px; /* height: 20px */
+  border-radius: 50%; /* rounded corners: a circle */
+  background: #fff; /* background: white */
+  transition: transform 0.15s; /* smooth change of: transform 0.15s */
+} /* end of the style for the extra drawn part (after) of switch track */
+.switch input:checked + .switch__track { /* style for switch track inside inputs when ticked */
+  background: var(--c-primary); /* background: main violet */
+} /* end of the style for switch track inside inputs when ticked */
+.switch input:checked + .switch__track::after { /* style for the extra drawn part (after) of switch track inside inputs when ticked */
+  transform: translateX(18px); /* move, turn or resize it: translateX(18px) */
+} /* end of the style for the extra drawn part (after) of switch track inside inputs when ticked */
+.switch input:focus-visible + .switch__track { /* style for switch track inside inputs when selected with the keyboard */
+  outline: 3px solid var(--c-focus); /* outline around it: 3px solid focus outline colour */
+  outline-offset: 2px; /* gap between the item and its outline: 2px */
+} /* end of the style for switch track inside inputs when selected with the keyboard */
 
-.help {
-  font-size: 0.9rem;
-  color: var(--c-text);
-}
-.help summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--c-primary);
-}
-.help ol {
-  margin-top: var(--space-2);
-}
+.help { /* style for help */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  color: var(--c-text); /* text colour: main dark text colour */
+} /* end of the style for help */
+.help summary { /* style for the clickable title of a fold-out inside help */
+  cursor: pointer; /* show a hand pointer */
+  font-weight: 600; /* semi-bold text */
+  color: var(--c-primary); /* text colour: main violet */
+} /* end of the style for the clickable title of a fold-out inside help */
+.help ol { /* style for numbered lists inside help */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for numbered lists inside help */
 
 /* ---------- Steps ---------- */
 
-.steps {
-  display: flex;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  gap: var(--space-2);
-  counter-reset: none;
-}
-.steps__item {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: 999px;
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  font-size: 0.875rem;
-  color: var(--c-muted);
-}
-.steps__num {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--c-surface-2);
-  font-weight: 700;
-  font-size: 0.78rem;
-  flex: none;
-}
-.steps__item--done .steps__num {
-  background: var(--c-success);
-  color: #fff;
-}
-.steps__item--current {
-  border-color: var(--c-primary);
-  background: var(--c-primary-soft);
-  color: var(--c-text);
-  font-weight: 600;
-}
-.steps__item--current .steps__num {
-  background: var(--c-primary);
-  color: #fff;
-}
+.steps { /* style for steps */
+  display: flex; /* place the children in a flexible row or column */
+  list-style: none; /* remove the list bullets */
+  padding: 0; /* no space inside the edges */
+  margin: 0; /* no space outside the edges */
+  gap: var(--space-2); /* space between the items: 8px */
+  counter-reset: none; /* no counter reset */
+} /* end of the style for steps */
+.steps__item { /* style for steps item */
+  flex: 1; /* how it grows and shrinks in the row: 1 */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-2); /* space between the items: 8px */
+  padding: var(--space-2) var(--space-3); /* space inside the edges: 8px 12px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  background: var(--c-surface); /* background: white card colour */
+  border: 1px solid var(--c-border); /* border line: 1px solid light border colour */
+  font-size: 0.875rem; /* text size: 0.875rem */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for steps item */
+.steps__num { /* style for steps num */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  width: 24px; /* width: 24px */
+  height: 24px; /* height: 24px */
+  border-radius: 50%; /* rounded corners: a circle */
+  background: var(--c-surface-2); /* background: light lavender */
+  font-weight: 700; /* bold text */
+  font-size: 0.78rem; /* text size: 0.78rem */
+  flex: none; /* how it grows and shrinks in the row: none */
+} /* end of the style for steps num */
+.steps__item--done .steps__num { /* style for steps num inside steps item (variant: done) */
+  background: var(--c-success); /* background: green */
+  color: #fff; /* text colour: white */
+} /* end of the style for steps num inside steps item (variant: done) */
+.steps__item--current { /* style for steps item (variant: current) */
+  border-color: var(--c-primary); /* border colour: main violet */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-text); /* text colour: main dark text colour */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for steps item (variant: current) */
+.steps__item--current .steps__num { /* style for steps num inside steps item (variant: current) */
+  background: var(--c-primary); /* background: main violet */
+  color: #fff; /* text colour: white */
+} /* end of the style for steps num inside steps item (variant: current) */
 
 /* ---------- Welcome ---------- */
 
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
-  align-items: center;
-  padding: clamp(16px, 4vw, 48px) 0;
-}
-.hero__eyebrow {
-  display: inline-block;
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-bottom: var(--space-4);
-}
-.hero__title {
-  font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  margin-bottom: var(--space-4);
-}
-.hero__accent {
-  color: var(--c-primary);
-}
-.hero__text .btn-row {
-  margin-top: var(--space-6);
-}
+.hero { /* style for hero */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); /* column sizes: minmax(0, 1.1fr) minmax(0, 1fr) */
+  gap: clamp(32px, 5vw, 72px); /* space between the items: clamp(32px, 5vw, 72px) */
+  align-items: center; /* centre the items vertically */
+  padding: clamp(16px, 4vw, 48px) 0; /* space inside the edges: clamp(16px, 4vw, 48px) 0 */
+} /* end of the style for hero */
+.hero__eyebrow { /* style for hero eyebrow */
+  display: inline-block; /* sits in the text line but can have a size */
+  padding: 6px 16px; /* space inside the edges: 6px 16px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-primary); /* text colour: main violet */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  font-weight: 600; /* semi-bold text */
+  margin-bottom: var(--space-4); /* space below: 16px */
+} /* end of the style for hero eyebrow */
+.hero__title { /* style for hero title */
+  font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem); /* text size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem) */
+  line-height: 1.12; /* space between text lines: 1.12 */
+  letter-spacing: -0.03em; /* space between letters: -0.03em */
+  margin-bottom: var(--space-4); /* space below: 16px */
+} /* end of the style for hero title */
+.hero__accent { /* style for hero accent */
+  color: var(--c-primary); /* text colour: main violet */
+} /* end of the style for hero accent */
+.hero__text .btn-row { /* style for button row inside hero text */
+  margin-top: var(--space-6); /* space above: 32px */
+} /* end of the style for button row inside hero text */
 
 /* Illustration of a practice session */
-.demo {
-  position: relative;
-  padding: 28px 24px 36px;
-}
-.demo__stage {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: 28px;
-  overflow: hidden;
-  background: linear-gradient(160deg, #9b99ff 0%, #524ffc 60%, #3d3ad6 100%);
-  box-shadow: 0 32px 64px -32px rgb(82 79 252 / 70%);
-}
-.demo__tag {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  padding: 2px 12px;
-  border-radius: 999px;
-  background: rgb(7 6 63 / 55%);
-  color: #fff;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.demo__person {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 72%;
-  transform: translateX(-50%);
-  fill: var(--c-navy);
-}
-.demo__question {
-  position: absolute;
-  inset: auto 20px 28px;
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background: #fff;
-  font-size: 0.92rem;
-  font-weight: 600;
-  text-align: center;
-}
-.demo__chip {
-  position: absolute;
-  padding: 10px 16px;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 28px -10px rgb(7 6 63 / 35%);
-  color: var(--c-muted);
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-.demo__chip strong {
-  color: var(--c-text);
-  font-size: 1rem;
-}
-.demo__chip--a {
-  top: 4px;
-  right: 0;
-}
-.demo__chip--b {
-  top: 40%;
-  left: 0;
-}
-.demo__chip--c {
-  bottom: 0;
-  right: 0;
-}
+.demo { /* style for demo */
+  position: relative; /* base point for items placed inside it */
+  padding: 28px 24px 36px; /* space inside the edges: 28px 24px 36px */
+} /* end of the style for demo */
+.demo__stage { /* style for demo stage */
+  position: relative; /* base point for items placed inside it */
+  aspect-ratio: 4 / 3; /* width to height ratio: 4 / 3 */
+  border-radius: 28px; /* rounded corners: 28px */
+  overflow: hidden; /* cut off anything outside the box */
+  background: linear-gradient(160deg, #9b99ff 0%, #524ffc 60%, #3d3ad6 100%); /* background: linear-gradient(160deg, #9b99ff 0%, #524ffc 60%, #3d3ad6 100%) */
+  box-shadow: 0 32px 64px -32px rgb(82 79 252 / 70%); /* shadow: 0 32px 64px -32px rgb(82 79 252 / 70%) */
+} /* end of the style for demo stage */
+.demo__tag { /* style for demo tag */
+  position: absolute; /* place it freely inside its parent */
+  top: 16px; /* distance from the top: 16px */
+  left: 16px; /* distance from the left: 16px */
+  padding: 2px 12px; /* space inside the edges: 2px 12px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  background: rgb(7 6 63 / 55%); /* background: rgb(7 6 63 / 55%) */
+  color: #fff; /* text colour: white */
+  font-size: 0.75rem; /* text size: 0.75rem */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for demo tag */
+.demo__person { /* style for demo person */
+  position: absolute; /* place it freely inside its parent */
+  left: 50%; /* distance from the left: a circle */
+  bottom: 0; /* distance from the bottom: 0 */
+  width: 72%; /* width: 72% */
+  transform: translateX(-50%); /* move, turn or resize it: translateX(-50%) */
+  fill: var(--c-navy); /* inside colour of the drawing: dark navy */
+} /* end of the style for demo person */
+.demo__question { /* style for demo question */
+  position: absolute; /* place it freely inside its parent */
+  inset: auto 20px 28px; /* distance from all four sides: auto 20px 28px */
+  margin: 0; /* no space outside the edges */
+  padding: 12px 16px; /* space inside the edges: 12px 16px */
+  border-radius: 16px; /* rounded corners: 16px */
+  background: #fff; /* background: white */
+  font-size: 0.92rem; /* text size: 0.92rem */
+  font-weight: 600; /* semi-bold text */
+  text-align: center; /* centre the text */
+} /* end of the style for demo question */
+.demo__chip { /* style for demo chip */
+  position: absolute; /* place it freely inside its parent */
+  padding: 10px 16px; /* space inside the edges: 10px 16px */
+  border-radius: 16px; /* rounded corners: 16px */
+  background: #fff; /* background: white */
+  box-shadow: 0 12px 28px -10px rgb(7 6 63 / 35%); /* shadow: 0 12px 28px -10px rgb(7 6 63 / 35%) */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.82rem; /* text size: 0.82rem */
+  white-space: nowrap; /* keep the text on one line */
+} /* end of the style for demo chip */
+.demo__chip strong { /* style for bold text inside demo chip */
+  color: var(--c-text); /* text colour: main dark text colour */
+  font-size: 1rem; /* text size: 1rem */
+} /* end of the style for bold text inside demo chip */
+.demo__chip--a { /* style for demo chip (variant: a) */
+  top: 4px; /* distance from the top: 4px */
+  right: 0; /* distance from the right: 0 */
+} /* end of the style for demo chip (variant: a) */
+.demo__chip--b { /* style for demo chip (variant: b) */
+  top: 40%; /* distance from the top: 40% */
+  left: 0; /* distance from the left: 0 */
+} /* end of the style for demo chip (variant: b) */
+.demo__chip--c { /* style for demo chip (variant: c) */
+  bottom: 0; /* distance from the bottom: 0 */
+  right: 0; /* distance from the right: 0 */
+} /* end of the style for demo chip (variant: c) */
 
-.scenario-grid,
-.how-grid,
-.feature-grid {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: var(--space-4);
-}
-.how-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.scenario {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  height: 100%;
-  padding: var(--space-5);
-  border-radius: var(--radius);
-  color: var(--c-text);
-  text-decoration: none;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.scenario:hover {
-  color: var(--c-text);
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift);
-}
-.scenario:focus-visible {
-  border-radius: var(--radius);
-}
-.scenario--technical {
-  background: #e6e5ff;
-}
-.scenario--behavioural {
-  background: #ffeccb;
-}
-.scenario--mixed {
-  background: #d9f1fc;
-}
-.scenario__icon {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-bottom: var(--space-4);
-  border-radius: 50%;
-  background: #fff;
-}
-.scenario__title {
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-.scenario__text {
-  color: #3f3f66;
-  font-size: 0.95rem;
-}
-.scenario__go {
-  margin-top: auto;
-  padding-top: var(--space-4);
-  font-weight: 600;
-}
-.how-card p,
-.feature-card p {
-  margin: 0;
-  color: var(--c-muted);
-  font-size: 0.92rem;
-}
-.how-card h3,
-.feature-card h3 {
-  margin-bottom: var(--space-1);
-}
-.how-card__num,
-.feature-card__icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-  font-weight: 700;
-  margin-bottom: var(--space-3);
-}
+.scenario-grid, /* same style also for scenario grid */
+.how-grid, /* same style also for how grid */
+.feature-grid { /* style for feature grid */
+  list-style: none; /* remove the list bullets */
+  padding: 0; /* no space inside the edges */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-4); /* space between the items: 16px */
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 equal columns */
+  margin-top: var(--space-4); /* space above: 16px */
+} /* end of the style for feature grid */
+.how-grid { /* style for how grid */
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4 equal columns */
+} /* end of the style for how grid */
+.scenario { /* style for scenario */
+  display: flex; /* place the children in a flexible row or column */
+  flex-direction: column; /* stack the items from top to bottom */
+  align-items: flex-start; /* line the items up at the top */
+  gap: var(--space-1); /* space between the items: 4px */
+  height: 100%; /* height: 100% */
+  padding: var(--space-5); /* space inside the edges: 24px */
+  border-radius: var(--radius); /* rounded corners: large rounding */
+  color: var(--c-text); /* text colour: main dark text colour */
+  text-decoration: none; /* remove the underline */
+  transition: transform 0.2s, box-shadow 0.2s; /* smooth change of: transform 0.2s, box-shadow 0.2s */
+} /* end of the style for scenario */
+.scenario:hover { /* style for scenario when the mouse is over it */
+  color: var(--c-text); /* text colour: main dark text colour */
+  transform: translateY(-3px); /* move, turn or resize it: translateY(-3px) */
+  box-shadow: var(--shadow-lift); /* shadow: raised shadow */
+} /* end of the style for scenario when the mouse is over it */
+.scenario:focus-visible { /* style for scenario when selected with the keyboard */
+  border-radius: var(--radius); /* rounded corners: large rounding */
+} /* end of the style for scenario when selected with the keyboard */
+.scenario--technical { /* style for scenario (variant: technical) */
+  background: #e6e5ff; /* background: #e6e5ff */
+} /* end of the style for scenario (variant: technical) */
+.scenario--behavioural { /* style for scenario (variant: behavioural) */
+  background: #ffeccb; /* background: #ffeccb */
+} /* end of the style for scenario (variant: behavioural) */
+.scenario--mixed { /* style for scenario (variant: mixed) */
+  background: #d9f1fc; /* background: #d9f1fc */
+} /* end of the style for scenario (variant: mixed) */
+.scenario__icon { /* style for scenario icon */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  width: 48px; /* width: 48px */
+  height: 48px; /* height: 48px */
+  margin-bottom: var(--space-4); /* space below: 16px */
+  border-radius: 50%; /* rounded corners: a circle */
+  background: #fff; /* background: white */
+} /* end of the style for scenario icon */
+.scenario__title { /* style for scenario title */
+  font-size: 1.15rem; /* text size: 1.15rem */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for scenario title */
+.scenario__text { /* style for scenario text */
+  color: #3f3f66; /* text colour: #3f3f66 */
+  font-size: 0.95rem; /* text size: 0.95rem */
+} /* end of the style for scenario text */
+.scenario__go { /* style for scenario go */
+  margin-top: auto; /* space above: auto */
+  padding-top: var(--space-4); /* space inside at the top: 16px */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for scenario go */
+.how-card p, /* same style also for paragraphs inside how card */
+.feature-card p { /* style for paragraphs inside feature card */
+  margin: 0; /* no space outside the edges */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for paragraphs inside feature card */
+.how-card h3, /* same style also for small headings inside how card */
+.feature-card h3 { /* style for small headings inside feature card */
+  margin-bottom: var(--space-1); /* space below: 4px */
+} /* end of the style for small headings inside feature card */
+.how-card__num, /* same style also for how card num */
+.feature-card__icon { /* style for feature card icon */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  width: 40px; /* width: 40px */
+  height: 40px; /* height: 40px */
+  border-radius: 50%; /* rounded corners: a circle */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-primary); /* text colour: main violet */
+  font-weight: 700; /* bold text */
+  margin-bottom: var(--space-3); /* space below: 12px */
+} /* end of the style for feature card icon */
 
 /* ---------- Device check ---------- */
 
-.config-summary {
-  padding: var(--space-3) var(--space-4);
-  min-width: 220px;
-}
-.config-summary__role {
-  font-weight: 700;
-  margin: 0;
-}
-.config-summary p {
-  margin-bottom: var(--space-1);
-}
-.device-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5);
-  align-items: start;
-}
-.device > * + * {
-  margin-top: var(--space-4);
-}
-.device__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-.device__head h2 {
-  margin: 0;
-}
-.mic-check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  background: var(--c-surface-2);
-  border-radius: var(--radius-sm);
-}
-.mic-check p {
-  margin: 0;
-}
-.mic-meter {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 36px;
-  flex: none;
-}
-.mic-meter__bar {
-  width: 6px;
-  border-radius: 2px;
-  background: #d3d3ec;
-  transition: background-color 0.08s;
-}
-.mic-meter__bar.is-lit {
-  background: var(--c-success);
-}
-audio {
-  width: 100%;
-  max-width: 420px;
-}
+.config-summary { /* style for config summary */
+  padding: var(--space-3) var(--space-4); /* space inside the edges: 12px 16px */
+  min-width: 220px; /* never narrower than: 220px */
+} /* end of the style for config summary */
+.config-summary__role { /* style for config summary role */
+  font-weight: 700; /* bold text */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for config summary role */
+.config-summary p { /* style for paragraphs inside config summary */
+  margin-bottom: var(--space-1); /* space below: 4px */
+} /* end of the style for paragraphs inside config summary */
+.device-grid { /* style for device grid */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 equal columns */
+  gap: var(--space-5); /* space between the items: 24px */
+  align-items: start; /* line the items up at the start */
+} /* end of the style for device grid */
+.device > * + * { /* style for every element inside every element */
+  margin-top: var(--space-4); /* space above: 16px */
+} /* end of the style for every element inside every element */
+.device__head { /* style for device head */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-3); /* space between the items: 12px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for device head */
+.device__head h2 { /* style for section headings inside device head */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for section headings inside device head */
+.mic-check { /* style for mic check */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-4); /* space between the items: 16px */
+  padding: var(--space-4); /* space inside the edges: 16px */
+  background: var(--c-surface-2); /* background: light lavender */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+} /* end of the style for mic check */
+.mic-check p { /* style for paragraphs inside mic check */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for paragraphs inside mic check */
+.mic-meter { /* style for mic meter */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: flex-end; /* line the items up at the end */
+  gap: 3px; /* space between the items: 3px */
+  height: 36px; /* height: 36px */
+  flex: none; /* how it grows and shrinks in the row: none */
+} /* end of the style for mic meter */
+.mic-meter__bar { /* style for mic meter bar */
+  width: 6px; /* width: 6px */
+  border-radius: 2px; /* rounded corners: 2px */
+  background: #d3d3ec; /* background: #d3d3ec */
+  transition: background-color 0.08s; /* smooth change of: background-color 0.08s */
+} /* end of the style for mic meter bar */
+.mic-meter__bar.is-lit { /* style for mic meter bar / is lit */
+  background: var(--c-success); /* background: green */
+} /* end of the style for mic meter bar / is lit */
+audio { /* style for audio players */
+  width: 100%; /* width: 100% */
+  max-width: 420px; /* never wider than: 420px */
+} /* end of the style for audio players */
 
-.camera {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  background: var(--c-navy);
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 3px solid transparent;
-}
-.camera--recording {
-  border-color: var(--c-danger);
-}
-.camera video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
-  display: block;
-}
-.camera__placeholder {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-2);
-  color: #cbd5e1;
-  font-size: 0.95rem;
-}
-.camera__icon {
-  font-size: 2rem;
-}
-.camera__rec {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgb(7 6 63 / 75%);
-  color: #fff;
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-}
+.camera { /* style for camera */
+  position: relative; /* base point for items placed inside it */
+  aspect-ratio: 16 / 9; /* width to height ratio: 16 / 9 */
+  background: var(--c-navy); /* background: dark navy */
+  border-radius: var(--radius); /* rounded corners: large rounding */
+  overflow: hidden; /* cut off anything outside the box */
+  border: 3px solid transparent; /* border line: 3px solid transparent */
+} /* end of the style for camera */
+.camera--recording { /* style for camera (variant: recording) */
+  border-color: var(--c-danger); /* border colour: red */
+} /* end of the style for camera (variant: recording) */
+.camera video { /* style for videos inside camera */
+  width: 100%; /* width: 100% */
+  height: 100%; /* height: 100% */
+  object-fit: cover; /* fill the box without stretching the picture */
+  transform: scaleX(-1); /* move, turn or resize it: scaleX(-1) */
+  display: block; /* take the full line */
+} /* end of the style for videos inside camera */
+.camera__placeholder { /* style for camera placeholder */
+  position: absolute; /* place it freely inside its parent */
+  inset: 0; /* distance from all four sides: 0 */
+  display: grid; /* place the children in a grid */
+  place-content: center; /* centre the whole content both ways */
+  justify-items: center; /* position of the items in their cells: centre */
+  gap: var(--space-2); /* space between the items: 8px */
+  color: #cbd5e1; /* text colour: #cbd5e1 */
+  font-size: 0.95rem; /* text size: 0.95rem */
+} /* end of the style for camera placeholder */
+.camera__icon { /* style for camera icon */
+  font-size: 2rem; /* text size: 2rem */
+} /* end of the style for camera icon */
+.camera__rec { /* style for camera rec */
+  position: absolute; /* place it freely inside its parent */
+  top: var(--space-3); /* distance from the top: 12px */
+  left: var(--space-3); /* distance from the left: 12px */
+  display: inline-flex; /* small flexible row that sits inside text */
+  align-items: center; /* centre the items vertically */
+  gap: 6px; /* space between the items: 6px */
+  background: rgb(7 6 63 / 75%); /* background: rgb(7 6 63 / 75%) */
+  color: #fff; /* text colour: white */
+  font-size: 0.8rem; /* text size: 0.8rem */
+  font-weight: 700; /* bold text */
+  padding: 4px 10px; /* space inside the edges: 4px 10px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+} /* end of the style for camera rec */
 
 /* ---------- Interview room ---------- */
 
-.room-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 320px) auto;
-  gap: var(--space-5);
-  align-items: center;
-}
-.room-head h1 {
-  margin: 0;
-}
-.room-head__end {
-  justify-self: end;
-}
-.confirm {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  justify-content: flex-end;
-}
-.q-progress__label {
-  font-weight: 600;
-  font-size: 0.9rem;
-  margin-bottom: var(--space-1);
-}
-.q-progress__bar {
-  display: flex;
-  gap: 4px;
-}
-.q-progress__seg {
-  flex: 1;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--c-border);
-}
-.q-progress__seg.is-done {
-  background: var(--c-success);
-}
-.q-progress__seg.is-current {
-  background: var(--c-primary);
-}
-.room {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  grid-template-areas: "main question" "main side";
-  grid-template-rows: auto 1fr;
-  gap: var(--space-5);
-  align-items: start;
-}
-.room__question {
-  grid-area: question;
-}
-.room__main {
-  grid-area: main;
-}
-.room__side {
-  grid-area: side;
-}
-.room__main .camera,
-.stage {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 56vh;
-}
-.stage {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-4);
-  border-radius: var(--radius);
-  background: radial-gradient(circle at 50% 40%, #2b28a8 0%, var(--c-navy) 70%);
-  color: #fff;
-  font-weight: 500;
-}
-.stage__orb {
-  display: grid;
-  place-items: center;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  background: var(--c-primary);
-}
-.stage__orb svg {
-  width: 48px;
-  height: 48px;
-  fill: #fff;
-}
-.stage--recording .stage__orb {
-  animation: listening 1.6s ease-out infinite;
-}
-@keyframes listening {
-  from {
-    box-shadow: 0 0 0 0 rgb(155 153 255 / 60%);
-  }
-  to {
-    box-shadow: 0 0 0 40px rgb(155 153 255 / 0%);
-  }
-}
-.question-card__text {
-  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.6rem);
-  margin-bottom: var(--space-3);
-}
-.question-card__lead {
-  margin-bottom: var(--space-2);
-  color: var(--c-muted);
-}
-.question-card__hint {
-  color: var(--c-muted);
-  font-size: 0.92rem;
-}
-.controls__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  flex-wrap: wrap;
-}
-.controls__meter {
-  margin-left: auto;
-}
-.controls .status {
-  margin-bottom: var(--space-4);
-}
-.controls .status__text ul {
-  margin: var(--space-2) 0;
-  padding-left: 1.2em;
-  display: grid;
-  gap: var(--space-1, 4px);
-}
-.controls .btn-row {
-  justify-content: flex-start;
-}
-.timer {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-variant-numeric: tabular-nums;
-  flex-wrap: wrap;
-}
-.timer__time {
-  font-size: 1.9rem;
-  font-weight: 700;
-}
-.timer__max {
-  color: var(--c-muted);
-}
-.timer--live .timer__time {
-  color: var(--c-danger);
-}
-.timer__note {
-  font-size: 0.85rem;
-  color: var(--c-warning);
-  font-weight: 600;
-}
-.replay__label {
-  color: var(--c-muted);
-}
-.replay__media {
-  width: 100%;
-  max-width: 100%;
-  margin-bottom: var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--c-navy);
-}
-audio.replay__media {
-  background: transparent;
-}
-.analysis__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-}
-.analysis__head h2 {
-  margin: 0;
-}
-.analysis__stages {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-  color: var(--c-muted);
-}
-.analysis__stages .is-done {
-  color: var(--c-success);
-}
-.analysis__stages .is-current {
-  color: var(--c-text);
-  font-weight: 600;
-}
+.room-head { /* style for room head */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 320px) auto; /* column sizes: minmax(0, 1fr) minmax(200px, 320px) auto */
+  gap: var(--space-5); /* space between the items: 24px */
+  align-items: center; /* centre the items vertically */
+} /* end of the style for room head */
+.room-head h1 { /* style for main headings inside room head */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for main headings inside room head */
+.room-head__end { /* style for room head end */
+  justify-self: end; /* own position in its cell: end */
+} /* end of the style for room head end */
+.confirm { /* style for confirm */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+  gap: var(--space-2); /* space between the items: 8px */
+  justify-content: flex-end; /* move the items to the right */
+} /* end of the style for confirm */
+.q-progress__label { /* style for q progress label */
+  font-weight: 600; /* semi-bold text */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  margin-bottom: var(--space-1); /* space below: 4px */
+} /* end of the style for q progress label */
+.q-progress__bar { /* style for q progress bar */
+  display: flex; /* place the children in a flexible row or column */
+  gap: 4px; /* space between the items: 4px */
+} /* end of the style for q progress bar */
+.q-progress__seg { /* style for q progress seg */
+  flex: 1; /* how it grows and shrinks in the row: 1 */
+  height: 8px; /* height: 8px */
+  border-radius: 4px; /* rounded corners: 4px */
+  background: var(--c-border); /* background: light border colour */
+} /* end of the style for q progress seg */
+.q-progress__seg.is-done { /* style for q progress seg / is done */
+  background: var(--c-success); /* background: green */
+} /* end of the style for q progress seg / is done */
+.q-progress__seg.is-current { /* style for q progress seg / is current */
+  background: var(--c-primary); /* background: main violet */
+} /* end of the style for q progress seg / is current */
+.room { /* style for room */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: minmax(0, 1fr) 380px; /* column sizes: minmax(0, 1fr) 380px */
+  grid-template-areas: "main question" "main side"; /* named layout of the grid: "main question" "main side" */
+  grid-template-rows: auto 1fr; /* row sizes: auto 1fr */
+  gap: var(--space-5); /* space between the items: 24px */
+  align-items: start; /* line the items up at the start */
+} /* end of the style for room */
+.room__question { /* style for room question */
+  grid-area: question; /* named place in the grid: question */
+} /* end of the style for room question */
+.room__main { /* style for room main */
+  grid-area: main; /* named place in the grid: main */
+} /* end of the style for room main */
+.room__side { /* style for room side */
+  grid-area: side; /* named place in the grid: side */
+} /* end of the style for room side */
+.room__main .camera, /* same style also for camera inside room main */
+.stage { /* style for stage */
+  width: 100%; /* width: 100% */
+  aspect-ratio: 16 / 9; /* width to height ratio: 16 / 9 */
+  max-height: 56vh; /* never taller than: 56vh */
+} /* end of the style for stage */
+.stage { /* style for stage */
+  display: grid; /* place the children in a grid */
+  place-content: center; /* centre the whole content both ways */
+  justify-items: center; /* position of the items in their cells: centre */
+  gap: var(--space-4); /* space between the items: 16px */
+  border-radius: var(--radius); /* rounded corners: large rounding */
+  background: radial-gradient(circle at 50% 40%, #2b28a8 0%, var(--c-navy) 70%); /* background: radial-gradient(circle at 50% 40%, #2b28a8 0%, dark navy 70%) */
+  color: #fff; /* text colour: white */
+  font-weight: 500; /* medium bold text */
+} /* end of the style for stage */
+.stage__orb { /* style for stage orb */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  width: 112px; /* width: 112px */
+  height: 112px; /* height: 112px */
+  border-radius: 50%; /* rounded corners: a circle */
+  background: var(--c-primary); /* background: main violet */
+} /* end of the style for stage orb */
+.stage__orb svg { /* style for drawings inside stage orb */
+  width: 48px; /* width: 48px */
+  height: 48px; /* height: 48px */
+  fill: #fff; /* inside colour of the drawing: white */
+} /* end of the style for drawings inside stage orb */
+.stage--recording .stage__orb { /* style for stage orb inside stage (variant: recording) */
+  animation: listening 1.6s ease-out infinite; /* animation name and timing: listening 1.6s ease-out infinite */
+} /* end of the style for stage orb inside stage (variant: recording) */
+@keyframes listening { /* animation steps for "listening" */
+  from { /* start of the animation */
+    box-shadow: 0 0 0 0 rgb(155 153 255 / 60%); /* shadow: 0 0 0 0 rgb(155 153 255 / 60%) */
+  } /* end of this animation step */
+  to { /* end of the animation */
+    box-shadow: 0 0 0 40px rgb(155 153 255 / 0%); /* shadow: 0 0 0 40px rgb(155 153 255 / 0%) */
+  } /* end of this animation step */
+} /* end of this animation */
+.question-card__text { /* style for question card text */
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.6rem); /* text size: clamp(1.25rem, 1.05rem + 0.9vw, 1.6rem) */
+  margin-bottom: var(--space-3); /* space below: 12px */
+} /* end of the style for question card text */
+.question-card__lead { /* style for question card lead */
+  margin-bottom: var(--space-2); /* space below: 8px */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for question card lead */
+.question-card__hint { /* style for question card hint */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for question card hint */
+.controls__top { /* style for controls top */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  justify-content: space-between; /* push the items to opposite ends */
+  gap: var(--space-3); /* space between the items: 12px */
+  margin-bottom: var(--space-4); /* space below: 16px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for controls top */
+.controls__meter { /* style for controls meter */
+  margin-left: auto; /* space on the left: auto */
+} /* end of the style for controls meter */
+.controls .status { /* style for status inside controls */
+  margin-bottom: var(--space-4); /* space below: 16px */
+} /* end of the style for status inside controls */
+.controls .status__text ul { /* style for bullet lists inside status text */
+  margin: var(--space-2) 0; /* space outside the edges: 8px 0 */
+  padding-left: 1.2em; /* space inside on the left: 1.2em */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-1, 4px); /* space between the items: 4px */
+} /* end of the style for bullet lists inside status text */
+.controls .btn-row { /* style for button row inside controls */
+  justify-content: flex-start; /* move the items to the left */
+} /* end of the style for button row inside controls */
+.timer { /* style for timer */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: baseline; /* line the items up on their text line */
+  gap: var(--space-2); /* space between the items: 8px */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for timer */
+.timer__time { /* style for timer time */
+  font-size: 1.9rem; /* text size: 1.9rem */
+  font-weight: 700; /* bold text */
+} /* end of the style for timer time */
+.timer__max { /* style for timer max */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for timer max */
+.timer--live .timer__time { /* style for timer time inside timer (variant: live) */
+  color: var(--c-danger); /* text colour: red */
+} /* end of the style for timer time inside timer (variant: live) */
+.timer__note { /* style for timer note */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  color: var(--c-warning); /* text colour: amber brown */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for timer note */
+.replay__label { /* style for replay label */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for replay label */
+.replay__media { /* style for replay media */
+  width: 100%; /* width: 100% */
+  max-width: 100%; /* never wider than: 100% */
+  margin-bottom: var(--space-4); /* space below: 16px */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+  background: var(--c-navy); /* background: dark navy */
+} /* end of the style for replay media */
+audio.replay__media { /* style for audio players of type "replay media" */
+  background: transparent; /* background: transparent */
+} /* end of the style for audio players of type "replay media" */
+.analysis__head { /* style for analysis head */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-3); /* space between the items: 12px */
+  margin-bottom: var(--space-4); /* space below: 16px */
+} /* end of the style for analysis head */
+.analysis__head h2 { /* style for section headings inside analysis head */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for section headings inside analysis head */
+.analysis__stages { /* style for analysis stages */
+  list-style: none; /* remove the list bullets */
+  padding: 0; /* no space inside the edges */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for analysis stages */
+.analysis__stages .is-done { /* style for is done inside analysis stages */
+  color: var(--c-success); /* text colour: green */
+} /* end of the style for is done inside analysis stages */
+.analysis__stages .is-current { /* style for is current inside analysis stages */
+  color: var(--c-text); /* text colour: main dark text colour */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for is current inside analysis stages */
 
 /* ---------- Feedback ---------- */
 
-.feedback {
-  display: grid;
-  gap: var(--space-5);
-}
-.feedback__section {
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius);
-  padding: var(--space-5);
-  background: var(--c-surface);
-}
-.feedback__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  flex-wrap: wrap;
-}
-.feedback__title {
-  margin: 0;
-  font-size: 1.1rem;
-}
-.score-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-5);
-}
-.score__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-2);
-}
-.score__label {
-  font-weight: 600;
-}
-.score__value {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.score__track {
-  height: 10px;
-  border-radius: 5px;
-  background: var(--c-surface-2);
-  border: 1px solid var(--c-border);
-  overflow: hidden;
-}
-.score__fill {
-  display: block;
-  height: 100%;
-  border-radius: 5px;
-}
-.score__fill--strong {
-  background: var(--c-success);
-}
-.score__fill--developing {
-  background: var(--c-primary);
-}
-.score__fill--needs-work {
-  background: #c2410c;
-}
-.score__desc {
-  font-size: 0.85rem;
-  color: var(--c-muted);
-  margin-top: var(--space-2);
-}
-.band {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 1px 8px;
-  border-radius: 999px;
-  margin-left: 4px;
-  vertical-align: middle;
-}
-.band--strong {
-  background: var(--c-success-soft);
-  color: var(--c-success);
-}
-.band--developing {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-.band--needs-work {
-  background: #fff0e6;
-  color: #9a3412;
-}
-.knowledge {
-  margin-top: var(--space-4);
-}
-.knowledge__level {
-  text-transform: capitalize;
-}
-.concepts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-}
-.concepts__title {
-  font-weight: 600;
-  font-size: 0.92rem;
-  margin-bottom: var(--space-2);
-}
-.chips {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.chip {
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.88rem;
-  border: 1px solid;
-}
-.chip--covered {
-  background: var(--c-success-soft);
-  color: var(--c-success);
-  border-color: #a7d7b5;
-}
-.chip--missing {
-  background: var(--c-warning-soft);
-  color: var(--c-warning);
-  border-color: #f3d19c;
-}
-.transcript {
-  margin-top: var(--space-4);
-  font-size: 0.92rem;
-}
-.feedback__section > .transcript:first-child {
-  margin-top: 0;
-}
-.transcript summary {
-  cursor: pointer;
-  font-weight: 600;
-  color: var(--c-primary);
-}
-.transcript p {
-  margin-top: var(--space-2);
-}
+.feedback { /* style for feedback */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-5); /* space between the items: 24px */
+} /* end of the style for feedback */
+.feedback__section { /* style for feedback section */
+  border: 1px solid var(--c-border); /* border line: 1px solid light border colour */
+  border-radius: var(--radius); /* rounded corners: large rounding */
+  padding: var(--space-5); /* space inside the edges: 24px */
+  background: var(--c-surface); /* background: white card colour */
+} /* end of the style for feedback section */
+.feedback__head { /* style for feedback head */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-3); /* space between the items: 12px */
+  margin-bottom: var(--space-4); /* space below: 16px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for feedback head */
+.feedback__title { /* style for feedback title */
+  margin: 0; /* no space outside the edges */
+  font-size: 1.1rem; /* text size: 1.1rem */
+} /* end of the style for feedback title */
+.score-grid { /* style for score grid */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* 3 equal columns */
+  gap: var(--space-5); /* space between the items: 24px */
+} /* end of the style for score grid */
+.score__head { /* style for score head */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  align-items: baseline; /* line the items up on their text line */
+  gap: var(--space-2); /* space between the items: 8px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+  margin-bottom: var(--space-2); /* space below: 8px */
+} /* end of the style for score head */
+.score__label { /* style for score label */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for score label */
+.score__value { /* style for score value */
+  font-weight: 700; /* bold text */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+} /* end of the style for score value */
+.score__track { /* style for score track */
+  height: 10px; /* height: 10px */
+  border-radius: 5px; /* rounded corners: 5px */
+  background: var(--c-surface-2); /* background: light lavender */
+  border: 1px solid var(--c-border); /* border line: 1px solid light border colour */
+  overflow: hidden; /* cut off anything outside the box */
+} /* end of the style for score track */
+.score__fill { /* style for score fill */
+  display: block; /* take the full line */
+  height: 100%; /* height: 100% */
+  border-radius: 5px; /* rounded corners: 5px */
+} /* end of the style for score fill */
+.score__fill--strong { /* style for score fill (variant: strong) */
+  background: var(--c-success); /* background: green */
+} /* end of the style for score fill (variant: strong) */
+.score__fill--developing { /* style for score fill (variant: developing) */
+  background: var(--c-primary); /* background: main violet */
+} /* end of the style for score fill (variant: developing) */
+.score__fill--needs-work { /* style for score fill (variant: needs work) */
+  background: #c2410c; /* background: #c2410c */
+} /* end of the style for score fill (variant: needs work) */
+.score__desc { /* style for score desc */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  color: var(--c-muted); /* text colour: muted grey */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for score desc */
+.band { /* style for band */
+  display: inline-block; /* sits in the text line but can have a size */
+  font-size: 0.75rem; /* text size: 0.75rem */
+  font-weight: 700; /* bold text */
+  padding: 1px 8px; /* space inside the edges: 1px 8px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  margin-left: 4px; /* space on the left: 4px */
+  vertical-align: middle; /* vertical position in the line: middle */
+} /* end of the style for band */
+.band--strong { /* style for band (variant: strong) */
+  background: var(--c-success-soft); /* background: light green */
+  color: var(--c-success); /* text colour: green */
+} /* end of the style for band (variant: strong) */
+.band--developing { /* style for band (variant: developing) */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-primary); /* text colour: main violet */
+} /* end of the style for band (variant: developing) */
+.band--needs-work { /* style for band (variant: needs work) */
+  background: #fff0e6; /* background: #fff0e6 */
+  color: #9a3412; /* text colour: #9a3412 */
+} /* end of the style for band (variant: needs work) */
+.knowledge { /* style for knowledge */
+  margin-top: var(--space-4); /* space above: 16px */
+} /* end of the style for knowledge */
+.knowledge__level { /* style for knowledge level */
+  text-transform: capitalize; /* capital first letters */
+} /* end of the style for knowledge level */
+.concepts { /* style for concepts */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 equal columns */
+  gap: var(--space-4); /* space between the items: 16px */
+  margin-top: var(--space-4); /* space above: 16px */
+} /* end of the style for concepts */
+.concepts__title { /* style for concepts title */
+  font-weight: 600; /* semi-bold text */
+  font-size: 0.92rem; /* text size: 0.92rem */
+  margin-bottom: var(--space-2); /* space below: 8px */
+} /* end of the style for concepts title */
+.chips { /* style for chips */
+  list-style: none; /* remove the list bullets */
+  padding: 0; /* no space inside the edges */
+  display: flex; /* place the children in a flexible row or column */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for chips */
+.chip { /* style for chip */
+  padding: 4px 12px; /* space inside the edges: 4px 12px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  font-size: 0.88rem; /* text size: 0.88rem */
+  border: 1px solid; /* border line: 1px solid */
+} /* end of the style for chip */
+.chip--covered { /* style for chip (variant: covered) */
+  background: var(--c-success-soft); /* background: light green */
+  color: var(--c-success); /* text colour: green */
+  border-color: #a7d7b5; /* border colour: #a7d7b5 */
+} /* end of the style for chip (variant: covered) */
+.chip--missing { /* style for chip (variant: missing) */
+  background: var(--c-warning-soft); /* background: light yellow */
+  color: var(--c-warning); /* text colour: amber brown */
+  border-color: #f3d19c; /* border colour: #f3d19c */
+} /* end of the style for chip (variant: missing) */
+.transcript { /* style for transcript */
+  margin-top: var(--space-4); /* space above: 16px */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for transcript */
+.feedback__section > .transcript:first-child { /* style for transcript when it is the first item inside feedback section */
+  margin-top: 0; /* space above: 0 */
+} /* end of the style for transcript when it is the first item inside feedback section */
+.transcript summary { /* style for the clickable title of a fold-out inside transcript */
+  cursor: pointer; /* show a hand pointer */
+  font-weight: 600; /* semi-bold text */
+  color: var(--c-primary); /* text colour: main violet */
+} /* end of the style for the clickable title of a fold-out inside transcript */
+.transcript p { /* style for paragraphs inside transcript */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for paragraphs inside transcript */
 
-.observations {
-  margin: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-.observation {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: var(--space-3);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--c-surface-2);
-}
-.observation dt {
-  font-weight: 600;
-}
-.observation dd {
-  margin: 0;
-  display: grid;
-  gap: 2px;
-}
-.observation__value {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.observation__note {
-  color: var(--c-muted);
-  font-size: 0.92rem;
-}
-.observation--na .observation__value {
-  color: var(--c-muted);
-  font-weight: 600;
-}
-.badge--measured {
-  background: #e7f6ec;
-  color: #166534;
-  border-color: currentColor;
-}
-.observations__group {
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin: var(--space-4) 0 var(--space-2);
-}
-.gaze .feedback__head {
-  flex-wrap: wrap;
-}
-.gaze .cue-notice {
-  margin-top: 0;
-}
-.gaze__now {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-}
-.gaze__now strong {
-  font-size: 1.15rem;
-}
-.gaze-tally {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  font-size: 0.92rem;
-}
-.gaze-tally li {
-  display: flex;
-  justify-content: space-between;
-  padding: 2px 0;
-  border-bottom: 1px solid var(--c-border, #e2e8f0);
-}
-.gaze-tally__count {
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
+.observations { /* style for observations */
+  margin: 0; /* no space outside the edges */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-3); /* space between the items: 12px */
+} /* end of the style for observations */
+.observation { /* style for observation */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: 200px minmax(0, 1fr); /* column sizes: 200px minmax(0, 1fr) */
+  gap: var(--space-3); /* space between the items: 12px */
+  padding-bottom: var(--space-3); /* space inside at the bottom: 12px */
+  border-bottom: 1px solid var(--c-surface-2); /* line along the bottom: 1px solid light lavender */
+} /* end of the style for observation */
+.observation dt { /* style for terms inside observation */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for terms inside observation */
+.observation dd { /* style for term details inside observation */
+  margin: 0; /* no space outside the edges */
+  display: grid; /* place the children in a grid */
+  gap: 2px; /* space between the items: 2px */
+} /* end of the style for term details inside observation */
+.observation__value { /* style for observation value */
+  font-weight: 700; /* bold text */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+} /* end of the style for observation value */
+.observation__note { /* style for observation note */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for observation note */
+.observation--na .observation__value { /* style for observation value inside observation (variant: na) */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for observation value inside observation (variant: na) */
+.badge--measured { /* style for badge (variant: measured) */
+  background: #e7f6ec; /* background: #e7f6ec */
+  color: #166534; /* text colour: #166534 */
+  border-color: currentColor; /* border colour: currentColor */
+} /* end of the style for badge (variant: measured) */
+.observations__group { /* style for observations group */
+  font-weight: 700; /* bold text */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  margin: var(--space-4) 0 var(--space-2); /* space outside the edges: 16px 0 8px */
+} /* end of the style for observations group */
+.gaze .feedback__head { /* style for feedback head inside gaze */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for feedback head inside gaze */
+.gaze .cue-notice { /* style for cue notice inside gaze */
+  margin-top: 0; /* space above: 0 */
+} /* end of the style for cue notice inside gaze */
+.gaze__now { /* style for gaze now */
+  display: grid; /* place the children in a grid */
+  gap: 2px; /* space between the items: 2px */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for gaze now */
+.gaze__now strong { /* style for bold text inside gaze now */
+  font-size: 1.15rem; /* text size: 1.15rem */
+} /* end of the style for bold text inside gaze now */
+.gaze-tally { /* style for gaze tally */
+  list-style: none; /* remove the list bullets */
+  margin: 0; /* no space outside the edges */
+  padding: 0; /* no space inside the edges */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for gaze tally */
+.gaze-tally li { /* style for list items inside gaze tally */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  padding: 2px 0; /* space inside the edges: 2px 0 */
+  border-bottom: 1px solid var(--c-border, #e2e8f0); /* line along the bottom: 1px solid light border colour */
+} /* end of the style for list items inside gaze tally */
+.gaze-tally__count { /* style for gaze tally count */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for gaze tally count */
 
-.cue-notice {
-  margin: var(--space-4) 0 0;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--c-border);
-  font-size: 0.82rem;
-  color: var(--c-muted);
-}
-.suggestions {
-  display: grid;
-  gap: var(--space-2);
-}
+.cue-notice { /* style for cue notice */
+  margin: var(--space-4) 0 0; /* space outside the edges: 16px 0 0 */
+  padding-top: var(--space-3); /* space inside at the top: 12px */
+  border-top: 1px solid var(--c-border); /* line along the top: 1px solid light border colour */
+  font-size: 0.82rem; /* text size: 0.82rem */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for cue notice */
+.suggestions { /* style for suggestions */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for suggestions */
 
 /* Experimental text emotion analysis (live model output) */
-.transcript-input__count {
-  margin: var(--space-2) 0 0;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.emotion {
-  display: grid;
-  gap: var(--space-4);
-}
-.chip--emotion {
-  background: var(--c-info-soft);
-  color: var(--c-info);
-  border-color: currentColor;
-}
-.chip__score {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.emotion-scores {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-.transcript .emotion-scores {
-  margin-top: var(--space-3);
-}
-.emotion-score {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) 48px;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: 0.92rem;
-}
-.emotion-score.is-detected .emotion-score__label {
-  font-weight: 700;
-}
-.emotion-score__value {
-  text-align: right;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.score__fill--emotion {
-  background: var(--c-info);
-}
+.transcript-input__count { /* style for transcript input count */
+  margin: var(--space-2) 0 0; /* space outside the edges: 8px 0 0 */
+  text-align: right; /* align the text to the right */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+} /* end of the style for transcript input count */
+.emotion { /* style for emotion */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-4); /* space between the items: 16px */
+} /* end of the style for emotion */
+.chip--emotion { /* style for chip (variant: emotion) */
+  background: var(--c-info-soft); /* background: light blue */
+  color: var(--c-info); /* text colour: blue */
+  border-color: currentColor; /* border colour: currentColor */
+} /* end of the style for chip (variant: emotion) */
+.chip__score { /* style for chip score */
+  font-weight: 700; /* bold text */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+} /* end of the style for chip score */
+.emotion-scores { /* style for emotion scores */
+  list-style: none; /* remove the list bullets */
+  padding: 0; /* no space inside the edges */
+  margin: 0; /* no space outside the edges */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for emotion scores */
+.transcript .emotion-scores { /* style for emotion scores inside transcript */
+  margin-top: var(--space-3); /* space above: 12px */
+} /* end of the style for emotion scores inside transcript */
+.emotion-score { /* style for emotion score */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: 150px minmax(0, 1fr) 48px; /* column sizes: 150px minmax(0, 1fr) 48px */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-3); /* space between the items: 12px */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for emotion score */
+.emotion-score.is-detected .emotion-score__label { /* style for emotion score label inside emotion score / is detected */
+  font-weight: 700; /* bold text */
+} /* end of the style for emotion score label inside emotion score / is detected */
+.emotion-score__value { /* style for emotion score value */
+  text-align: right; /* align the text to the right */
+  font-weight: 600; /* semi-bold text */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+} /* end of the style for emotion score value */
+.score__fill--emotion { /* style for score fill (variant: emotion) */
+  background: var(--c-info); /* background: blue */
+} /* end of the style for score fill (variant: emotion) */
 
 /* ---------- Report & history ---------- */
 
-.overview {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: var(--space-4);
-}
-.coverage {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  text-align: center;
-}
-.coverage__ring {
-  position: relative;
-  width: 140px;
-  margin-bottom: var(--space-3);
-}
-.coverage__ring svg {
-  display: block;
-  transform: rotate(-90deg);
-}
-.coverage__ring circle {
-  fill: none;
-  stroke-width: 12;
-}
-.coverage__track {
-  stroke: var(--c-primary-soft);
-}
-.coverage__fill {
-  stroke: var(--c-primary);
-  stroke-linecap: round;
-}
-.coverage__value {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 1.9rem;
-  font-weight: 700;
-}
-.coverage__label {
-  margin: 0;
-  font-weight: 600;
-}
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--space-4);
-}
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-.stat {
-  display: grid;
-  gap: var(--space-1);
-  align-content: start;
-  justify-items: start;
-}
-.stat__label {
-  font-size: 0.85rem;
-  color: var(--c-muted);
-  display: block;
-}
-.stat__big {
-  font-size: 1.6rem;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-.stat__of {
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--c-muted);
-}
-.stat__value {
-  font-weight: 700;
-  display: block;
-}
-.summary-list h3 {
-  font-size: 1.05rem;
-}
-.summary-list ul {
-  display: grid;
-  gap: var(--space-2);
-}
-.summary-list--strength {
-  background: var(--c-success-soft);
-  border-color: transparent;
-}
-.summary-list--improve {
-  background: var(--c-warning-soft);
-  border-color: transparent;
-}
-.summary-list li::marker {
-  color: var(--c-muted);
-}
-.review-list {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-3);
-}
-.review {
-  padding: 0;
-}
-.review__summary {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-4);
-  align-items: center;
-  padding: var(--space-4) var(--space-5);
-  cursor: pointer;
-  list-style: none;
-}
-.review__summary::-webkit-details-marker {
-  display: none;
-}
-.review__summary::after {
-  content: "▾";
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  align-self: start;
-  display: none;
-}
-.review__num {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-  font-weight: 700;
-}
-.review__text {
-  display: grid;
-}
-.review__topic {
-  font-size: 0.8rem;
-  color: var(--c-muted);
-  font-weight: 600;
-}
-.review__q {
-  font-weight: 600;
-}
-.review__score {
-  font-weight: 700;
-  white-space: nowrap;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-.review__points {
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 2px var(--space-2);
-  border-radius: 999px;
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-.review[open] .review__summary {
-  border-bottom: 1px solid var(--c-border);
-}
-.review__body {
-  padding: var(--space-5);
-}
-.session-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: var(--space-4);
-}
-.next-grid {
-  list-style: none;
-  padding: 0;
-  margin-bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
-  gap: var(--space-4);
-}
-.next-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-.next-card > * {
-  margin: 0;
-}
-.next-card > .btn {
-  margin-top: auto;
-}
-.next-card__question {
-  width: 100%;
-  margin-bottom: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--c-primary-soft);
-  font-size: 0.92rem;
-}
-.next-card--clear {
-  gap: var(--space-4);
-}
-.session-card {
-  display: grid;
-  gap: var(--space-3);
-}
-.session-card__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-.session-card__title {
-  margin: 0;
-  font-size: 1.1rem;
-}
-.session-card__badges {
-  display: flex;
-  gap: var(--space-1);
-  flex-wrap: wrap;
-}
-.session-card__meta {
-  color: var(--c-muted);
-  font-size: 0.9rem;
-  margin: 0;
-}
-.session-card__stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  background: var(--c-surface-2);
-  border-radius: var(--radius-sm);
-}
+.overview { /* style for overview */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: 260px minmax(0, 1fr); /* column sizes: 260px minmax(0, 1fr) */
+  gap: var(--space-4); /* space between the items: 16px */
+} /* end of the style for overview */
+.coverage { /* style for coverage */
+  display: grid; /* place the children in a grid */
+  justify-items: center; /* position of the items in their cells: centre */
+  align-content: center; /* position of the items in their cells: centre */
+  text-align: center; /* centre the text */
+} /* end of the style for coverage */
+.coverage__ring { /* style for coverage ring */
+  position: relative; /* base point for items placed inside it */
+  width: 140px; /* width: 140px */
+  margin-bottom: var(--space-3); /* space below: 12px */
+} /* end of the style for coverage ring */
+.coverage__ring svg { /* style for drawings inside coverage ring */
+  display: block; /* take the full line */
+  transform: rotate(-90deg); /* move, turn or resize it: rotate(-90deg) */
+} /* end of the style for drawings inside coverage ring */
+.coverage__ring circle { /* style for circle inside coverage ring */
+  fill: none; /* inside colour of the drawing: none */
+  stroke-width: 12; /* line thickness of the drawing: 12 */
+} /* end of the style for circle inside coverage ring */
+.coverage__track { /* style for coverage track */
+  stroke: var(--c-primary-soft); /* line colour of the drawing: very light violet */
+} /* end of the style for coverage track */
+.coverage__fill { /* style for coverage fill */
+  stroke: var(--c-primary); /* line colour of the drawing: main violet */
+  stroke-linecap: round; /* rounded line ends */
+} /* end of the style for coverage fill */
+.coverage__value { /* style for coverage value */
+  position: absolute; /* place it freely inside its parent */
+  inset: 0; /* distance from all four sides: 0 */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  font-size: 1.9rem; /* text size: 1.9rem */
+  font-weight: 700; /* bold text */
+} /* end of the style for coverage value */
+.coverage__label { /* style for coverage label */
+  margin: 0; /* no space outside the edges */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for coverage label */
+.summary-grid { /* style for summary grid */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); /* as many equal columns as fit */
+  gap: var(--space-4); /* space between the items: 16px */
+} /* end of the style for summary grid */
+.stat-grid { /* style for stat grid */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 equal columns */
+  gap: var(--space-4); /* space between the items: 16px */
+} /* end of the style for stat grid */
+.stat { /* style for stat */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-1); /* space between the items: 4px */
+  align-content: start; /* position of the items in their cells: start */
+  justify-items: start; /* position of the items in their cells: start */
+} /* end of the style for stat */
+.stat__label { /* style for stat label */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  color: var(--c-muted); /* text colour: muted grey */
+  display: block; /* take the full line */
+} /* end of the style for stat label */
+.stat__big { /* style for stat big */
+  font-size: 1.6rem; /* text size: 1.6rem */
+  font-weight: 800; /* extra bold text */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+  line-height: 1.1; /* space between text lines: 1.1 */
+} /* end of the style for stat big */
+.stat__of { /* style for stat of */
+  font-size: 1rem; /* text size: 1rem */
+  font-weight: 500; /* medium bold text */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for stat of */
+.stat__value { /* style for stat value */
+  font-weight: 700; /* bold text */
+  display: block; /* take the full line */
+} /* end of the style for stat value */
+.summary-list h3 { /* style for small headings inside summary list */
+  font-size: 1.05rem; /* text size: 1.05rem */
+} /* end of the style for small headings inside summary list */
+.summary-list ul { /* style for bullet lists inside summary list */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for bullet lists inside summary list */
+.summary-list--strength { /* style for summary list (variant: strength) */
+  background: var(--c-success-soft); /* background: light green */
+  border-color: transparent; /* border colour: transparent */
+} /* end of the style for summary list (variant: strength) */
+.summary-list--improve { /* style for summary list (variant: improve) */
+  background: var(--c-warning-soft); /* background: light yellow */
+  border-color: transparent; /* border colour: transparent */
+} /* end of the style for summary list (variant: improve) */
+.summary-list li::marker { /* style for the extra drawn part (marker) of list items inside summary list */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for the extra drawn part (marker) of list items inside summary list */
+.review-list { /* style for review list */
+  list-style: none; /* remove the list bullets */
+  padding: 0; /* no space inside the edges */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-3); /* space between the items: 12px */
+} /* end of the style for review list */
+.review { /* style for review */
+  padding: 0; /* no space inside the edges */
+} /* end of the style for review */
+.review__summary { /* style for review summary */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: auto minmax(0, 1fr) auto; /* column sizes: auto minmax(0, 1fr) auto */
+  gap: var(--space-4); /* space between the items: 16px */
+  align-items: center; /* centre the items vertically */
+  padding: var(--space-4) var(--space-5); /* space inside the edges: 16px 24px */
+  cursor: pointer; /* show a hand pointer */
+  list-style: none; /* remove the list bullets */
+} /* end of the style for review summary */
+.review__summary::-webkit-details-marker { /* style for the extra drawn part (-webkit-details-marker) of review summary */
+  display: none; /* hide it */
+} /* end of the style for the extra drawn part (-webkit-details-marker) of review summary */
+.review__summary::after { /* style for the extra drawn part (after) of review summary */
+  content: "▾"; /* text added by CSS (Cascading Style Sheets): "▾" */
+  grid-column: 3; /* grid column it uses: 3 */
+  grid-row: 1; /* grid row it uses: 1 */
+  justify-self: end; /* own position in its cell: end */
+  align-self: start; /* own position in its cell: start */
+  display: none; /* hide it */
+} /* end of the style for the extra drawn part (after) of review summary */
+.review__num { /* style for review num */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  width: 44px; /* width: 44px */
+  height: 44px; /* height: 44px */
+  border-radius: 50%; /* rounded corners: a circle */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-primary); /* text colour: main violet */
+  font-weight: 700; /* bold text */
+} /* end of the style for review num */
+.review__text { /* style for review text */
+  display: grid; /* place the children in a grid */
+} /* end of the style for review text */
+.review__topic { /* style for review topic */
+  font-size: 0.8rem; /* text size: 0.8rem */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for review topic */
+.review__q { /* style for review q */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for review q */
+.review__score { /* style for review score */
+  font-weight: 700; /* bold text */
+  white-space: nowrap; /* keep the text on one line */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-3); /* space between the items: 12px */
+} /* end of the style for review score */
+.review__points { /* style for review points */
+  font-size: 0.8rem; /* text size: 0.8rem */
+  font-weight: 600; /* semi-bold text */
+  padding: 2px var(--space-2); /* space inside the edges: 2px 8px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-primary); /* text colour: main violet */
+} /* end of the style for review points */
+.review[open] .review__summary { /* style for review summary inside review with open */
+  border-bottom: 1px solid var(--c-border); /* line along the bottom: 1px solid light border colour */
+} /* end of the style for review summary inside review with open */
+.review__body { /* style for review body */
+  padding: var(--space-5); /* space inside the edges: 24px */
+} /* end of the style for review body */
+.session-grid { /* style for session grid */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* as many equal columns as fit */
+  gap: var(--space-4); /* space between the items: 16px */
+} /* end of the style for session grid */
+.next-grid { /* style for next grid */
+  list-style: none; /* remove the list bullets */
+  padding: 0; /* no space inside the edges */
+  margin-bottom: 0; /* space below: 0 */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); /* as many equal columns as fit */
+  gap: var(--space-4); /* space between the items: 16px */
+} /* end of the style for next grid */
+.next-card { /* style for next card */
+  display: flex; /* place the children in a flexible row or column */
+  flex-direction: column; /* stack the items from top to bottom */
+  align-items: flex-start; /* line the items up at the top */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for next card */
+.next-card > * { /* style for every element inside next card */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for every element inside next card */
+.next-card > .btn { /* style for button inside next card */
+  margin-top: auto; /* space above: auto */
+} /* end of the style for button inside next card */
+.next-card__question { /* style for next card question */
+  width: 100%; /* width: 100% */
+  margin-bottom: var(--space-3); /* space below: 12px */
+  padding: var(--space-2) var(--space-3); /* space inside the edges: 8px 12px */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+  background: var(--c-primary-soft); /* background: very light violet */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for next card question */
+.next-card--clear { /* style for next card (variant: clear) */
+  gap: var(--space-4); /* space between the items: 16px */
+} /* end of the style for next card (variant: clear) */
+.session-card { /* style for session card */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-3); /* space between the items: 12px */
+} /* end of the style for session card */
+.session-card__head { /* style for session card head */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  align-items: flex-start; /* line the items up at the top */
+  gap: var(--space-2); /* space between the items: 8px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for session card head */
+.session-card__title { /* style for session card title */
+  margin: 0; /* no space outside the edges */
+  font-size: 1.1rem; /* text size: 1.1rem */
+} /* end of the style for session card title */
+.session-card__badges { /* style for session card badges */
+  display: flex; /* place the children in a flexible row or column */
+  gap: var(--space-1); /* space between the items: 4px */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+} /* end of the style for session card badges */
+.session-card__meta { /* style for session card meta */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for session card meta */
+.session-card__stats { /* style for session card stats */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: 1fr 1fr; /* column sizes: 1fr 1fr */
+  gap: var(--space-3); /* space between the items: 12px */
+  padding: var(--space-3); /* space inside the edges: 12px */
+  background: var(--c-surface-2); /* background: light lavender */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+} /* end of the style for session card stats */
 
 /* ---------- Responsive ---------- */
 
 /* Background analysis: saved note, queue card, status chips */
-.saved-note {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--c-success-soft);
-  color: var(--c-success);
-  font-weight: 500;
-}
-.saved-note__icon {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--c-success);
-  color: #fff;
-  font-size: 0.8rem;
-}
-.focus-target:focus {
-  outline: none;
-}
-.queue {
-  display: grid;
-  gap: var(--space-3);
-}
-.queue__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-.queue__title {
-  font-size: 1rem;
-  margin: 0;
-}
-.queue__bar {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--c-surface-2);
-  overflow: hidden;
-}
-.queue__bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--c-primary);
-  transition: width 0.4s ease;
-}
-.queue__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-.queue__list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: 0.92rem;
-}
-.queue .muted.small {
-  margin: 0;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.chip--done {
-  background: var(--c-success-soft);
-  color: var(--c-success);
-}
-.chip--busy {
-  background: var(--c-primary-soft);
-  color: var(--c-primary);
-}
-.chip--wait {
-  background: var(--c-surface-2);
-  color: var(--c-muted);
-}
-.chip--fail {
-  background: var(--c-danger-soft);
-  color: var(--c-danger);
-}
-.spinner--xs {
-  width: 11px;
-  height: 11px;
-  border-width: 2px;
-}
-.analysing {
-  display: flex;
-  gap: var(--space-4);
-  align-items: flex-start;
-  border-color: #c9c7ff;
-  background: linear-gradient(180deg, var(--c-primary-soft), var(--c-surface));
-}
-.analysing__body {
-  flex: 1;
-  display: grid;
-  gap: var(--space-2);
-}
-.analysing__body p {
-  margin: 0;
-}
-.analysing__title {
-  font-weight: 600;
-}
-.stat__big--text {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--c-muted);
-  line-height: 1.35;
-}
+.saved-note { /* style for saved note */
+  display: flex; /* place the children in a flexible row or column */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-3); /* space between the items: 12px */
+  margin: 0; /* no space outside the edges */
+  padding: var(--space-3) var(--space-4); /* space inside the edges: 12px 16px */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+  background: var(--c-success-soft); /* background: light green */
+  color: var(--c-success); /* text colour: green */
+  font-weight: 500; /* medium bold text */
+} /* end of the style for saved note */
+.saved-note__icon { /* style for saved note icon */
+  display: inline-grid; /* small grid that sits inside text */
+  place-items: center; /* centre the content both ways */
+  width: 22px; /* width: 22px */
+  height: 22px; /* height: 22px */
+  flex: none; /* how it grows and shrinks in the row: none */
+  border-radius: 50%; /* rounded corners: a circle */
+  background: var(--c-success); /* background: green */
+  color: #fff; /* text colour: white */
+  font-size: 0.8rem; /* text size: 0.8rem */
+} /* end of the style for saved note icon */
+.focus-target:focus { /* style for focus target when selected */
+  outline: none; /* no outline */
+} /* end of the style for focus target when selected */
+.queue { /* style for queue */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-3); /* space between the items: 12px */
+} /* end of the style for queue */
+.queue__head { /* style for queue head */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  align-items: baseline; /* line the items up on their text line */
+} /* end of the style for queue head */
+.queue__title { /* style for queue title */
+  font-size: 1rem; /* text size: 1rem */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for queue title */
+.queue__bar { /* style for queue bar */
+  height: 6px; /* height: 6px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  background: var(--c-surface-2); /* background: light lavender */
+  overflow: hidden; /* cut off anything outside the box */
+} /* end of the style for queue bar */
+.queue__bar > span { /* style for small text parts inside queue bar */
+  display: block; /* take the full line */
+  height: 100%; /* height: 100% */
+  border-radius: inherit; /* rounded corners: inherit */
+  background: var(--c-primary); /* background: main violet */
+  transition: width 0.4s ease; /* smooth change of: width 0.4s ease */
+} /* end of the style for small text parts inside queue bar */
+.queue__list { /* style for queue list */
+  list-style: none; /* remove the list bullets */
+  margin: 0; /* no space outside the edges */
+  padding: 0; /* no space inside the edges */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for queue list */
+.queue__list li { /* style for list items inside queue list */
+  display: flex; /* place the children in a flexible row or column */
+  justify-content: space-between; /* push the items to opposite ends */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-2); /* space between the items: 8px */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for list items inside queue list */
+.queue .muted.small { /* style for muted / small inside queue */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for muted / small inside queue */
+.chip { /* style for chip */
+  display: inline-flex; /* small flexible row that sits inside text */
+  align-items: center; /* centre the items vertically */
+  gap: 6px; /* space between the items: 6px */
+  padding: 2px 10px; /* space inside the edges: 2px 10px */
+  border-radius: 999px; /* rounded corners: fully rounded ends */
+  font-size: 0.8rem; /* text size: 0.8rem */
+  font-weight: 600; /* semi-bold text */
+  white-space: nowrap; /* keep the text on one line */
+} /* end of the style for chip */
+.chip--done { /* style for chip (variant: done) */
+  background: var(--c-success-soft); /* background: light green */
+  color: var(--c-success); /* text colour: green */
+} /* end of the style for chip (variant: done) */
+.chip--busy { /* style for chip (variant: busy) */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-primary); /* text colour: main violet */
+} /* end of the style for chip (variant: busy) */
+.chip--wait { /* style for chip (variant: wait) */
+  background: var(--c-surface-2); /* background: light lavender */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for chip (variant: wait) */
+.chip--fail { /* style for chip (variant: fail) */
+  background: var(--c-danger-soft); /* background: light red */
+  color: var(--c-danger); /* text colour: red */
+} /* end of the style for chip (variant: fail) */
+.spinner--xs { /* style for spinner (variant: xs) */
+  width: 11px; /* width: 11px */
+  height: 11px; /* height: 11px */
+  border-width: 2px; /* border thickness: 2px */
+} /* end of the style for spinner (variant: xs) */
+.analysing { /* style for analysing */
+  display: flex; /* place the children in a flexible row or column */
+  gap: var(--space-4); /* space between the items: 16px */
+  align-items: flex-start; /* line the items up at the top */
+  border-color: #c9c7ff; /* border colour: #c9c7ff */
+  background: linear-gradient(180deg, var(--c-primary-soft), var(--c-surface)); /* background: linear-gradient(180deg, very light violet, white card colour) */
+} /* end of the style for analysing */
+.analysing__body { /* style for analysing body */
+  flex: 1; /* how it grows and shrinks in the row: 1 */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for analysing body */
+.analysing__body p { /* style for paragraphs inside analysing body */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for paragraphs inside analysing body */
+.analysing__title { /* style for analysing title */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for analysing title */
+.stat__big--text { /* style for stat big (variant: text) */
+  font-size: 1.05rem; /* text size: 1.05rem */
+  font-weight: 600; /* semi-bold text */
+  color: var(--c-muted); /* text colour: muted grey */
+  line-height: 1.35; /* space between text lines: 1.35 */
+} /* end of the style for stat big (variant: text) */
 
-.icon {
-  width: 22px;
-  height: 22px;
-  display: block;
-}
+.icon { /* style for icon */
+  width: 22px; /* width: 22px */
+  height: 22px; /* height: 22px */
+  display: block; /* take the full line */
+} /* end of the style for icon */
 
-.question-card__voice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  margin-top: var(--space-4);
-}
+.question-card__voice { /* style for question card voice */
+  display: flex; /* place the children in a flexible row or column */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-2) var(--space-4); /* space between the items: 8px 16px */
+  margin-top: var(--space-4); /* space above: 16px */
+} /* end of the style for question card voice */
 
 /* Tables, attempt comparison and progress charts */
-.table-scroll {
-  overflow-x: auto;
-}
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
-}
-.data-table th,
-.data-table td {
-  padding: var(--space-2) var(--space-4) var(--space-2) 0;
-  border-bottom: 1px solid var(--c-border);
-  text-align: left;
-}
-.data-table thead th {
-  color: var(--c-muted);
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-.data-table tbody th {
-  font-weight: 600;
-}
-.data-table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-.change {
-  font-weight: 600;
-}
-.change--better {
-  color: var(--c-success);
-}
-.change--worse {
-  color: var(--c-warning);
-}
-.change--same {
-  color: var(--c-muted);
-}
-.trend-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: var(--space-4);
-}
-.trend {
-  margin: 0;
-}
-.trend figcaption {
-  display: grid;
-}
-.trend__title {
-  font-weight: 600;
-}
-.trend__value strong {
-  font-size: 1.5rem;
-}
-.trend svg {
-  display: block;
-  width: 100%;
-  touch-action: pan-y;
-}
-.trend__grid {
-  stroke: var(--c-border);
-}
-.trend__cursor {
-  stroke: var(--c-control);
-}
-.trend__band {
-  fill: var(--c-primary-soft);
-}
-.trend__tick {
-  fill: var(--c-muted);
-  font-size: 11px;
-}
-.trend__line {
-  fill: none;
-  stroke: var(--c-primary);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.trend__dot {
-  fill: var(--c-primary);
-  stroke: var(--c-surface);
-  stroke-width: 2;
-}
-.contour {
-  margin: var(--space-2) 0 0;
-}
-.contour svg {
-  display: block;
-  width: 100%;
-}
-.contour__line {
-  stroke-linecap: round;
-}
-.trend__note {
-  margin-top: var(--space-2);
-}
+.table-scroll { /* style for table scroll */
+  overflow-x: auto; /* scroll sideways when it is too wide */
+} /* end of the style for table scroll */
+.data-table { /* style for data table */
+  width: 100%; /* width: 100% */
+  border-collapse: collapse; /* merge the table borders into one line */
+  font-size: 0.92rem; /* text size: 0.92rem */
+  font-variant-numeric: tabular-nums; /* equal-width digits, so changing numbers do not jump */
+} /* end of the style for data table */
+.data-table th, /* same style also for table headings inside data table */
+.data-table td { /* style for table cells inside data table */
+  padding: var(--space-2) var(--space-4) var(--space-2) 0; /* space inside the edges: 8px 16px 8px 0 */
+  border-bottom: 1px solid var(--c-border); /* line along the bottom: 1px solid light border colour */
+  text-align: left; /* align the text to the left */
+} /* end of the style for table cells inside data table */
+.data-table thead th { /* style for table headings inside thead */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  font-weight: 500; /* medium bold text */
+} /* end of the style for table headings inside thead */
+.data-table tbody th { /* style for table headings inside tbody */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for table headings inside tbody */
+.data-table tbody tr:last-child > * { /* style for every element inside tr when it is the last item */
+  border-bottom: 0; /* line along the bottom: 0 */
+} /* end of the style for every element inside tr when it is the last item */
+.change { /* style for change */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for change */
+.change--better { /* style for change (variant: better) */
+  color: var(--c-success); /* text colour: green */
+} /* end of the style for change (variant: better) */
+.change--worse { /* style for change (variant: worse) */
+  color: var(--c-warning); /* text colour: amber brown */
+} /* end of the style for change (variant: worse) */
+.change--same { /* style for change (variant: same) */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for change (variant: same) */
+.trend-grid { /* style for trend grid */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); /* as many equal columns as fit */
+  gap: var(--space-4); /* space between the items: 16px */
+} /* end of the style for trend grid */
+.trend { /* style for trend */
+  margin: 0; /* no space outside the edges */
+} /* end of the style for trend */
+.trend figcaption { /* style for figcaption inside trend */
+  display: grid; /* place the children in a grid */
+} /* end of the style for figcaption inside trend */
+.trend__title { /* style for trend title */
+  font-weight: 600; /* semi-bold text */
+} /* end of the style for trend title */
+.trend__value strong { /* style for bold text inside trend value */
+  font-size: 1.5rem; /* text size: 1.5rem */
+} /* end of the style for bold text inside trend value */
+.trend svg { /* style for drawings inside trend */
+  display: block; /* take the full line */
+  width: 100%; /* width: 100% */
+  touch-action: pan-y; /* touch action: pan-y */
+} /* end of the style for drawings inside trend */
+.trend__grid { /* style for trend grid */
+  stroke: var(--c-border); /* line colour of the drawing: light border colour */
+} /* end of the style for trend grid */
+.trend__cursor { /* style for trend cursor */
+  stroke: var(--c-control); /* line colour of the drawing: input border colour */
+} /* end of the style for trend cursor */
+.trend__band { /* style for trend band */
+  fill: var(--c-primary-soft); /* inside colour of the drawing: very light violet */
+} /* end of the style for trend band */
+.trend__tick { /* style for trend tick */
+  fill: var(--c-muted); /* inside colour of the drawing: muted grey */
+  font-size: 11px; /* text size: 11px */
+} /* end of the style for trend tick */
+.trend__line { /* style for trend line */
+  fill: none; /* inside colour of the drawing: none */
+  stroke: var(--c-primary); /* line colour of the drawing: main violet */
+  stroke-width: 2; /* line thickness of the drawing: 2 */
+  stroke-linejoin: round; /* rounded line corners */
+} /* end of the style for trend line */
+.trend__dot { /* style for trend dot */
+  fill: var(--c-primary); /* inside colour of the drawing: main violet */
+  stroke: var(--c-surface); /* line colour of the drawing: white card colour */
+  stroke-width: 2; /* line thickness of the drawing: 2 */
+} /* end of the style for trend dot */
+.contour { /* style for contour */
+  margin: var(--space-2) 0 0; /* space outside the edges: 8px 0 0 */
+} /* end of the style for contour */
+.contour svg { /* style for drawings inside contour */
+  display: block; /* take the full line */
+  width: 100%; /* width: 100% */
+} /* end of the style for drawings inside contour */
+.contour__line { /* style for contour line */
+  stroke-linecap: round; /* rounded line ends */
+} /* end of the style for contour line */
+.trend__note { /* style for trend note */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for trend note */
 
 /* CV / job description on the setup page */
-.input--profile {
-  min-height: 160px;
-  font-size: 0.95rem;
-}
-.profile-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-2);
-}
-.file-btn {
-  cursor: pointer;
-}
-.file-btn:focus-within {
-  outline: 3px solid var(--c-focus);
-  outline-offset: 2px;
-}
-.question-card__reason {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--c-primary-soft);
-  color: var(--c-text);
-  font-size: 0.92rem;
-}
-.question-card__reason-label {
-  font-weight: 600;
-  color: var(--c-primary);
-}
-.source-note {
-  margin-top: var(--space-1);
-  font-size: 0.88rem;
-  color: var(--c-warning);
-}
+.input--profile { /* style for input (variant: profile) */
+  min-height: 160px; /* never shorter than: 160px */
+  font-size: 0.95rem; /* text size: 0.95rem */
+} /* end of the style for input (variant: profile) */
+.profile-tools { /* style for profile tools */
+  display: flex; /* place the children in a flexible row or column */
+  flex-wrap: wrap; /* move items to a new line when there is no room */
+  align-items: center; /* centre the items vertically */
+  gap: var(--space-2) var(--space-3); /* space between the items: 8px 12px */
+  margin-top: var(--space-2); /* space above: 8px */
+} /* end of the style for profile tools */
+.file-btn { /* style for file button */
+  cursor: pointer; /* show a hand pointer */
+} /* end of the style for file button */
+.file-btn:focus-within { /* style for file button when something inside is selected */
+  outline: 3px solid var(--c-focus); /* outline around it: 3px solid focus outline colour */
+  outline-offset: 2px; /* gap between the item and its outline: 2px */
+} /* end of the style for file button when something inside is selected */
+.question-card__reason { /* style for question card reason */
+  margin: 0 0 var(--space-3); /* space outside the edges: 0 0 12px */
+  padding: var(--space-2) var(--space-3); /* space inside the edges: 8px 12px */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-text); /* text colour: main dark text colour */
+  font-size: 0.92rem; /* text size: 0.92rem */
+} /* end of the style for question card reason */
+.question-card__reason-label { /* style for question card reason label */
+  font-weight: 600; /* semi-bold text */
+  color: var(--c-primary); /* text colour: main violet */
+} /* end of the style for question card reason label */
+.source-note { /* style for source note */
+  margin-top: var(--space-1); /* space above: 4px */
+  font-size: 0.88rem; /* text size: 0.88rem */
+  color: var(--c-warning); /* text colour: amber brown */
+} /* end of the style for source note */
 
 /* Open-ended interviews and Gemini questions */
-.q-progress__answered {
-  font-weight: 400;
-  color: var(--c-muted);
-}
-.q-progress__hint {
-  margin: 0;
-  font-size: 0.82rem;
-  color: var(--c-muted);
-}
-.field__note {
-  margin-top: var(--space-2);
-  font-size: 0.9rem;
-  color: var(--c-success, #166534);
-}
-.gen-choice {
-  padding: var(--space-4);
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-sm);
-  background: var(--c-surface-2);
-}
-.gen-choice .field__label {
-  float: left;
-  width: 100%;
-}
-.gen-choice .field__label + * {
-  clear: both;
-}
-.gen-choice__sub {
-  margin: var(--space-3) 0 0 var(--space-5);
-}
-.file-btn.is-busy {
-  cursor: progress;
-  opacity: 0.8;
-}
+.q-progress__answered { /* style for q progress answered */
+  font-weight: 400; /* normal text */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for q progress answered */
+.q-progress__hint { /* style for q progress hint */
+  margin: 0; /* no space outside the edges */
+  font-size: 0.82rem; /* text size: 0.82rem */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for q progress hint */
+.field__note { /* style for field note */
+  margin-top: var(--space-2); /* space above: 8px */
+  font-size: 0.9rem; /* text size: 0.9rem */
+  color: var(--c-success, #166534); /* text colour: green */
+} /* end of the style for field note */
+.gen-choice { /* style for gen choice */
+  padding: var(--space-4); /* space inside the edges: 16px */
+  border: 1px solid var(--c-border); /* border line: 1px solid light border colour */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+  background: var(--c-surface-2); /* background: light lavender */
+} /* end of the style for gen choice */
+.gen-choice .field__label { /* style for field label inside gen choice */
+  float: left; /* move to the left, text flows beside it */
+  width: 100%; /* width: 100% */
+} /* end of the style for field label inside gen choice */
+.gen-choice .field__label + * { /* style for every element inside field label */
+  clear: both; /* start below floating items */
+} /* end of the style for every element inside field label */
+.gen-choice__sub { /* style for gen choice sub */
+  margin: var(--space-3) 0 0 var(--space-5); /* space outside the edges: 12px 0 0 24px */
+} /* end of the style for gen choice sub */
+.file-btn.is-busy { /* style for file button / is busy */
+  cursor: progress; /* cursor: progress */
+  opacity: 0.8; /* how solid it looks (0 hidden, 1 solid): 0.8 */
+} /* end of the style for file button / is busy */
 
-@media (max-width: 1000px) {
-  .feature-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
+@media (max-width: 1000px) { /* use these styles only when the screen is at most 1000px wide */
+  .feature-grid { /* style for feature grid */
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 equal columns */
+  } /* end of the style for feature grid */
+} /* end of this screen-size rule */
 
-@media (max-width: 1000px) {
-  .room {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "question" "main" "side";
-    grid-template-rows: none;
-  }
-  .room-head {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .room-head .q-progress {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .how-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .score-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-}
+@media (max-width: 1000px) { /* use these styles only when the screen is at most 1000px wide */
+  .room { /* style for room */
+    grid-template-columns: minmax(0, 1fr); /* column sizes: minmax(0, 1fr) */
+    grid-template-areas: "question" "main" "side"; /* named layout of the grid: "question" "main" "side" */
+    grid-template-rows: none; /* row sizes: none */
+  } /* end of the style for room */
+  .room-head { /* style for room head */
+    grid-template-columns: minmax(0, 1fr) auto; /* column sizes: minmax(0, 1fr) auto */
+  } /* end of the style for room head */
+  .room-head .q-progress { /* style for q progress inside room head */
+    grid-column: 1 / -1; /* grid column it uses: 1 / -1 */
+    grid-row: 2; /* grid row it uses: 2 */
+  } /* end of the style for q progress inside room head */
+  .how-grid { /* style for how grid */
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 equal columns */
+  } /* end of the style for how grid */
+  .score-grid { /* style for score grid */
+    grid-template-columns: minmax(0, 1fr); /* column sizes: minmax(0, 1fr) */
+    gap: var(--space-4); /* space between the items: 16px */
+  } /* end of the style for score grid */
+} /* end of this screen-size rule */
 
-@media (max-width: 760px) {
-  .container {
-    padding-inline: var(--space-4);
-  }
-  .app-main {
-    padding-top: var(--space-5);
-  }
-  .hero,
-  .overview,
-  .device-grid,
-  .scenario-grid,
-  .feature-grid,
-  .summary-grid,
-  .concepts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .room-head {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .room-head__end {
-    justify-self: start;
-  }
-  .room-head .q-progress {
-    grid-row: auto;
-  }
-  .card,
-  .form,
-  .feedback__section {
-    padding: var(--space-4);
-  }
-  .observation {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-  }
-  .steps__label {
-    display: none;
-  }
-  .steps__item--current .steps__label {
-    display: inline;
-  }
-  .btn-row {
-    justify-content: stretch;
-  }
-  .btn-row > .btn {
-    flex: 1 1 auto;
-  }
-  .review__summary {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding: var(--space-3) var(--space-4);
-  }
-  .review__score {
-    grid-column: 2;
-  }
-  .review__body {
-    padding: var(--space-4);
-  }
-  .text-right {
-    text-align: left;
-  }
-  .nav a {
-    padding: var(--space-2);
-    font-size: 0.92rem;
-  }
-}
+@media (max-width: 760px) { /* use these styles only when the screen is at most 760px wide */
+  .container { /* style for container */
+    padding-inline: var(--space-4); /* space inside on the left and right: 16px */
+  } /* end of the style for container */
+  .app-main { /* style for app main */
+    padding-top: var(--space-5); /* space inside at the top: 24px */
+  } /* end of the style for app main */
+  .hero, /* same style also for hero */
+  .overview, /* same style also for overview */
+  .device-grid, /* same style also for device grid */
+  .scenario-grid, /* same style also for scenario grid */
+  .feature-grid, /* same style also for feature grid */
+  .summary-grid, /* same style also for summary grid */
+  .concepts { /* style for concepts */
+    grid-template-columns: minmax(0, 1fr); /* column sizes: minmax(0, 1fr) */
+  } /* end of the style for concepts */
+  .stat-grid { /* style for stat grid */
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 equal columns */
+  } /* end of the style for stat grid */
+  .room-head { /* style for room head */
+    grid-template-columns: minmax(0, 1fr); /* column sizes: minmax(0, 1fr) */
+  } /* end of the style for room head */
+  .room-head__end { /* style for room head end */
+    justify-self: start; /* own position in its cell: start */
+  } /* end of the style for room head end */
+  .room-head .q-progress { /* style for q progress inside room head */
+    grid-row: auto; /* grid row it uses: auto */
+  } /* end of the style for q progress inside room head */
+  .card, /* same style also for card */
+  .form, /* same style also for form */
+  .feedback__section { /* style for feedback section */
+    padding: var(--space-4); /* space inside the edges: 16px */
+  } /* end of the style for feedback section */
+  .observation { /* style for observation */
+    grid-template-columns: minmax(0, 1fr); /* column sizes: minmax(0, 1fr) */
+    gap: 2px; /* space between the items: 2px */
+  } /* end of the style for observation */
+  .steps__label { /* style for steps label */
+    display: none; /* hide it */
+  } /* end of the style for steps label */
+  .steps__item--current .steps__label { /* style for steps label inside steps item (variant: current) */
+    display: inline; /* display: inline */
+  } /* end of the style for steps label inside steps item (variant: current) */
+  .btn-row { /* style for button row */
+    justify-content: stretch; /* justify content: stretch */
+  } /* end of the style for button row */
+  .btn-row > .btn { /* style for button inside button row */
+    flex: 1 1 auto; /* how it grows and shrinks in the row: 1 1 auto */
+  } /* end of the style for button inside button row */
+  .review__summary { /* style for review summary */
+    grid-template-columns: auto minmax(0, 1fr); /* column sizes: auto minmax(0, 1fr) */
+    padding: var(--space-3) var(--space-4); /* space inside the edges: 12px 16px */
+  } /* end of the style for review summary */
+  .review__score { /* style for review score */
+    grid-column: 2; /* grid column it uses: 2 */
+  } /* end of the style for review score */
+  .review__body { /* style for review body */
+    padding: var(--space-4); /* space inside the edges: 16px */
+  } /* end of the style for review body */
+  .text-right { /* style for text right */
+    text-align: left; /* align the text to the left */
+  } /* end of the style for text right */
+  .nav a { /* style for links inside nav */
+    padding: var(--space-2); /* space inside the edges: 8px */
+    font-size: 0.92rem; /* text size: 0.92rem */
+  } /* end of the style for links inside nav */
+} /* end of this screen-size rule */
 
-@media (max-width: 480px) {
-  .how-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .brand__name {
-    display: none;
-  }
-  .demo__stage {
-    aspect-ratio: 1;
-  }
-}
+@media (max-width: 480px) { /* use these styles only when the screen is at most 480px wide */
+  .how-grid { /* style for how grid */
+    grid-template-columns: minmax(0, 1fr); /* column sizes: minmax(0, 1fr) */
+  } /* end of the style for how grid */
+  .brand__name { /* style for brand name */
+    display: none; /* hide it */
+  } /* end of the style for brand name */
+  .demo__stage { /* style for demo stage */
+    aspect-ratio: 1; /* width to height ratio: 1 */
+  } /* end of the style for demo stage */
+} /* end of this screen-size rule */
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+@media (prefers-reduced-motion: reduce) { /* use these styles for people who turned animations off */
+  *, /* same style also for every element */
+  *::before, /* same style also for the extra drawn part (before) of every element */
+  *::after { /* style for the extra drawn part (after) of every element */
+    animation-duration: 0.01ms !important; /* length of the animation: 0.01ms (always wins over other rules) */
+    animation-iteration-count: 1 !important; /* number of animation repeats: 1 (always wins over other rules) */
+    transition-duration: 0.01ms !important; /* length of the change: 0.01ms (always wins over other rules) */
+  } /* end of the style for the extra drawn part (after) of every element */
+} /* end of this screen-size rule */
 
-@media print {
-  .app-header,
-  .app-footer,
-  .demo-banner,
-  .no-print,
-  .steps {
-    display: none !important;
-  }
-  body {
-    background: #fff;
-  }
-  .card {
-    box-shadow: none;
-  }
-  details.review > .review__body {
-    display: block;
-  }
-}
+@media print { /* use these styles only when the page is printed */
+  .app-header, /* same style also for app header */
+  .app-footer, /* same style also for app footer */
+  .demo-banner, /* same style also for demo banner */
+  .no-print, /* same style also for no print */
+  .steps { /* style for steps */
+    display: none !important; /* display: none (always wins over other rules) */
+  } /* end of the style for steps */
+  body { /* style for the page body */
+    background: #fff; /* background: white */
+  } /* end of the style for the page body */
+  .card { /* style for card */
+    box-shadow: none; /* no box shadow */
+  } /* end of the style for card */
+  details.review > .review__body { /* style for review body inside fold-out parts of type "review" */
+    display: block; /* take the full line */
+  } /* end of the style for review body inside fold-out parts of type "review" */
+} /* end of this screen-size rule */
 
 /* ---------- Answer quality ---------- */
 
-.score-tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: var(--space-3);
-}
-.score-tile {
-  display: grid;
-  gap: 2px;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--c-surface-2);
-}
-.score-tile__label {
-  font-size: 0.8rem;
-  color: var(--c-muted);
-}
-.score-tile__value {
-  font-weight: 700;
-  font-size: 1.05rem;
-}
-.score-tile--good .score-tile__value {
-  color: var(--c-success);
-}
-.score-tile--warn {
-  background: var(--c-warning-soft);
-}
-.score-tile--warn .score-tile__value {
-  color: var(--c-warning);
-}
-.checklist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-.checklist__item {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  gap: var(--space-2);
-  align-items: start;
-  font-size: 0.95rem;
-}
-.checklist__icon {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  border-radius: 50%;
-  font-size: 0.75rem;
-  font-weight: 700;
-  border: 1.5px solid var(--c-border);
-}
-.checklist__item--covered .checklist__icon {
-  background: var(--c-success);
-  border-color: var(--c-success);
-  color: #fff;
-}
-.checklist__item--conflict .checklist__icon {
-  background: var(--c-warning-soft);
-  border-color: var(--c-warning);
-  color: var(--c-warning);
-}
-.checklist__item--missing {
-  color: var(--c-muted);
-}
-.checklist__evidence {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.85rem;
-  color: var(--c-muted);
-  font-style: italic;
-}
+.score-tiles { /* style for score tiles */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); /* as many equal columns as fit */
+  gap: var(--space-3); /* space between the items: 12px */
+} /* end of the style for score tiles */
+.score-tile { /* style for score tile */
+  display: grid; /* place the children in a grid */
+  gap: 2px; /* space between the items: 2px */
+  padding: var(--space-3) var(--space-4); /* space inside the edges: 12px 16px */
+  border-radius: var(--radius-sm); /* rounded corners: small rounding */
+  background: var(--c-surface-2); /* background: light lavender */
+} /* end of the style for score tile */
+.score-tile__label { /* style for score tile label */
+  font-size: 0.8rem; /* text size: 0.8rem */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for score tile label */
+.score-tile__value { /* style for score tile value */
+  font-weight: 700; /* bold text */
+  font-size: 1.05rem; /* text size: 1.05rem */
+} /* end of the style for score tile value */
+.score-tile--good .score-tile__value { /* style for score tile value inside score tile (variant: good) */
+  color: var(--c-success); /* text colour: green */
+} /* end of the style for score tile value inside score tile (variant: good) */
+.score-tile--warn { /* style for score tile (variant: warn) */
+  background: var(--c-warning-soft); /* background: light yellow */
+} /* end of the style for score tile (variant: warn) */
+.score-tile--warn .score-tile__value { /* style for score tile value inside score tile (variant: warn) */
+  color: var(--c-warning); /* text colour: amber brown */
+} /* end of the style for score tile value inside score tile (variant: warn) */
+.checklist { /* style for checklist */
+  list-style: none; /* remove the list bullets */
+  margin: 0; /* no space outside the edges */
+  padding: 0; /* no space inside the edges */
+  display: grid; /* place the children in a grid */
+  gap: var(--space-2); /* space between the items: 8px */
+} /* end of the style for checklist */
+.checklist__item { /* style for checklist item */
+  display: grid; /* place the children in a grid */
+  grid-template-columns: 22px minmax(0, 1fr); /* column sizes: 22px minmax(0, 1fr) */
+  gap: var(--space-2); /* space between the items: 8px */
+  align-items: start; /* line the items up at the start */
+  font-size: 0.95rem; /* text size: 0.95rem */
+} /* end of the style for checklist item */
+.checklist__icon { /* style for checklist icon */
+  display: grid; /* place the children in a grid */
+  place-items: center; /* centre the content both ways */
+  width: 20px; /* width: 20px */
+  height: 20px; /* height: 20px */
+  margin-top: 2px; /* space above: 2px */
+  border-radius: 50%; /* rounded corners: a circle */
+  font-size: 0.75rem; /* text size: 0.75rem */
+  font-weight: 700; /* bold text */
+  border: 1.5px solid var(--c-border); /* border line: 1.5px solid light border colour */
+} /* end of the style for checklist icon */
+.checklist__item--covered .checklist__icon { /* style for checklist icon inside checklist item (variant: covered) */
+  background: var(--c-success); /* background: green */
+  border-color: var(--c-success); /* border colour: green */
+  color: #fff; /* text colour: white */
+} /* end of the style for checklist icon inside checklist item (variant: covered) */
+.checklist__item--conflict .checklist__icon { /* style for checklist icon inside checklist item (variant: conflict) */
+  background: var(--c-warning-soft); /* background: light yellow */
+  border-color: var(--c-warning); /* border colour: amber brown */
+  color: var(--c-warning); /* text colour: amber brown */
+} /* end of the style for checklist icon inside checklist item (variant: conflict) */
+.checklist__item--missing { /* style for checklist item (variant: missing) */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for checklist item (variant: missing) */
+.checklist__evidence { /* style for checklist evidence */
+  display: block; /* take the full line */
+  margin-top: 2px; /* space above: 2px */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  color: var(--c-muted); /* text colour: muted grey */
+  font-style: italic; /* slanted text */
+} /* end of the style for checklist evidence */
 /* "Why?": the words the scoring model reacted to. */
-.why__btn {
-  margin-top: 2px;
-  padding: 4px 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--c-primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-.why__btn:hover {
-  color: var(--c-primary-hover);
-}
-.why__btn:disabled {
-  color: var(--c-muted);
-  text-decoration: none;
-  cursor: progress;
-}
-.why__word {
-  padding: 1px 3px;
-  border-radius: 4px;
-  background: var(--c-primary-soft);
-  color: var(--c-text);
-}
-.why__word--strong {
-  background: #cfceff;
-  font-weight: 700;
-}
-.why__word--against {
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
-}
-.why__note {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--c-muted);
-}
+.why__btn { /* style for why button */
+  margin-top: 2px; /* space above: 2px */
+  padding: 4px 0; /* space inside the edges: 4px 0 */
+  border: 0; /* no border */
+  background: none; /* background: none */
+  font: inherit; /* font settings: inherit */
+  font-size: 0.85rem; /* text size: 0.85rem */
+  font-weight: 600; /* semi-bold text */
+  color: var(--c-primary); /* text colour: main violet */
+  text-decoration: underline; /* underline the text */
+  text-underline-offset: 3px; /* gap between text and underline: 3px */
+  cursor: pointer; /* show a hand pointer */
+} /* end of the style for why button */
+.why__btn:hover { /* style for why button when the mouse is over it */
+  color: var(--c-primary-hover); /* text colour: darker main violet */
+} /* end of the style for why button when the mouse is over it */
+.why__btn:disabled { /* style for why button when disabled */
+  color: var(--c-muted); /* text colour: muted grey */
+  text-decoration: none; /* remove the underline */
+  cursor: progress; /* cursor: progress */
+} /* end of the style for why button when disabled */
+.why__word { /* style for why word */
+  padding: 1px 3px; /* space inside the edges: 1px 3px */
+  border-radius: 4px; /* rounded corners: 4px */
+  background: var(--c-primary-soft); /* background: very light violet */
+  color: var(--c-text); /* text colour: main dark text colour */
+} /* end of the style for why word */
+.why__word--strong { /* style for why word (variant: strong) */
+  background: #cfceff; /* background: #cfceff */
+  font-weight: 700; /* bold text */
+} /* end of the style for why word (variant: strong) */
+.why__word--against { /* style for why word (variant: against) */
+  text-decoration: underline dotted; /* text decoration: underline dotted */
+  text-underline-offset: 3px; /* gap between text and underline: 3px */
+} /* end of the style for why word (variant: against) */
+.why__note { /* style for why note */
+  display: block; /* take the full line */
+  font-size: 0.8rem; /* text size: 0.8rem */
+  color: var(--c-muted); /* text colour: muted grey */
+} /* end of the style for why note */

@@ -1,14 +1,14 @@
-{
-  "compilerOptions": {
-    "target": "ES2020",
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "types": ["vite/client"]
-  },
-  "include": ["src"]
-}
+{ // settings for TypeScript
+  "compilerOptions": { // rules for checking the code
+    "target": "ES2020", // the JavaScript version to use
+    "lib": ["ES2020", "DOM", "DOM.Iterable"], // the browser functions that are known
+    "module": "ESNext", // use modern import and export
+    "moduleResolution": "bundler", // find files the way Vite does
+    "jsx": "react-jsx", // the way to read React code
+    "strict": true, // check strictly
+    "noEmit": true, // only check, do not write files
+    "skipLibCheck": true, // do not check library files
+    "types": ["vite/client"] // know Vite's own types
+  }, // end of compilerOptions
+  "include": ["src"] // check only this folder
+} // end of this part

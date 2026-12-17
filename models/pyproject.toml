@@ -1,21 +1,21 @@
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+[build-system]  # how the package is built
+requires = ["setuptools>=68"]  # needs this build tool
+build-backend = "setuptools.build_meta"  # which builder to use
 
-[project]
-name = "ie_models"
-version = "0.1.0"
-description = "Analysis pipelines for the Interview Eval Agent"
-requires-python = ">=3.10"
-dependencies = ["numpy>=1.26"]
+[project]  # facts about the package
+name = "ie_models"  # its name
+version = "0.1.0"  # its version
+description = "Analysis pipelines for the Interview Eval Agent"  # what it is
+requires-python = ">=3.10"  # needs Python 3.10 or newer
+dependencies = ["numpy>=1.26"]  # always needs NumPy
 
-[project.optional-dependencies]
-speech = ["faster-whisper>=1.1"]
-scoring = ["sentence-transformers"]
-text = ["torch", "transformers>=4.46"]
-vocal = ["librosa", "soundfile"]
+[project.optional-dependencies]  # extra packages for each feature
+speech = ["faster-whisper>=1.1"]  # Whisper speech-to-text
+scoring = ["sentence-transformers"]  # sentence meaning models
+text = ["torch", "transformers>=4.46"]  # PyTorch and Transformers for text models
+vocal = ["librosa", "soundfile"]  # sound tools
 visual = ["mediapipe>=0.10.14", "torch", "safetensors"]  # mediapipe brings opencv-contrib-python
-dev = ["pytest", "jupyter"]
+dev = ["pytest", "jupyter"]  # tools for developers
 
-[tool.setuptools.packages.find]
-include = ["ie_models*"]
+[tool.setuptools.packages.find]  # how to find the package files
+include = ["ie_models*"]  # include only our own package

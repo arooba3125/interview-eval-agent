@@ -14,6 +14,7 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
+    from ie_models.answer_scoring import Explanation
     from ie_models.common.types import AnswerScore, DeliveryReport, GazeResult, TextEmotionResult, Transcript
 
 
@@ -138,6 +139,19 @@ class AnalysisService:
             return answer_scoring.score_answer(question, transcript, self.answer_encoder_dir, self.answer_nli_dir, rubric)
         except answer_scoring.EmptyAnswerError as exc:
             raise EmptyTranscriptError(str(exc)) from exc
+        except answer_scoring.ScoringModelError as exc:
+            raise AnswerScoringUnavailableError(str(exc)) from exc
+
+    def explain_point(self, passage: str, point: str, conflict: bool) -> Explanation:
+        """Which words of the quoted passage made the model decide about a key point."""
+        try:
+            from ie_models import answer_scoring
+        except ImportError as exc:
+            raise AnswerScoringUnavailableError(f'ie_models is not installed ({exc}): pip install -e "../models[text]"') from exc
+        if not passage.strip() or not point.strip():
+            raise EmptyTranscriptError("A passage and a key point are needed.")
+        try:
+            return answer_scoring.explain_decision(passage, point, conflict, self.answer_nli_dir)
         except answer_scoring.ScoringModelError as exc:
             raise AnswerScoringUnavailableError(str(exc)) from exc
 

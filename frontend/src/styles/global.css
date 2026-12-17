@@ -2407,3 +2407,44 @@ audio.replay__media {
   color: var(--c-muted);
   font-style: italic;
 }
+/* "Why?": the words the scoring model reacted to. */
+.why__btn {
+  margin-top: 2px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.why__btn:hover {
+  color: var(--c-primary-hover);
+}
+.why__btn:disabled {
+  color: var(--c-muted);
+  text-decoration: none;
+  cursor: progress;
+}
+.why__word {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: var(--c-primary-soft);
+  color: var(--c-text);
+}
+.why__word--strong {
+  background: #cfceff;
+  font-weight: 700;
+}
+.why__word--against {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.why__note {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--c-muted);
+}

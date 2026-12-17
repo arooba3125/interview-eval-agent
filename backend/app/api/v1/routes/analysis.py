@@ -6,7 +6,14 @@ from pydantic import ValidationError
 
 from app.core.config import settings
 from app.schemas.answer_job import AnswerJobResponse
-from app.schemas.answer_score import AnswerScoreRequest, AnswerScoreResponse, KeyPointsIn
+from app.schemas.answer_score import (
+    AnswerScoreRequest,
+    AnswerScoreResponse,
+    ExplainedWord,
+    ExplainRequest,
+    ExplainResponse,
+    KeyPointsIn,
+)
 from app.schemas.text_emotion import TextEmotionRequest, TextEmotionResponse
 from app.schemas.gaze import GazeResponse
 from app.schemas.question_match import QuestionMatchOut, QuestionMatchRequest, QuestionMatchResponse
@@ -171,6 +178,23 @@ def score_answer(payload: AnswerScoreRequest) -> AnswerScoreResponse:
     except AnswerScoringUnavailableError as exc:
         raise HTTPException(status_code=503, detail=f"Answer scoring unavailable: {exc}") from exc
     return AnswerScoreResponse.from_result(result)
+
+
+@router.post(
+    "/explain-point",
+    response_model=ExplainResponse,
+    summary="Which words made the model decide that a key point was stated or contradicted",
+    responses={422: {"description": "Empty text"}, 503: {"description": "Answer-scoring model could not be loaded"}},
+)
+def explain_point(payload: ExplainRequest) -> ExplainResponse:
+    try:
+        result = service.explain_point(payload.passage, payload.point, payload.conflict)
+    except EmptyTranscriptError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except AnswerScoringUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=f"Answer scoring unavailable: {exc}") from exc
+    return ExplainResponse(decision=result.decision, probability=result.probability,
+                           words=[ExplainedWord(text=w.text, weight=w.weight) for w in result.words])
 
 
 @router.post(

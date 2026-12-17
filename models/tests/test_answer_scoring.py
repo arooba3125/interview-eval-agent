@@ -130,3 +130,18 @@ def test_follow_up_is_scored_on_its_points_only() -> None:
     technical = score_answer("What else matters here?", "Nothing else.", CKPT / "bge-base-en-v1.5",
                              CKPT / "nli-deberta-v3-base", {**rubric, "kind": "technical"})
     assert technical.knowledge_level is None and not any("directly" in s for s in technical.suggestions)
+
+
+@pytest.mark.skipif(not HAVE_MODELS, reason="models not downloaded")
+def test_explanation_points_at_the_words_that_matter() -> None:
+    from ie_models.answer_scoring.explain import explain_decision
+
+    nli = CKPT / "nli-deberta-v3-base-scientsbank"
+    nli = nli if (nli / "model.safetensors").is_file() else CKPT / "nli-deberta-v3-base"
+    passage = "An index is a structure, usually a B-tree, that lets the database find rows quickly."
+    r = explain_decision(passage, "Indexes are often implemented as B-trees.", False, nli)
+    assert [w.text for w in r.words] == passage.split()
+    assert r.decision == "entailment" and max(abs(w.weight) for w in r.words) == 1.0
+    assert "B-tree," in [w.text for w in sorted(r.words, key=lambda w: -w.weight)[:2]]
+    with pytest.raises(ValueError):
+        explain_decision(" ", "Indexes are often implemented as B-trees.", False, nli)

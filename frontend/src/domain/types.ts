@@ -111,6 +111,14 @@ export interface KeyPointScore {
   evidence: string;
 }
 
+/** Why the model decided about one key point (POST /analysis/explain-point). */
+export interface PointExplanation {
+  decision: "entailment" | "contradiction";
+  probability: number;
+  /** The words of the quoted passage. Weight is relative to the strongest word, -1 to 1. */
+  words: { text: string; weight: number }[];
+}
+
 /** Answer content compared with the question's reference key points. */
 export interface AnswerScoreResult {
   analysis_type: "answer_score";

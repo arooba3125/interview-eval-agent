@@ -1,0 +1,32 @@
+{
+  "answers": 200,
+  "share_of_words": 0.2,
+  "steps": 48,
+  "mean_probability": {
+    "full": 0.8488,
+    "hide_top": 0.3644,
+    "hide_least": 0.8286,
+    "hide_random": 0.7271,
+    "keep_top": 0.616,
+    "keep_random": 0.3391
+  },
+  "probability_drop_when_hidden": {
+    "top": 0.4844,
+    "random": 0.1216,
+    "least": 0.0202
+  },
+  "top_minus_random_drop_95": [
+    0.3313,
+    0.3928
+  ],
+  "top_beats_random_share": 0.95,
+  "decision_lost_when_hidden": {
+    "top": 0.805,
+    "least": 0.095
+  },
+  "completeness_error": {
+    "median": 0.0245,
+    "p90": 0.1436
+  },
+  "seconds_per_explanation_median": 4.33
+}

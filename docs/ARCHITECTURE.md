@@ -67,6 +67,7 @@ Routes: `/` → `/setup` → `/setup/devices` → `/interview/:id` → `/intervi
 |---|---|---|---|
 | `POST /api/v1/analysis/transcribe` | multipart `audio` (webm, mp4, ogg, wav) | `transcript`, word timings, `delivery` metrics (each `measured` or `not_available` with a reason) | 422 empty or undecodable, 413 too large, 503 model missing |
 | `POST /api/v1/analysis/gaze` | 1–5 multipart `frames` (JPEG/PNG) | `direction` (`toward_screen`, `left`, `right`, `up`, `down` or `null`), heuristic `confidence`, per-frame results | 422 invalid, 413 too large, 503 model missing |
+| `POST /api/v1/analysis/explain-point` | `{"passage": "...", "point": "...", "conflict": false}` | `decision`, `probability`, and each word of the passage with its weight (integrated gradients, about 3 s) | 422 empty, 503 model missing |
 | `POST /api/v1/analysis/answer-score` | `{"question": "...", "transcript": "..."}` | `relevance`, `on_topic`, `completeness`, `depth`, `correctness`, `knowledge_level`, per-key-point results with evidence, STAR parts (behavioural), `suggestions` | 422 empty, 503 models missing |
 | `POST /api/v1/analysis/text-emotion` | `{"transcript": "..."}` | `detected_labels`, `scores` for 28 labels, per-label `thresholds` | 422 empty, 503 model missing |
 | `POST /api/v1/analysis/answers` | multipart `audio` and `question` | 202 with `job_id`, `status` (`queued`), `answers_ahead`. One worker analyses answers in order; the recording is dropped after transcription | 422 empty, 413 too large |

@@ -74,6 +74,7 @@ class NLIModel:
                 self.model_dir, local_files_only=True, dtype=torch.float32).eval()
         except Exception as exc:  # noqa: BLE001
             raise ScoringModelError(f"Could not load the NLI model from {self.model_dir}: {exc}") from exc
+        self.model.requires_grad_(False)  # only explain.py uses gradients, and only for the input
         labels = {v.lower(): int(k) for k, v in self.model.config.id2label.items()}
         try:
             self.idx = (labels["entailment"], labels["neutral"], labels["contradiction"])
@@ -109,6 +110,11 @@ def _encoder(path: str) -> SentenceEncoder:
 @lru_cache(maxsize=2)
 def _nli(path: str) -> NLIModel:
     return NLIModel(path)
+
+
+def load_nli(nli_dir: str | Path) -> NLIModel:
+    with _lock:
+        return _nli(str(Path(nli_dir).resolve()))
 
 
 def load_models(encoder_dir: str | Path, nli_dir: str | Path) -> tuple[SentenceEncoder, NLIModel]:

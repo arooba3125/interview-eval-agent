@@ -155,6 +155,13 @@ value at which the model gives no more false credit on the interview rubrics tha
 model. In this run that was 0.6. Results: docs/MODELS.md, `results/nli-scientsbank_results.json`
 and `results/nli-scientsbank_check.json`.
 
+## Ablation study
+
+`model-training/answer-scoring/ablation_nli_scientsbank.ipynb` (Colab, T4) trains the model again with one thing changed at
+a time: only the final layers, LoRA, no MNLI rehearsal, and no class weights, next to the full method. The data
+split, seed, epochs and decision rules are the same. It downloads `ablation_results.json`, which goes in
+`model-training/answer-scoring/results/`. It does not change the app's model.
+
 # Filler model (hesitation sounds from audio)
 
 `model-training/fillers/finetune_fillers_wavlm.ipynb` trains the audio model that detects "uh" and

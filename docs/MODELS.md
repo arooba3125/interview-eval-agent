@@ -310,6 +310,24 @@ a bootstrap over questions).
 - The grader row compares two single graders, while the models are compared with the average of both, which is less
   noisy. Against each grader alone the fine-tuned model reaches 0.494 and 0.549, below the 0.597 between the graders.
 
+### Why this score? (explain.py)
+
+The "Why?" button on a covered or conflicting key point marks the words of the quoted passage that drove the
+NLI model's decision. Method: integrated gradients on the word embeddings, from a [MASK] baseline, 48 steps, explaining
+the log-odds of entailment (covered) or contradiction (conflict). It runs on demand, about 3 to 6 s on a laptop CPU.
+
+Checked with `model-training/answer-scoring/evaluate_explanations.py` on 200 Mohler answers that the model counted as
+stating the reference (mean probability 0.849), by masking 20% of the words:
+
+| Words masked | Drop in P(entailment) | Decision lost (below 0.6) |
+|---|---|---|
+| **Highest scores** | **0.484** | **80.5%** |
+| Random | 0.122 | - |
+| Lowest scores | 0.020 | 9.5% |
+
+The highest-scoring words matter more than random ones (difference in the drop 0.363, 95% interval 0.331-0.393). This shows
+what the model reacted to, not that its decision is right. Contradictions were not part of this check.
+
 Limits: key points are one reference view of a good answer, so correct points phrased very
 differently, or a valid different approach, can be missed. Conflict detection is the least
 reliable part (contradiction precision 0.68–0.85 on SciEntsBank with the fine-tuned model), so the app says "double-check"

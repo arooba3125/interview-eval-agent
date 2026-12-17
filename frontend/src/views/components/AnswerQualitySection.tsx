@@ -1,5 +1,6 @@
 import type { AnswerScoreResult, KeyPointScore } from "../../domain/types";
 import type { AnswerScoreState } from "../../viewmodels/useAnswerScore";
+import PointEvidence from "./PointEvidence";
 import StatusMessage from "./StatusMessage";
 
 const LEVEL_LABEL: Record<NonNullable<AnswerScoreResult["knowledge_level"]>, string> = {
@@ -40,9 +41,9 @@ function PointList({ points, labels }: { points: KeyPointScore[]; labels?: strin
               </span>
               {labels ? <strong>{labels[i]}. </strong> : null}
               {p.display || p.text}
-              {p.evidence && (p.covered || p.conflict) && (
-                <span className="checklist__evidence">“{p.evidence}”</span>
-              )}
+              {p.evidence &&
+                (p.covered || p.conflict) &&
+                (labels ? <span className="checklist__evidence">“{p.evidence}”</span> : <PointEvidence point={p} />)}
             </span>
           </li>
         );

@@ -34,6 +34,24 @@ class AnswerScoreRequest(BaseModel):
     key_points: KeyPointsIn | None = None
 
 
+class ExplainRequest(BaseModel):
+    """A key point's result, as returned by the scorer: its evidence, its text and whether it was a conflict."""
+    passage: str = Field(min_length=1, max_length=1200)
+    point: str = Field(min_length=1, max_length=400)
+    conflict: bool = False
+
+
+class ExplainedWord(BaseModel):
+    text: str
+    weight: float = Field(ge=-1, le=1, description="Relative to the strongest word; positive pushed towards the decision")
+
+
+class ExplainResponse(BaseModel):
+    decision: Literal["entailment", "contradiction"]
+    probability: float = Field(ge=0, le=1)
+    words: list[ExplainedWord]
+
+
 class KeyPoint(BaseModel):
     text: str  # as checked by the NLI model
     display: str  # as shown to the candidate
